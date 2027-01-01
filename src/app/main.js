@@ -95,6 +95,7 @@ function start() {
       panels.open('launch', { quiz });
     },
     closePanel: () => panels.close(),
+    discardPanel: () => panels.discard(),
     previewLocale(locale) {
       i18n.setLocale(locale ?? chosenLocale());
       render();

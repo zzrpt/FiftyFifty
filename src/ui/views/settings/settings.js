@@ -7,7 +7,7 @@ import { THEMES } from '../../../core/settings.js';
 // Each language is named in itself, so these are not translated.
 const LANGUAGE_NAMES = { en: 'English', hu: 'Magyar' };
 
-export function settingsContent({ t, i18n, settings, environment }) {
+export function settingsContent({ t, i18n, settings, environment, discardPanel }) {
   const { theme, fullscreen } = settings.get();
   const canFullscreen = environment().apis.fullscreen;
   return [
@@ -45,6 +45,7 @@ export function settingsContent({ t, i18n, settings, environment }) {
         href: '#/lab',
         onclick: (event) => {
           event.preventDefault();
+          discardPanel();
           location.replace('#/lab');
         },
       }, t('common.openLab')))),

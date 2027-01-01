@@ -68,7 +68,7 @@ test('keyboard: the panel opens, takes arrow keys and closes with Escape', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('following the lab link from the panel leaves no panel in history', async ({ page }) => {
+test('following the lab link from the panel leaves no panel in history', { tag: '@webkit' }, async ({ page }) => {
   await page.goto('./#/play');
   await settingsButton(page).click();
   await panel(page).getByRole('link', { name: 'Open the UI lab' }).click();
@@ -173,7 +173,7 @@ test('a too narrow screen explains itself and recovers without reload', async ({
   await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
 });
 
-test('Play opens the launch panel; its settings are remembered and shape the match (SCR-020–022, GAME-002–004)', async ({ page }) => {
+test('Play opens the launch panel; its settings are remembered and shape the match (SCR-020–022, GAME-002–004)', { tag: '@webkit' }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/play');
   await expect(page.getByRole('button', { name: 'European Capitals Geography 12 questions' })).toBeVisible();

@@ -92,6 +92,7 @@ export function launchPanel(context, quiz) {
       root.requestFullscreen().catch(() => {});
     }
     // Replaces the panel's history entry, so Back from the match returns to the list.
+    context.discardPanel();
     location.replace(`#/arena?quiz=${encodeURIComponent(quiz.entry.id)}&setup=${setup}&match=1`);
   };
 

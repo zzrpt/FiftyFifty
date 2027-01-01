@@ -30,6 +30,14 @@ export function createPanels(definitions, createSheet) {
 
   return {
     close,
+    /**
+     * Closes without going back, before a navigation that replaces the panel's history entry.
+     * WebKit would otherwise carry the panel's state over to the new page.
+     */
+    discard() {
+      history.replaceState(null, '');
+      sync();
+    },
     /** `data` must be cloneable: it is kept in history, so it survives a reload. */
     open(name, data) {
       if (history.state?.panel === name) return;

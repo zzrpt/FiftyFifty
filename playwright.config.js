@@ -8,7 +8,12 @@ export default defineConfig({
   testDir: 'tests/ui',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  use: { baseURL: `http://localhost:${port}/FiftyFifty/`, channel },
+  use: { baseURL: `http://localhost:${port}/FiftyFifty/` },
+  projects: [
+    { name: 'chrome', use: { channel } },
+    // Safari keeps history state where Chrome clears it, so navigation from panels runs in both.
+    { name: 'webkit', use: { browserName: 'webkit' }, grep: /@webkit/ },
+  ],
   webServer: {
     command: 'node tools/serve.mjs',
     url: `http://localhost:${port}/FiftyFifty/`,

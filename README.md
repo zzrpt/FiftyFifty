@@ -23,7 +23,7 @@ Opening `index.html` as a file does not work. Devices on the local network use p
 ```sh
 npm test         # logic, translations, contrast
 npm install      # once, for the UI tests
-npm run test:ui  # key flows in the installed Chrome
+npm run test:ui  # key flows in the installed Chrome; some also in WebKit (npx playwright install webkit)
 ```
 
 ## Publish
