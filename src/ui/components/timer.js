@@ -4,11 +4,11 @@ import { URGENT_SECONDS } from '../../core/timing.js';
 /**
  * Seconds left. The matching shrinking indicator is the creature's ring (SCR-031).
  * It only displays: its owner decides what happens at the deadline.
- * @param {{label?: string, format: (seconds: number) => string}} config
+ * @param {{format: (seconds: number) => string}} config
  */
-export function timer({ label, format }) {
+export function timer({ format }) {
   const seconds = h('span', { class: 'timer__seconds' });
-  const element = h('span', { class: 'timer' }, label && h('span', { class: 'timer__label' }, label), seconds);
+  const element = h('span', { class: 'timer' }, seconds);
   let shown = null;
   return {
     element,

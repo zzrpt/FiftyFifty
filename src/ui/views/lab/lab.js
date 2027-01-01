@@ -1,4 +1,5 @@
 import { h } from '../../dom.js';
+import { arenaControls } from '../arena/controls.js';
 import { labSection } from './section.js';
 import { componentsSection } from './components.js';
 import { textSection } from './text.js';
@@ -22,7 +23,7 @@ export function labView(context) {
         h('p', { class: 'muted' }, t('lab.intro'))),
       labSection(t('lab.arena'),
         h('p', {}, t('lab.arena.help')),
-        h('div', { class: 'row' }, h('a', { class: 'button button--primary', href: '#/arena' }, t('lab.arena.open')))),
+        arenaControls(context)),
       sections.map((section) => section.element)),
     destroy: () => sections.forEach((section) => section.destroy?.()),
   };

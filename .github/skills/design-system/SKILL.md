@@ -28,7 +28,7 @@ It is a game, not an application (D-032). One idea explains every screen: two ha
 
 - Player 1 is amber with an orange half, player 2 is violet. Each fills its half edge to edge: no cards, no borders around panels. Text and solid shapes are `--color-duel-text` and `--color-duel-solid`. A player's colour never means right or wrong.
 - Tiles and buttons are thick, soft shapes (`--radius-pebble-*`, `--edge-duel`). A press goes down at once with a squash; only the release springs. Flat means it cannot be pressed.
-- Display type (`--font-display`) is for names, numbers, verdicts and short figures. Questions and answers use `--font-game`.
+- One thing per panel is loud (D-038). Display type (`--font-display`) is for score, verdict, names and short figures; guides, explanations, time and round use regular weight. Questions and answers use `--font-game`.
 - The creature (`components/creature.js`) is the clock and the emotion. Add a mood there, never a second character. Its halves are masked at the border: squash, stretch and slide are fine, rotation is not. When one half moves alone, change only its depth, never its width along the border, or the cut shows.
 - Before adding an effect, ask what it says. Strong effects only for countdown, verdict and win.
 - The app shell and lab still use the older neutral style until they are redesigned.

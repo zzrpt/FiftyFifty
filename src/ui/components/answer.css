@@ -22,7 +22,7 @@
 
 .answer:nth-child(2n) { border-radius: var(--radius-pebble-2); }
 
-.answer__text { flex: 1 1 auto; min-width: 0; text-align: center; line-height: var(--leading-tight); font-weight: 600; hyphens: auto; }
+.answer__text { flex: 1 1 auto; min-width: 0; text-align: center; line-height: var(--leading-tight); font-weight: var(--weight-medium); hyphens: auto; }
 
 /* Numbers and other very short answers become large keys. */
 .answer[data-figure] { justify-content: center; }
@@ -41,10 +41,11 @@
   flex: none;
   min-width: 1.75em;
   padding: 0 var(--space-1);
-  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-s);
+  background: color-mix(in srgb, currentColor 9%, transparent);
   color: inherit;
   font: inherit;
+  font-weight: var(--weight-regular);
   font-size: var(--text-s);
   text-align: center;
 }
@@ -68,7 +69,6 @@
 }
 
 .answer[data-state="highlighted"] .answer__key {
-  border-color: var(--color-duel-solid);
   background: var(--color-duel-solid);
   color: var(--color-on-duel-solid);
 }

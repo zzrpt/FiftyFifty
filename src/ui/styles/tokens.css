@@ -1,8 +1,10 @@
 /* The only place for raw values. Primitives first, then semantic roles. Themes remap roles only. */
 @font-face { font-family: Unbounded; font-weight: 900; font-display: swap; src: url(../../../assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
 @font-face { font-family: Unbounded; font-weight: 900; font-display: swap; src: url(../../../assets/fonts/unbounded-latin-ext-900-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: Rubik; font-weight: 600; font-display: swap; src: url(../../../assets/fonts/rubik-latin-600-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
-@font-face { font-family: Rubik; font-weight: 600; font-display: swap; src: url(../../../assets/fonts/rubik-latin-ext-600-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Rubik; font-weight: 500; font-display: swap; src: url(../../../assets/fonts/rubik-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Rubik; font-weight: 500; font-display: swap; src: url(../../../assets/fonts/rubik-latin-ext-500-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Rubik; font-weight: 400; font-display: swap; src: url(../../../assets/fonts/rubik-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Rubik; font-weight: 400; font-display: swap; src: url(../../../assets/fonts/rubik-latin-ext-400-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
 
 :root {
   /* Primitives */
@@ -90,8 +92,8 @@
   --color-duel-solid: light-dark(var(--grape-900), var(--cream));
   --color-on-duel-solid: light-dark(var(--cream), var(--grape-900));
   --color-duel-progress: light-dark(var(--violet-600), var(--amber-400));
-  --color-brand-1: light-dark(var(--violet-600), var(--violet-300));
-  --color-brand-2: light-dark(var(--amber-500), var(--amber-400));
+  --color-brand-1: var(--color-player-2);
+  --color-brand-2: var(--color-player-1);
   --color-scrim: rgb(8 10 16 / 0.55);
 
   /* Space */
@@ -125,6 +127,7 @@
   --duel-measure: 34ch;
   --leading-tight: 1.25;
   --leading-body: 1.5;
+  --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 650;
 

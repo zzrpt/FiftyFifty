@@ -1,7 +1,6 @@
 import { h } from '../../dom.js';
 import { button } from '../../components/button.js';
 import { answerButton, setAnswerState } from '../../components/answer.js';
-import { scoreChip } from '../../components/player-badge.js';
 import { holdButton } from '../../components/hold-button.js';
 import { icon } from '../../components/icon.js';
 import { keyLabel, keypad } from '../../components/keypad.js';
@@ -11,7 +10,9 @@ import { READY_HOLD_MS } from '../../../core/timing.js';
 import { CORRECT_ID, SAMPLES, SAMPLE_LANG, answersFor } from './samples.js';
 
 const DIRECTIONS = ['up', 'left', 'right', 'down'];
-const TIMED = ['question', 'sudden', 'result'];
+const QUESTIONS = ['question', 'sudden'];
+// Before and after play the header stays empty: nothing there is worth reading.
+const SCORED = [...QUESTIONS, 'result', 'pause', 'interrupted'];
 // Up to this length an answer or question is shown as a large figure, as in Math Duel.
 const FIGURE_LENGTH = { answer: 4, question: 12 };
 const CONFETTI = 18;
@@ -61,41 +62,55 @@ function questionScreen({ t, state, player, keyboard }) {
   };
 }
 
-function resultScreen({ t, state, player, keyboard, dispatch }) {
+function resultScreen({ t, number, state, player, keyboard, dispatch }) {
   const { choice, points } = state.players[player];
   const answers = answersFor(state.sample, player);
-  const find = (id) => answers.find((answer) => answer.id === id);
   const outcome = choice === null ? 'none' : choice === CORRECT_ID ? 'correct' : 'incorrect';
   const pointsText = points ? t('arena.points', { count: points }) : t('arena.noPoints');
   const earned = { 0: [], 2: ['correct', 'fast'], 3: ['correct', 'fast', 'first'] }[points];
-  const tile = (id, answerState, label) => h('div', { class: 'panel__reveal' },
-    h('p', { class: 'panel__caption' }, label),
-    answerButton({ ...find(id), figure: isFigure(find(id).text, 'answer'), lang: SAMPLE_LANG, state: answerState, t }));
-  const label = keyboard ? t('arena.continueKey', { key: keyLabel(player, 'commit') }) : t('arena.continue');
-  const next = button({ label, onClick: () => dispatch({ type: 'continue', player }) });
+  const answer = (id, kind, label) => {
+    const { text, image: picture } = answers.find((item) => item.id === id);
+    return h('p', { class: `panel__answer panel__answer--${kind}` },
+      icon(kind === 'right' ? 'check' : 'cross'),
+      h('span', { class: 'visually-hidden' }, `${label}: `),
+      picture && image(picture, SAMPLE_LANG),
+      text && h('span', { lang: SAMPLE_LANG }, text));
+  };
+
+  // The countdown lives in the button it will press by itself.
+  const next = button({ label: t('arena.continue'), onClick: () => dispatch({ type: 'continue', player }) });
+  const label = next.lastChild;
+  const fill = h('span', { class: 'panel__fill', 'aria-hidden': 'true' });
+  const seconds = h('span', { class: 'panel__seconds' });
+  next.classList.add('panel__next');
+  next.prepend(fill);
+  next.append(...(keyboard ? [h('kbd', {}, keyLabel(player, 'commit'))] : []), seconds);
   if (keyboard) next.setAttribute('tabindex', '-1');
 
   return {
     message: `${t(`arena.verdict.${outcome}`)} ${pointsText}`,
     mood: outcome === 'correct' ? 'happy' : 'oh',
     content: [
-      h('div', { class: 'panel__outcome', 'data-outcome': outcome },
-        h('h2', { class: 'panel__verdict' },
-          h('span', { class: 'panel__badge' }, icon({ none: 'minus', correct: 'check', incorrect: 'cross' }[outcome])),
-          h('span', {}, t(`arena.verdict.${outcome}`))),
+      h('div', { class: 'panel__center' },
+        h('h2', { class: 'panel__verdict' }, t(`arena.verdict.${outcome}`)),
         h('p', { class: 'panel__points' },
           h('strong', {}, pointsText),
-          h('span', { class: 'panel__earned' }, earned.map((name) => h('span', { class: 'panel__point' }, t(`arena.point.${name}`)))))),
-      h('div', { class: 'panel__reveals' },
-        outcome === 'incorrect' && tile(choice, 'incorrect', t('arena.yourAnswer')),
-        tile(CORRECT_ID, 'correct', t('arena.correctAnswer'))),
-      h('p', { class: 'panel__explanation', lang: SAMPLE_LANG }, SAMPLES[state.sample].explanation),
+          earned.length > 0 && h('span', { class: 'panel__earned' }, earned.map((name) => t(`arena.point.${name}`)).join(' · '))),
+        h('div', { class: 'panel__card' },
+          outcome === 'incorrect' && answer(choice, 'wrong', t('arena.yourAnswer')),
+          answer(CORRECT_ID, 'right', t('arena.correctAnswer')),
+          h('p', { class: 'panel__explanation', lang: SAMPLE_LANG }, SAMPLES[state.sample].explanation))),
       next,
     ],
+    run(left, total, running) {
+      const progress = fill.animate([{ transform: `scaleX(${1 - left / total})` }, { transform: 'scaleX(1)' }], { duration: Math.max(1, left), fill: 'forwards' });
+      if (!running) progress.pause();
+    },
+    tick: (left) => { seconds.textContent = number(Math.ceil(left / 1000)); },
     update({ continued }) {
       if (!continued) return;
       next.disabled = true;
-      next.lastChild.textContent = t('arena.waiting');
+      label.textContent = t('arena.waiting');
     },
   };
 }
@@ -196,11 +211,15 @@ const SCREENS = {
 export function playerPanel(config) {
   const { t, state, player, number } = config;
   const screen = SCREENS[state.screen]({ ...config, keyboard: state.setup === 'sideKeyboard' });
-  const clock = TIMED.includes(state.screen) && timer({ label: state.screen === 'result' ? t('arena.next') : undefined, format: number });
+  const clock = QUESTIONS.includes(state.screen) && timer({ format: number });
   const score = state.scores[player];
+  const status = h('span', { class: 'panel__status' });
   const body = h('div', { class: 'panel__body', 'data-screen': state.screen },
     h('div', { class: 'panel__hud' },
-      scoreChip(player, { name: t('player.name', { number: player }), score: number(score), scoreLabel: t('arena.score', { count: score }) }),
+      SCORED.includes(state.screen) && h('div', { class: 'panel__tally' },
+        h('span', { class: 'visually-hidden' }, t('arena.score', { count: score })),
+        h('span', { class: 'panel__score', 'aria-hidden': 'true' }, number(score)),
+        status),
       clock && clock.element),
     screen.content);
 
@@ -209,6 +228,8 @@ export function playerPanel(config) {
     body,
     screen,
     update: () => screen.update(config.current().players[player]),
+    setStatus(text) { status.textContent = text; },
+    run: (left, total, running) => screen.run?.(left, total, running),
     tick: (left) => (clock ? clock.set(left) : screen.tick?.(left)),
     destroy: () => screen.destroy?.(),
   };

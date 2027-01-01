@@ -24,7 +24,7 @@ Entries refine the [requirements](requirements/README.md); references to `input/
 | D-018 | 2027-01-01 | Questions and answers may each have text, an image, or both. | Supports flag-style questions in both directions. |
 | D-019 | 2027-01-01 | The interface language follows the browser when a translation exists, otherwise English. An explicit choice always wins and is kept. | Product owner. |
 | D-020 | 2027-01-01 | Numbers and operator symbols follow the interface language. | Hungarian uses a decimal comma, English a point. |
-| D-021 | 2027-01-01 | Pause needs a 1 s hold on `Space`, `P` or the on-screen control. | Prevents accidental pauses. |
+| D-021 | 2027-01-01 | Superseded by D-037. Pause needs a 1 s hold on `Space`, `P` or the on-screen control. | Prevents accidental pauses. |
 | D-022 | 2027-01-01 | Every result has a countdown that one player cannot stop. Manual result time and the in-round Details section are removed; details are in a review after the match. | Product owner: the match must flow. |
 | D-023 | 2027-01-01 | Phones play Facing only. Side by side touch needs a tablet-sized area. | A landscape phone is too short for two panels, and iPhone offers no element fullscreen or dependable orientation lock. |
 | D-024 | 2027-01-01 | Images: PNG, JPEG, WebP, AVIF and SVG. HEIC is converted where the browser can decode it. Replaces the SVG ban. | SVG suits flags and is safe when shown as an image; HEIC does not display in most browsers. |
@@ -40,3 +40,5 @@ Entries refine the [requirements](requirements/README.md); references to `input/
 | D-034 | 2027-01-01 | Self-hosted fonts Unbounded and Rubik (SIL OFL, about 102 KB, both with Hungarian letters). | Type carries much of the game's character. |
 | D-035 | 2027-01-01 | The product owner's logo replaces the placeholder brand mark. The source files stay in the ignored `input/`; the app uses the converted [`logo.js`](../src/ui/components/logo.js) and favicon. | Product owner. |
 | D-036 | 2027-01-01 | Answers of up to 4 characters are shown as large figures. Five or six of them form rows of three for touch; the keyboard grid keeps two columns (INP-012). | Math answers such as 1, 2 and 5 looked lost in text tiles. |
+| D-037 | 2027-01-01 | Pause is one tap or one press of `Space` or `P`, without a hold. A second tap takes it back before the round ends. | Product owner: the hold looked and worked oddly. It takes effect after the round and can be undone, so an accidental tap does little harm. |
+| D-038 | 2027-01-01 | One hierarchy per panel: score with the round in small type, time next to the creature, then the content. Display type only for score, verdict, names and figures; explanations and guides use regular weight. The result is one centred card, and its countdown fills the Continue button. Lab controls are in the lab, not in the match. | Product owner: too much bold text made the screens hard to overview. |

@@ -92,7 +92,7 @@ A pause never freezes a visible question, so nobody gains thinking time.
 
 | ID | P | Requirement |
 |---|---|---|
-| GAME-060 | M | Either player can request a pause by holding the pause control or key for 1 s, with visible progress; releasing early does nothing. The pause starts when the current round ends; during a result screen it starts at once. Until then both players see that a pause comes next, and the same hold cancels it. It is not offered when no round follows. Further requests while one is pending never use extra allowance. |
+| GAME-060 | M | Either player can request a pause with one tap on the pause control or one press of the pause key (D-037). The pause starts when the current round ends; during a result screen it starts at once. Until then both players see that a pause comes next, and the same action cancels it. It is not offered when no round follows. Further requests while one is pending never use extra allowance. |
 | GAME-061 | M | Pauses come from one shared allowance, used when the pause starts. When none are left, the control is disabled and says so. |
 | GAME-062 | M | The pause screen is a calm, sleep-like state showing scores, the round and pauses left, and no question. Resume needs Ready from both, then the countdown. |
 | GAME-063 | M | Leave match is requested like a pause (without using the allowance), takes effect after the round and asks for confirmation. The system Back action does the same. |

@@ -1,6 +1,6 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const RADIUS = 78;
-const RING = 89;
+const RING = 101;
 const FAR = 400;
 
 let sequence = 0;
@@ -18,13 +18,13 @@ const LAYOUTS = {
     1: { mask: [-FAR, 0, 2 * FAR, FAR], face: 'translate(0 34)', arc: `M-${RING} 0A${RING} ${RING} 0 0 0 ${RING} 0` },
     2: { mask: [-FAR, -FAR, 2 * FAR, FAR], face: 'rotate(180) translate(0 34)', arc: `M${RING} 0A${RING} ${RING} 0 0 0 -${RING} 0` },
     eye: 24,
-    hand: [66, 20],
+    hand: [58, 17],
   },
   beside: {
     1: { mask: [-FAR, -FAR, FAR, 2 * FAR], face: 'translate(-37 -2)', arc: `M0 -${RING}A${RING} ${RING} 0 0 0 0 ${RING}` },
     2: { mask: [0, -FAR, FAR, 2 * FAR], face: 'translate(37 -2)', arc: `M0 ${RING}A${RING} ${RING} 0 0 0 0 -${RING}` },
     eye: 15,
-    hand: [18, 62],
+    hand: [16, 56],
   },
 };
 
@@ -58,16 +58,17 @@ export function creature(layout) {
         svg('g', { class: 'creature__pupils' }, ...eyes.map((cx) => svg('circle', { class: 'creature__pupil', cx, cy: -8, r: 7 })))),
       svg('path', { class: 'creature__lids', d: eyes.map((cx) => `M${cx - 11} -8Q${cx} 2 ${cx + 11} -8`).join('') }),
       ...Object.entries(MOUTHS).map(([mood, d]) => svg('path', { class: `creature__mouth creature__mouth--${mood}`, d })),
-      ...[-1, 1].map((side) => svg('circle', { class: `creature__hand creature__hand--${side < 0 ? 'start' : 'end'}`, cx: side * hand[0], cy: hand[1], r: 15 })));
+      ...[-1, 1].map((side) => svg('circle', { class: `creature__hand creature__hand--${side < 0 ? 'start' : 'end'}`, cx: side * hand[0], cy: hand[1], r: 13 })));
     bodies[player] = svg('g', { class: 'creature__body', 'data-mood': 'calm' }, svg('circle', { class: 'creature__skin', r: RADIUS }), parts);
     arcs[player] = svg('path', { class: 'creature__arc', d: arc, pathLength: 100 });
     return svg('g', { class: `creature__half creature__half--${player}` },
       svg('clipPath', { id }, svg('rect', { x, y, width, height })),
       svg('g', { 'clip-path': `url(#${id})` }, bodies[player]),
+      svg('path', { class: 'creature__track', d: arc }),
       arcs[player]);
   });
 
-  const element = svg('svg', { class: `creature creature--${layout}`, viewBox: '-95 -95 190 190', 'aria-hidden': 'true' }, ...halves);
+  const element = svg('svg', { class: `creature creature--${layout}`, viewBox: '-106 -106 212 212', 'aria-hidden': 'true' }, ...halves);
   let animations = [];
   const arcAt = (share) => ({ strokeDasharray: `${Math.max(0.01, share * 100)} 200`, strokeDashoffset: `${-50 * (1 - share)}` });
 

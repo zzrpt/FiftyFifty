@@ -26,6 +26,8 @@ const pairs = [
   ...['player-1', 'player-2'].flatMap((player) => [
     ['duel-text', `${player}-surface`, 4.5],
     ['duel-text', `${player}-tile`, 4.5],
+    ['correct', `${player}-tile`, 3],
+    ['incorrect', `${player}-tile`, 3],
     ['duel-solid', `${player}-surface`, 4.5],
   ]),
   ['on-duel-solid', 'duel-solid', 4.5],

@@ -1,5 +1,4 @@
 .timer { display: inline-flex; align-items: center; gap: var(--space-1); line-height: 1; }
-.timer__label { font-size: var(--text-s); }
 
 /* Room for two digits is reserved, so 10 to 9 moves nothing. */
 .timer__seconds {
@@ -7,9 +6,8 @@
   min-width: 2.6em;
   padding: 0.3em;
   border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-size: var(--text-l);
-  font-weight: 900;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -17,6 +15,7 @@
 .timer[data-urgent] .timer__seconds {
   background: var(--color-duel-solid);
   color: var(--color-on-duel-solid);
+  font-weight: var(--weight-medium);
   animation: heartbeat var(--duration-beat) infinite;
 }
 

@@ -13,7 +13,6 @@ import { settingsContent } from '../ui/views/settings/settings.js';
 import { placeholderView } from '../ui/views/placeholder/placeholder.js';
 import { labSheetContent, labView } from '../ui/views/lab/lab.js';
 import { arenaView } from '../ui/views/arena/arena.js';
-import { arenaControls } from '../ui/views/arena/controls.js';
 import { createDemo } from '../ui/views/arena/demo.js';
 import { FEATURES } from './features.js';
 import { createPanels } from './panels.js';
@@ -50,7 +49,6 @@ function start() {
     environment: readEnvironment,
     watchEnvironment,
     openPanel: (name) => panels.open(name),
-    closePanel: () => panels.close(),
     previewLocale(locale) {
       i18n.setLocale(locale ?? chosenLocale());
       render();
@@ -66,7 +64,6 @@ function start() {
   const panels = createPanels({
     settings: () => ({ title: i18n.t('settings.title'), closeLabel: i18n.t('common.close'), content: settingsContent(context) }),
     demo: () => ({ title: i18n.t('lab.sheetTitle'), closeLabel: i18n.t('common.close'), content: labSheetContent(context) }),
-    arena: () => ({ title: i18n.t('arena.controls'), closeLabel: i18n.t('common.close'), content: arenaControls(context) }),
   }, createSheet);
 
   function commit(next) {

@@ -14,8 +14,9 @@
 .creature__half--2 .creature__eyes { animation-delay: calc(var(--duration-idle) * -0.4); }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
 
-.creature__arc { fill: none; stroke: var(--color-duel-solid); stroke-width: 8; stroke-linecap: round; visibility: hidden; }
-.creature[data-clock] .creature__arc { visibility: visible; }
+.creature__arc, .creature__track { fill: none; stroke: var(--color-duel-solid); stroke-width: 6; stroke-linecap: round; visibility: hidden; }
+.creature__track { opacity: 0.16; stroke-linecap: butt; }
+.creature[data-clock] :is(.creature__arc, .creature__track) { visibility: visible; }
 
 /* Moods */
 .creature__body:is([data-mood="calm"], [data-mood="locked"]) .creature__mouth--calm,
@@ -27,10 +28,10 @@
 .creature__body[data-mood="sleep"] .creature__lids { display: inline; }
 
 /* Locked: no peeking. Both players' creatures do the same, whatever was chosen. */
-.creature--stacked [data-mood="locked"] .creature__hand--start { transform: translate(42px, -28px); }
-.creature--stacked [data-mood="locked"] .creature__hand--end { transform: translate(-42px, -28px); }
-.creature--beside [data-mood="locked"] .creature__hand--start { transform: translate(3px, -70px); }
-.creature--beside [data-mood="locked"] .creature__hand--end { transform: translate(-3px, -70px); }
+.creature--stacked [data-mood="locked"] .creature__hand--start { transform: translate(34px, -25px); }
+.creature--stacked [data-mood="locked"] .creature__hand--end { transform: translate(-34px, -25px); }
+.creature--beside [data-mood="locked"] .creature__hand--start { transform: translate(1px, -64px); }
+.creature--beside [data-mood="locked"] .creature__hand--end { transform: translate(-1px, -64px); }
 
 /* One half alone may only change its depth. Its width along the border stays, so that the halves always meet. */
 .creature--stacked { --short: 1, 0.84; --long: 1, 1.18; --breath: 1, 0.95; }

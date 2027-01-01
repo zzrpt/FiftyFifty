@@ -1,71 +1,57 @@
 import { h } from '../../dom.js';
 import { button } from '../../components/button.js';
-import { holdButton } from '../../components/hold-button.js';
-import { PAUSE_HOLD_MS } from '../../../core/timing.js';
 
-/** Shared, neutral controls between the panels. In facing play the text is mirrored for both players (LAY-010). */
-export function strip({ t, state, dispatch, openControls, leave }) {
-  const labels = [1, 2].map((player) => h('p', { class: `strip__label strip__label--${player}`, 'aria-hidden': player === 2 ? 'true' : undefined }));
-  const paused = ['pause', 'interrupted'].includes(state.screen);
+const NOTICE_MS = 2000;
+// A touch can arrive twice, as a tap and as the browser's own click.
+const REPEAT_MS = 350;
+
+/**
+ * The one shared control on the border: pause during play, leave while the match rests.
+ * @param {{onStatus: (text: string) => void}} config `onStatus` shows a short line to both players
+ */
+export function strip({ t, state, dispatch, leave, onStatus }) {
+  const resting = ['ready', 'pause', 'interrupted'].includes(state.screen);
   const offered = ['question', 'result'].includes(state.screen);
-  const finished = ['final', 'tie'].includes(state.screen);
-  const keyboard = state.setup === 'sideKeyboard';
   let latest = state;
   let noticeTimer = 0;
-  const pause = holdButton({
-    label: t('arena.pause'),
-    duration: PAUSE_HOLD_MS,
-    iconName: 'pause',
-    iconOnly: true,
-    variant: 'quiet',
-    keys: !keyboard,
-    onDone: () => dispatch({ type: 'pause' }),
-    onBlocked: () => {
-      if (!offered) return;
-      setLabels(t('arena.noPauses'));
-      clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => showState(latest), 2000);
-    },
-  });
+  let pressedAt = -Infinity;
 
-  const setLabels = (text, { short } = {}) => {
-    for (const label of labels) {
-      label.toggleAttribute('data-round', Boolean(short));
-      label.replaceChildren(...(short ? [h('span', { 'aria-hidden': 'true' }, short), h('span', { class: 'visually-hidden' }, text)] : [text]));
+  const showStatus = ({ screen, round, rounds, pausePending }) => {
+    if (pausePending) onStatus(t('arena.pausePending'));
+    else if (screen === 'sudden') onStatus(t('arena.sudden'));
+    else onStatus(t('arena.round', { round, rounds }));
+  };
+  // It takes effect after the round and a second tap takes it back, so it needs no hold (D-037).
+  const pause = () => {
+    if (!offered || performance.now() - pressedAt < REPEAT_MS) return;
+    pressedAt = performance.now();
+    if (latest.pausesLeft > 0 || latest.pausePending) {
+      dispatch({ type: 'pause' });
+      return;
     }
+    onStatus(t('arena.noPauses'));
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => showStatus(latest), NOTICE_MS);
   };
-  const showState = ({ screen, round, rounds, pausePending }) => {
-    if (pausePending) setLabels(t('arena.pausePending'));
-    else if (screen === 'sudden') setLabels(t('arena.sudden'));
-    else if (finished) setLabels(t('arena.final'));
-    else setLabels(t('arena.round', { round, rounds }), { short: t('arena.roundShort', { round, rounds }) });
-  };
-  const controls = button({ label: t('arena.controls'), iconName: 'settings', iconOnly: true, variant: 'quiet', focusKey: 'arena-controls', onClick: openControls });
-  const first = paused || finished
-    ? button({ label: t('arena.leave'), iconName: 'close', iconOnly: true, variant: 'quiet', onClick: leave })
-    : pause.element;
+  const control = resting
+    ? button({ label: t('arena.leave'), iconName: 'close', iconOnly: true, onClick: leave })
+    : button({ label: t('arena.pause'), iconName: 'pause', iconOnly: true, onClick: pause });
   // While Enter and Space are match keys, a focused button could not be pressed, so it is not a focus stop.
-  if (keyboard && !paused && !finished) {
-    for (const control of [first, controls]) control.setAttribute('tabindex', '-1');
-  }
+  if (state.setup === 'sideKeyboard' && !resting) control.setAttribute('tabindex', '-1');
 
   return {
-    // Turned by 180 degrees the strip looks the same: button and round on each player's left.
-    element: h('div', { class: 'strip' },
-      h('div', { class: 'strip__tab' }, first, labels[0]),
-      h('div', { class: 'strip__tab' }, labels[1], controls)),
+    element: h('div', { class: 'strip', hidden: !resting && !offered }, control),
     pause,
     update(next) {
       latest = next;
       clearTimeout(noticeTimer);
-      showState(next);
+      showStatus(next);
+      if (resting) return;
       const exhausted = next.pausesLeft === 0 && !next.pausePending;
-      pause.setBlocked(!offered || exhausted);
-      pause.element.lastChild.textContent = t(next.pausePending ? 'arena.pauseCancel' : exhausted ? 'arena.noPauses' : 'arena.pause');
+      control.toggleAttribute('data-blocked', exhausted);
+      control.toggleAttribute('data-pending', next.pausePending);
+      control.setAttribute('aria-label', t(next.pausePending ? 'arena.pauseCancel' : exhausted ? 'arena.noPauses' : 'arena.pause'));
     },
-    destroy() {
-      clearTimeout(noticeTimer);
-      pause.destroy();
-    },
+    destroy: () => clearTimeout(noticeTimer),
   };
 }

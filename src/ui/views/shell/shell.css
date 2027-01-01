@@ -20,7 +20,6 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
 
 .app__brand {
   grid-area: brand;
-  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -32,14 +31,6 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
   font-weight: var(--weight-bold);
   font-size: var(--text-l);
   text-decoration: none;
-}
-
-.app__brand .logo--mark { display: none; }
-
-/* With large text there is no room for the full name. */
-@container (max-width: 9rem) {
-  .app__brand .logo--word { display: none; }
-  .app__brand .logo--mark { display: block; }
 }
 
 .app__settings {
@@ -102,8 +93,6 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
     grid-template-areas: "brand nav settings" "main main main";
   }
 
-  /* Inline-size containment would collapse this content-sized column to nothing. */
-  .app__brand { container-type: normal; }
 
   .app__nav {
     position: sticky;

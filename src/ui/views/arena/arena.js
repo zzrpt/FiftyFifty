@@ -1,6 +1,5 @@
 import { h } from '../../dom.js';
-import { fitAll, isTooTall, isTooWide } from '../../fit.js';
-import { button } from '../../components/button.js';
+import { fitAll, isTooWide } from '../../fit.js';
 import { creature } from '../../components/creature.js';
 import { fallbackNotice } from '../../components/fallback.js';
 import { evaluate } from '../../../core/requirements.js';
@@ -12,7 +11,7 @@ import { playerPanel } from './panel.js';
 import { strip } from './strip.js';
 import { SAMPLES } from './samples.js';
 
-const FONTS = ['900 1rem Unbounded', '600 1rem Rubik'];
+const FONTS = ['900 1rem Unbounded', '500 1rem Rubik', '400 1rem Rubik'];
 const DURATION = { countdown: 3000, question: 15000, sudden: 15000, result: 10000 };
 const STOPPED_AT = { countdown: 3000, question: 11000, sudden: 11000, result: 6000 };
 
@@ -33,26 +32,22 @@ const DIAMOND = [[0, -1], [-1, 0], [1, 0], [0, 1]];
 const answerCount = (state) => SAMPLES[state.sample].answers.length;
 const gaze = (position, count) => (position === null ? [0, 0.4] : count === 4 ? DIAMOND[position] : [position % 2 ? 1 : -1, 1]);
 
-function readable(body, { scrolls = false }) {
-  const explanation = body.querySelector('.panel__explanation');
-  return ![...body.querySelectorAll('.answer__text, .panel__question')].some(isTooWide)
-    && (scrolls || !explanation || !isTooTall(explanation));
-}
+const readable = (body) => ![...body.querySelectorAll('.answer__text, .panel__question, .panel__answer')].some(isTooWide);
 
-function applyFit(body, { step, columns, brief = false, breakWords = false }) {
+function applyFit(body, { step, columns, scrolls = false, brief = false, breakWords = false }) {
   body.dataset.step = step;
   body.dataset.columns = columns;
+  body.toggleAttribute('data-scrolls', scrolls);
   body.toggleAttribute('data-brief', brief);
   body.toggleAttribute('data-break', breakWords);
 }
 
 export function arenaView(context) {
-  const { t, arena, features, environment, watchEnvironment, openPanel, number } = context;
+  const { t, arena, features, environment, watchEnvironment, number } = context;
   const live = h('p', { class: 'visually-hidden', role: 'status' });
   const surface = h('div', { class: 'arena' });
-  const controlsOpen = () => Boolean(document.querySelector('dialog[open]'));
+  const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
   const leave = () => { location.hash = '#/lab'; };
-  const openControls = () => openPanel('arena');
   let scene = null;
 
   const needsOf = (setup) => evaluate(features[setup], environment());
@@ -62,14 +57,12 @@ export function arenaView(context) {
       .map((setup) => ({ label: t(`arena.setup.${setup}`), href: `#/arena?setup=${setup}` }));
     surface.removeAttribute('data-live');
     surface.replaceChildren(h('div', { class: 'arena__fallback' },
-      fallbackNotice({ t, missing, works: [...works, { label: t('nav.lab'), href: '#/lab' }] }),
-      button({ label: t('arena.controls'), iconName: 'settings', focusKey: 'arena-controls', onClick: openControls })));
+      fallbackNotice({ t, missing, works: [...works, { label: t('nav.lab'), href: '#/lab' }] })));
     return { stage: arena.get().stage, fallback: true, update() {}, fit: () => true, destroy() {} };
   }
 
   function buildScene(state) {
     const keyboard = state.setup === 'sideKeyboard';
-    const paused = ['pause', 'interrupted'].includes(state.screen);
     const shownAt = performance.now();
     const dispatch = (action) => {
       if (scene !== self) return;
@@ -78,10 +71,10 @@ export function arenaView(context) {
       if (action.type === 'continue' && performance.now() - shownAt < CONTINUE_GUARD_MS) return;
       arena.dispatch(action);
     };
-    const shared = { t, number, state, dispatch, leave, openControls, current: arena.get };
-    const bar = strip(shared);
+    const shared = { t, number, state, dispatch, leave, current: arena.get };
     const panels = { 1: playerPanel({ ...shared, player: 1 }), 2: playerPanel({ ...shared, player: 2 }) };
     const both = Object.values(panels);
+    const bar = strip({ ...shared, onStatus: (text) => both.forEach((panel) => panel.setStatus(text)) });
     const duo = creature(state.setup === 'facing' ? 'stacked' : 'beside');
     const isQuestion = ['question', 'sudden'].includes(state.screen);
     const detach = [];
@@ -106,7 +99,7 @@ export function arenaView(context) {
       detach.push(attachKeyboard(window, ({ player, action, phase }) => {
         const down = phase === 'down';
         if (action === 'pause') {
-          bar.pause[down ? 'start' : 'cancel']();
+          if (down) bar.pause();
           return;
         }
         const { screen } = panels[player];
@@ -118,9 +111,10 @@ export function arenaView(context) {
           if (highlight !== null) dispatch({ type: 'commit', player, answerId: screen.highlighted(highlight) });
           else if (choice === null) screen.hint(t('arena.hint.direction'));
         }
-      }, () => !controlsOpen() && !(paused && document.activeElement?.matches('.strip .button:focus-visible'))));
+      }, () => !dialogOpen() && !document.activeElement?.matches('.strip .button:focus-visible:not([tabindex])')));
     }
 
+    detach.push(attachTaps(bar.element, '.button', { onTap: (target) => target.click() }));
     for (const player of [1, 2]) {
       const { element, screen } = panels[player];
       const commit = (tile) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer });
@@ -164,7 +158,8 @@ export function arenaView(context) {
           surface.setAttribute('data-live', '');
           const deadline = opensAt + total;
           const left = running ? Math.max(0, deadline - performance.now()) : STOPPED_AT[state.screen];
-          if (state.screen !== 'countdown') duo.clock(left, total, running);
+          if (isQuestion) duo.clock(left, total, running);
+          both.forEach((panel) => panel.run(left, total, running));
           const count = () => {
             const remaining = running ? deadline - performance.now() : left;
             if (remaining <= 0) {

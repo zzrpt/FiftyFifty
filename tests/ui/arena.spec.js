@@ -51,7 +51,7 @@ for (const language of ['en', 'hu', 'qps']) {
           const clipped = [...document.querySelectorAll('.panel__body, .strip, .button')]
             .filter((box) => box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)
             .map((box) => box.className);
-          const small = [...document.querySelectorAll('.arena button:not([hidden])')].filter((box) => box.offsetHeight < 44 || box.offsetWidth < 44).length;
+          const small = [...document.querySelectorAll('.arena button')].filter((box) => box.offsetWidth).filter((box) => box.offsetHeight < 44 || box.offsetWidth < 44).length;
           return { sizes, type, clipped, small };
         });
         expect(found.clipped, `${screen}, ${sample}`).toEqual([]);
@@ -139,7 +139,7 @@ test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 02
   await page.keyboard.press('Enter');
   await expect(panel(page, 2).getByText('Waiting for the other player')).toBeVisible();
   await page.keyboard.press('ShiftLeft');
-  await expect(page.locator('.strip__label--1')).toContainText('4/9');
+  await expect(page.locator('.panel--1 .panel__status')).toContainText('4/9');
 });
 
 test('a match runs from Ready to the first result, and a requested pause follows it', async ({ page }) => {
@@ -153,8 +153,8 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByText('Get ready')).toHaveCount(2);
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 4000 });
 
-  await page.keyboard.press('Space', { delay: 1100 });
-  await expect(page.locator('.strip__label--1')).toHaveText('Pause next');
+  await page.keyboard.press('Space');
+  await expect(page.locator('.panel--1 .panel__status')).toHaveText('Pause next');
   await page.locator('.arena[data-live]').waitFor();
   for (const key of ['KeyW', 'ArrowUp', 'ShiftLeft', 'Enter']) await page.keyboard.press(key);
   await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
@@ -163,21 +163,15 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
 });
 
-test('lab controls change the state, keep their own arrow keys, and close with Back', async ({ page }) => {
+test('the lab opens a chosen screen, and Back returns to it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/lab');
-  await page.getByRole('link', { name: 'Open the arena' }).click();
+  await page.getByRole('radio', { name: 'Side by side, keyboard' }).check();
+  await page.getByRole('radio', { name: 'Result' }).check();
+  await page.getByRole('radio', { name: 'Stopped' }).check();
+  await page.getByRole('link', { name: 'Open this screen' }).click();
   await expect(page.getByRole('navigation')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Lab controls' }).click();
-  const controls = page.getByRole('dialog');
-  await controls.getByRole('radio', { name: 'Stopped' }).check();
-  await controls.getByRole('radio', { name: 'Countdown' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(controls.getByRole('radio', { name: 'Question', exact: true })).toBeChecked();
-  await expect(panel(page, 1).locator('.answer')).toHaveCount(4);
-  await page.goBack();
-  await expect(controls).toBeHidden();
-  await expect(panel(page, 1)).toBeVisible();
+  await expect(panel(page, 1).getByRole('heading', { name: 'Correct!' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'UI lab' })).toBeVisible();
 });
@@ -192,7 +186,7 @@ test('touch: overlapping Continue taps from both players count (INP-002, GAME-05
   await pointer(buttons[0], 'pointerup', 1);
   await expect(panel(page, 1).getByText('Waiting for the other player')).toBeVisible();
   await pointer(buttons[1], 'pointerup', 2);
-  await expect(page.locator('.strip__label--1')).toContainText('4/9');
+  await expect(page.locator('.panel--1 .panel__status')).toContainText('4/9');
 });
 
 test('redrawing keeps the clock, and losing the minimum size voids the round (GAME-029, 070)', async ({ page }) => {
@@ -224,7 +218,7 @@ test('pauses: the match says when none are left, and Leave works by keyboard (GA
   await page.keyboard.down('Enter');
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 6000 });
   await page.keyboard.press('KeyP');
-  await expect(page.locator('.strip__label--1')).toHaveText('No pauses');
+  await expect(page.locator('.panel--1 .panel__status')).toHaveText('No pauses');
 
   await open(page, { setup: 'sideKeyboard', screen: 'pause' });
   while (!(await page.getByRole('button', { name: 'Leave match' }).evaluate((element) => element === document.activeElement))) await page.keyboard.press('Tab');

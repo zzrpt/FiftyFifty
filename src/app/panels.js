@@ -35,7 +35,6 @@ export function createPanels(definitions, createSheet) {
     refresh() {
       if (current) current.sheet.render(definitions[current.name]());
     },
-    close,
     sync,
   };
 }
