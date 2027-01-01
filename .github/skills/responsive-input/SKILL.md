@@ -24,7 +24,7 @@ Supported setups and key behaviour are defined in `docs/requirements/03-layouts-
 
 ## Input
 
-- Use the adapters in `src/input/`: `keyboard` (match keys), `taps` (answering), `hold` (Ready, pause), `pointers` (tracking). Views turn them into intents.
+- Use the adapters in `src/input/`: `keyboard` (match keys), `taps` (answering), `hold` (Ready), `pointers` (tracking). Views turn them into intents.
 - Never rely on `click` for a panel button in a match: browsers send none while another finger is down.
 - Use Pointer Events and `touch-action`. Support simultaneous pointers; track each `pointerId`.
 - Never rely on hover.

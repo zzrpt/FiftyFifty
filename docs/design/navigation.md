@@ -11,13 +11,13 @@ Play (#/play) ◄────────► Studio (#/studio)        Settings: 
                                                 └──────────┘ next round
 ```
 
-- The match has no navigation. Only the neutral strip is shared: round, pause or leave, and, in the prototype, lab controls.
+- The match has no navigation. The only shared control is one round pause or leave button on the border. Each panel shows its own round (D-037, D-038). In the prototype, the lab controls are on the lab page.
 - Back closes an open sheet first, then changes the screen.
 
 ## Arena layouts
 
 | | Facing | Side by side |
 |---|---|---|
-| Strip | Between the halves, text mirrored | On top, across both panels |
+| Pause or leave button | On the border between the halves | On the border, at the top |
 | Panel order | Header, question, answers | The same |
 | Answers | Nearest to each player's edge | Bottom; a diamond for four answers with the keyboard |

@@ -7,15 +7,19 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.1 (foundation and UI lab) is published: <https://zzrpt.github.io/FiftyFifty/#/lab>. Not yet tried on real devices, not tagged.
 - Release 0.2 (Arena prototype, `#/arena`) is built and committed locally, **not pushed**.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell, lab, Settings and fallback screens keep the older style until the duel is approved.
+- After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner is testing this now.** No audit was run on it.
 - **Gate: release 0.3 does not start until the product owner has approved the look.**
 
 ## Next steps
 
-1. Push, with the product owner's permission, and check the publish run.
-2. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready and pause holds, minimum sizes. Safari and Firefox matter most.
-3. Fix what they show. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
-4. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
-5. Start 0.3.
+1. Collect the product owner's feedback on the decluttered duel and fix it. Keep it proportional: a quick check only, the product owner does the testing.
+2. Push, with the product owner's permission, and check the publish run.
+3. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
+4. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
+5. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
+6. Start 0.3.
+
+Open question: questions at the warning limit (180 characters, answers 60) do not fit most phones (O-003). Lower the limit, or skip such questions on small screens?
 
 ## What has been done
 
@@ -49,7 +53,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 
 | Area | Where |
 |---|---|
-| Arena view: panel, strip, lab controls | [`src/ui/views/arena/`](../src/ui/views/arena/) |
+| Arena view: panel, pause button, lab controls (shown by the lab) | [`src/ui/views/arena/`](../src/ui/views/arena/) |
 | Scripted state, **to be replaced by the match engine in 0.3** | [`demo.js`](../src/ui/views/arena/demo.js), [`samples.js`](../src/ui/views/arena/samples.js) |
 | The creature with the clock ring, the logo | [`creature.js`](../src/ui/components/creature.js), [`logo.js`](../src/ui/components/logo.js) |
 | Text and layout fitting | [`fit.js`](../src/ui/fit.js) |
@@ -88,4 +92,4 @@ Commands are in the [README](../README.md).
 - The product owner decides on gameplay, design and scope. Ask before a significant choice; challenge requirements that are unrealistic or add little.
 - Answers are kept short.
 - Commit each finished step and log it. Push only with the product owner's permission.
-- One `ux-auditor` run per finished UI step.
+- One `ux-auditor` run per finished UI step, unless the product owner waives it. For review fixes: validate quickly and let the product owner test.

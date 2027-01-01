@@ -18,7 +18,7 @@ It is a game, not an application (D-032). One idea explains every screen: two ha
 ## Components
 
 - Define every relevant state before building: default, hover, focus-visible, pressed, selected, highlighted, locked, disabled, loading, correct, incorrect. Show each in the lab.
-- Look first in `src/ui/components/`: `button`, `hold-button`, `answer`, `timer`, `keypad`, `player-badge` (and score chip), `creature`, `logo`, `segmented`, `sheet`, `fallback`, `mascot`, `icon`.
+- Look first in `src/ui/components/`: `button`, `hold-button`, `answer`, `timer`, `keypad`, `player-badge`, `creature`, `logo`, `segmented`, `sheet`, `fallback`, `mascot`, `icon`.
 - Controls in one row share one height. Touch targets are at least 44 px.
 - One primary action per view.
 - One inline SVG icon set with a single stroke weight.
