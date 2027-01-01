@@ -4,7 +4,7 @@ Local, two-player duel quiz for the web, hosted on GitHub Pages.
 
 ## Source of truth
 
-- `docs/` is canonical. Start with `docs/TODO.md`, `docs/DECISIONS.md` and the current release in `docs/IMPLEMENTATION_PLAN.md`. Log each finished step there.
+- `docs/` is canonical. Start with `docs/STATUS.md`, `docs/TODO.md`, `docs/DECISIONS.md` and the current release in `docs/IMPLEMENTATION_PLAN.md`. Log each finished step there.
 - Requirements are signed off and live in `docs/requirements/` (index in `README.md`). Read only the files the task needs and cite requirement IDs.
 - Do not use `input/`. It is superseded.
 - Never change gameplay rules silently. Record new decisions in `docs/DECISIONS.md`.

@@ -28,6 +28,7 @@ Pushing to `main` runs the tests and publishes the app files to GitHub Pages. Th
 
 ## Documentation
 
+- [Status and handover](docs/STATUS.md)
 - [Requirements](docs/requirements/README.md)
 - [Decisions](docs/DECISIONS.md)
 - [TODO and open points](docs/TODO.md)

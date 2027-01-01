@@ -1,6 +1,6 @@
 # Implementation plan
 
-How [requirements 2.0](requirements/README.md) get built, as releases that can each be tried on a real device. Decisions are in [DECISIONS.md](DECISIONS.md), open points in [TODO.md](TODO.md).
+How [requirements 2.0](requirements/README.md) get built, as releases that can each be tried on a real device. Decisions are in [DECISIONS.md](DECISIONS.md), open points in [TODO.md](TODO.md), the current position in [STATUS.md](STATUS.md).
 
 ## Releases
 
@@ -218,5 +218,6 @@ One row per finished step: what shipped, what was verified, what moved.
 
 | Date | Release | Done | Verified | Deviations |
 |---|---|---|---|---|
+| 2027-01-01 | Before 0.1 | Project instructions, skills, `ux-auditor` agent; requirements 2.0 (D-001–D-024); git repository; this plan (D-025–D-027); temporary mascot art and UX-018 (D-028) | Product owner signed off requirements 2.0 | `input/` deleted after sign-off |
 | 2027-01-01 | 0.1 | Skeleton, tokens and themes, components, EN/HU/pseudo, navigation, Settings, fallback and capability registry, UI lab, publish workflow | Core and contrast tests; UI tests in Chrome (AC-54–56, subpath, `file://`, 320 px, 200% text); one `ux-auditor` run, its three defects fixed | Not yet published or tried on real devices, Safari or Firefox; O-007 and the Service Worker part of O-009 stay open until then |
 | 2027-01-01 | 0.1 | Published to GitHub Pages. Fixed `src/input/` being ignored by the `input/` rule, so it was never committed; added a test for ignored files | CI green; clean-clone run; live lab loads in Chrome without errors | Real devices, Safari and Firefox still untried |
