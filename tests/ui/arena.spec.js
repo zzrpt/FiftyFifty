@@ -194,6 +194,8 @@ What is correct?
 
 > The first answer is correct.`,
   }));
+  // Safari's event clock can fall behind performance.now() after the computer has slept (D-051).
+  await page.addInitScript(() => Object.defineProperty(Event.prototype, 'timeStamp', { get: () => 0 }));
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
 

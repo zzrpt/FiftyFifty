@@ -48,7 +48,7 @@ export function attachTaps(root, selector, { onTap, onMouse, enabled = () => tru
     if (!press) return;
     active.delete(event.pointerId);
     showPressed();
-    if (isInside(event, press) && !press.target.disabled) onTap(press.target, event.timeStamp);
+    if (isInside(event, press) && !press.target.disabled) onTap(press.target, performance.now());
   }, options);
 
   root.addEventListener('pointercancel', (event) => {

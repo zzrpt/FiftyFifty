@@ -25,13 +25,14 @@ export function attachKeyboard(target, onIntent, enabled = () => true) {
     event.preventDefault();
     if (event.repeat || held.has(event.code)) return;
     held.add(event.code);
-    onIntent({ ...mapped, code: event.code, phase: 'down', at: event.timeStamp });
+    // Not event.timeStamp: in Safari it can lag behind the clock used for the reveal (D-051).
+    onIntent({ ...mapped, code: event.code, phase: 'down', at: performance.now() });
   }, options);
 
   target.addEventListener('keyup', (event) => {
     if (!held.has(event.code)) return;
     event.preventDefault();
-    release(event.code, event.timeStamp);
+    release(event.code, performance.now());
   }, options);
 
   target.addEventListener('blur', releaseAll, options);

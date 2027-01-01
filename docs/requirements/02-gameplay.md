@@ -58,7 +58,7 @@ Catalog → Launch → Ready → Countdown → [ Question → Result ] × rounds
 
 ## Scoring
 
-Response time runs from the reveal to the commit, measured from the input event's timestamp on a monotonic clock.
+Response time runs from the reveal to the commit, both read from the app's monotonic clock; the commit is timed when the app handles the input (D-051).
 
 | Point | Awarded when |
 |---|---|

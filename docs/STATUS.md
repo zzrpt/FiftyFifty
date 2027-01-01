@@ -74,6 +74,7 @@ Commands are in the [README](../README.md).
 - Check layouts at 200% text, not only at 320 px. The one `ux-auditor` run found focus hidden under the sticky header and a keypad overflowing, both only there. Its third defect was a shared key cap losing its highlight while one of its keys was still held. All three are fixed and tested.
 
 - Browsers send no `click` while another finger is down. In a match, buttons in a panel must go through [`taps.js`](../src/input/taps.js).
+- Do not time input with `event.timeStamp`: Safari's can lag behind `performance.now()` (D-051).
 - Anything drawn again during a question must keep its deadline; a fresh clock gives a player extra time.
 
 - A pressed tile moves away under the finger. Decide whether a tap is inside from where the tile was when the press began, not from what lies under the finger on release.
