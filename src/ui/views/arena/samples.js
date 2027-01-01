@@ -87,13 +87,11 @@ export function answersFor(name, player) {
 }
 
 /** Real quiz answers, in this player's fixed independent order. */
-export function answersForQuestion(question, player) {
-  if (!question) return [];
-  const answers = question.answers.map((answer) => ({
+export function answersForQuestion(question, order) {
+  const answers = order.map((id) => question.answers.find((answer) => answer.id === id));
+  return answers.map((answer) => ({
     id: answer.id,
     text: answer.content.text,
     image: answer.content.image ? { src: answer.content.image, alt: answer.content.alt } : undefined,
   }));
-  const shift = player === 1 ? 2 : 1;
-  return [...answers.slice(shift), ...answers.slice(0, answers.length)].slice(0, answers.length);
 }

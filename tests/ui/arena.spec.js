@@ -211,11 +211,21 @@ What is correct?
     await page.keyboard.press('Enter');
     await expect(page.locator('.panel__body[data-screen="tie"]')).toHaveCount(2);
   };
+  const highlight = async (player, text) => {
+    const index = await panel(page, player).locator('.answer').evaluateAll(
+      (buttons, value) => buttons.findIndex((button) => button.querySelector('.answer__text')?.textContent === value),
+      text,
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    await page.keyboard.press((player === 1
+      ? ['KeyW', 'KeyA', 'KeyD', 'KeyS']
+      : ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'])[index]);
+  };
 
   await ready();
   await page.waitForTimeout(3200);
-  await page.keyboard.press('KeyD');
-  await page.keyboard.press('ArrowDown');
+  await highlight(1, 'Right');
+  await highlight(2, 'Right');
   await page.keyboard.press('ShiftLeft');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Correct!' })).toHaveCount(2);
@@ -227,8 +237,8 @@ What is correct?
   await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Player 2' })).toBeVisible();
   await ready();
-  await page.keyboard.press('KeyW');
-  await page.keyboard.press('ArrowUp');
+  await highlight(1, 'Wrong one');
+  await highlight(2, 'Wrong one');
   await page.keyboard.press('ShiftLeft');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
@@ -239,6 +249,134 @@ What is correct?
   await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
   await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(2);
 });
+
+const imageQuiz = `# Shapes
+format: fiftyfifty/1
+id: fixture
+language: en
+category: science
+
+---
+
+## Q1
+difficulty: 1
+
+Which shape?
+
+![A blue shape](images/shape.svg)
+
+- [x] ![A blue square](images/shape.svg) Square
+- [ ] Circle
+- [ ] Triangle
+- [ ] Oval`;
+
+const shapeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect width="20" height="20" fill="blue"/></svg>';
+
+test('the built-in capitals quiz displays its decoded flag on both sides', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.999; });
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('./#/arena?quiz=european-capitals&setup=sideKeyboard');
+  await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+  await page.keyboard.press('ShiftLeft', { delay: 600 });
+  await page.keyboard.press('Enter', { delay: 600 });
+  await expect(page.getByRole('heading', { name: 'What is the capital of the country whose flag is shown?' })).toHaveCount(2, { timeout: 5000 });
+  await expect(page.getByAltText('Three horizontal stripes: red, white and green')).toHaveCount(2);
+  expect(await page.getByAltText('Three horizontal stripes: red, white and green').evaluateAll(
+    (images) => images.every((image) => image.complete && image.naturalWidth > 0),
+  )).toBe(true);
+});
+
+test('real quiz images are decoded before play and appear in both panels (GAME-024)', async ({ page }) => {
+  await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+  await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+  let releaseImage;
+  const imageAvailable = new Promise((resolve) => { releaseImage = resolve; });
+  await page.route('**/quizzes/fixture/images/shape.svg', async (route) => {
+    await imageAvailable;
+    await route.fulfill({ contentType: 'image/svg+xml', body: shapeSvg });
+  });
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+  await expect(page.getByRole('status')).toContainText('Loading the quiz');
+  await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toHaveCount(0);
+  releaseImage();
+  await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+  await page.keyboard.press('ShiftLeft', { delay: 600 });
+  await page.keyboard.press('Enter', { delay: 600 });
+  await expect(page.getByRole('heading', { name: 'Which shape?' })).toHaveCount(2, { timeout: 5000 });
+  await expect(page.locator('.panel__image img')).toHaveCount(2);
+  await expect(page.locator('.answer__image img')).toHaveCount(2);
+  expect(await page.locator('.panel__image img, .answer__image img').evaluateAll(
+    (images) => images.every((image) => image.complete && image.naturalWidth > 0),
+  )).toBe(true);
+  await expect(panel(page, 1).getByRole('button', { name: 'Square' })).toBeVisible();
+});
+
+test('leaving while a quiz image loads does not reopen the match', async ({ page }) => {
+  await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+  await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+  let releaseImage;
+  const imageAvailable = new Promise((resolve) => { releaseImage = resolve; });
+  await page.route('**/quizzes/fixture/images/shape.svg', async (route) => {
+    await imageAvailable;
+    await route.fulfill({ contentType: 'image/svg+xml', body: shapeSvg });
+  });
+  await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+  await expect(page.getByRole('status')).toContainText('Loading the quiz');
+  await page.evaluate(() => { location.hash = '#/play'; });
+  await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
+  const response = page.waitForResponse('**/quizzes/fixture/images/shape.svg');
+  releaseImage();
+  await response;
+  await expect(page).toHaveURL(/#\/play$/);
+  await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
+});
+
+for (const setup of SETUPS) {
+  test(`real prompt and answer images fit the ${setup} minimum (LAY-004–007)`, async ({ page }) => {
+    await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+    await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+    await page.route('**/quizzes/fixture/images/shape.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: shapeSvg }));
+    const { minWidth, minHeight } = FEATURES[setup];
+    await page.setViewportSize({ width: minWidth, height: minHeight });
+    await page.goto(`./#/arena?quiz=fixture&setup=${setup}`);
+    const holds = [1, 2].map((player) => panel(page, player).locator('.hold'));
+    await expect(holds[0]).toBeVisible();
+    if (setup === 'sideKeyboard') {
+      await page.keyboard.press('ShiftLeft', { delay: 600 });
+      await page.keyboard.press('Enter', { delay: 600 });
+    } else {
+      for (const hold of holds) {
+        await hold.hover();
+        await page.mouse.down();
+        await page.waitForTimeout(550);
+        await page.mouse.up();
+      }
+    }
+    await expect(page.getByRole('heading', { name: 'Which shape?' })).toHaveCount(2, { timeout: 5000 });
+    await expect(page.locator('.panel__image img')).toHaveCount(2);
+    await expect(page.locator('.answer__image img')).toHaveCount(2);
+    expect(await page.locator('.panel__body').evaluateAll((bodies) => bodies.every(
+      (body) => body.scrollWidth <= body.clientWidth + 1 && body.scrollHeight <= body.clientHeight + 1,
+    ))).toBe(true);
+  });
+}
+
+for (const [description, body] of [
+  ['damaged', 'not an image'],
+  ['unsafe SVG', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script>alert(1)</script></svg>'],
+]) {
+  test(`a ${description} quiz image shows an error instead of starting the demo (CNT-020, CNT-024)`, async ({ page }) => {
+    await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+    await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+    await page.route('**/quizzes/fixture/images/shape.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body }));
+    await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+    await expect(page.getByRole('alert')).toContainText('The quiz images could not be loaded or decoded.');
+    await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Choose another quiz' }).click();
+    await expect(page).toHaveURL(/#\/play$/);
+  });
+}
 
 test('the lab opens a chosen screen, and Back returns to it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });

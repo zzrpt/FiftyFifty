@@ -8,11 +8,11 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.2 (Arena prototype) is published: <https://zzrpt.github.io/FiftyFifty/#/arena>. Not yet tried on real devices, not tagged.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell and launch surfaces now share its visual language (D-043, D-044).
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
-- **Release 0.3 is in progress:** Play launches built-in quizzes, and real matches support a rematch. The published quiz-file fix has passed deployment.
+- **Release 0.3 is in progress:** Play launches built-in quizzes, real matches support a rematch, and the capitals quiz includes a flag. Answers are selected and shuffled per player; quiz images are checked and decoded before the match. The published quiz-file fix has passed deployment.
 
 ## Next steps
 
-1. Complete Release 0.3 image support and an image-based built-in quiz, independent answer shuffling, parser validation and the remaining acceptance scenarios. Sudden death and full match settings are planned for 0.4.
+1. Complete Release 0.3 parser validation, image-format and browser coverage, and the remaining acceptance scenarios. Image paths currently use ASCII path characters; SVG support is limited to safe static shapes, so broader valid SVGs still need support. Sudden death and full match settings are planned for 0.4.
 2. Collect the product owner's device feedback on the approved duel and fix only real problems.
 3. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
 4. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).

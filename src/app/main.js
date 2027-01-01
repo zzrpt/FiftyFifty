@@ -18,6 +18,7 @@ import { playView } from '../ui/views/play/play.js';
 import { loadBuiltInQuizzes } from '../core/content/catalog.js';
 import { parseQuiz } from '../core/content/quiz.js';
 import { createMatch } from '../core/game/engine.js';
+import { loadQuizImages, QuizImageError } from '../platform/quiz-images.js';
 import { FEATURES } from './features.js';
 import { createPanels } from './panels.js';
 import { h } from '../ui/dom.js';
@@ -45,6 +46,9 @@ function start() {
   // Facing on touch-first devices, the shared keyboard otherwise (LAY-001).
   const defaultSetup = () => (readEnvironment().coarse ? 'facing' : 'sideKeyboard');
   let arena = createDemo(defaultSetup());
+  let arenaMessage = null;
+  let releaseMatchImages = () => {};
+  let navigation = 0;
 
   const context = {
     i18n,
@@ -107,9 +111,12 @@ function start() {
     document.title = `${i18n.t(`nav.${route}`)} · ${i18n.t('app.name')}`;
 
     shell?.destroy();
-    shell = createShell(context, {
-      route, view: views[route], appNeeds: FEATURES.app, bare: FULL_SCREEN_ROUTES.includes(route),
-    });
+    const view = route === 'arena' && arenaMessage
+      ? () => ({ element: h('section', { class: 'stack empty-state', role: arenaMessage === 'arena.loading' ? 'status' : 'alert' },
+        h('h1', {}, i18n.t(arenaMessage)),
+        arenaMessage !== 'arena.loading' && button({ label: i18n.t('arena.another'), onClick: () => { location.hash = '#/play'; } })) })
+      : views[route];
+    shell = createShell(context, { route, view, appNeeds: FEATURES.app, bare: FULL_SCREEN_ROUTES.includes(route) });
     const root = document.getElementById('app');
     root.replaceChildren(shell.element);
     shell.mounted();
@@ -152,7 +159,7 @@ function start() {
   }
 
   /** A link can name the arena state to show, or start a real quiz match. */
-  async function readParams() {
+  async function readParams(navigationId) {
     if (parseRoute(location.hash) !== 'arena') return;
     const params = parseParams(location.hash);
     if (params.quiz) {
@@ -163,24 +170,49 @@ function start() {
         const parsed = parseQuiz(entry.markdown);
         if (parsed.findings.some((finding) => finding.severity === 'error')) throw new Error('Invalid quiz');
         const setup = ['facing', 'sideTouch', 'sideKeyboard'].includes(params.setup) ? params.setup : defaultSetup();
-        const match = createMatch({ quiz: parsed.quiz, setup, rounds: 10, questionTimeMs: 15000, fastLimitMs: 3000 });
+        const loadedImages = await loadQuizImages(parsed.quiz, entry.entry.path);
+        if (navigationId !== navigation) {
+          loadedImages.release();
+          return;
+        }
+        releaseMatchImages = loadedImages.release;
+        const match = createMatch({ quiz: loadedImages.quiz, setup, rounds: 10, questionTimeMs: 15000, fastLimitMs: 3000 });
         arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running');
-      } catch {
-        arena = createDemo(defaultSetup());
-        arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
+        arenaMessage = null;
+      } catch (error) {
+        if (navigationId !== navigation) return;
+        releaseMatchImages();
+        releaseMatchImages = () => {};
+        arenaMessage = error instanceof QuizImageError ? 'arena.imageLoadFailed' : 'arena.quizLoadFailed';
       }
     } else {
       arena = createDemo(defaultSetup());
       arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
+      arenaMessage = null;
     }
+  }
+
+  function navigate({ navigated = false } = {}) {
+    const navigationId = ++navigation;
+    releaseMatchImages();
+    releaseMatchImages = () => {};
+    const route = parseRoute(location.hash);
+    arenaMessage = route === 'arena' && parseParams(location.hash).quiz ? 'arena.loading' : null;
+    if (route !== 'arena') {
+      render({ navigated });
+      return;
+    }
+    if (arenaMessage) render({ navigated });
+    readParams(navigationId).then(() => {
+      if (navigationId === navigation) render({ navigated });
+    });
   }
 
   let lastHash = location.hash;
   window.addEventListener('hashchange', () => {
     if (location.hash === lastHash) return;
     lastHash = location.hash;
-    shell.destroy();
-    readParams().then(() => render({ navigated: true }));
+    navigate({ navigated: true });
   });
   window.addEventListener('languagechange', () => {
     i18n.setLocale(chosenLocale());
@@ -197,7 +229,7 @@ function start() {
   });
 
   applyTheme();
-  readParams().then(() => render());
+  navigate();
   panels.sync();
 }
 

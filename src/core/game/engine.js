@@ -3,18 +3,29 @@ import { scoreRound } from '../scoring.js';
 
 const freshPlayer = () => ({ highlight: null, choice: null, responseMs: null, ready: false, continued: false });
 
-export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, random = Math.random }) {
+/** Create a match from a validated quiz, using the supplied random source for selection. */
+export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, answersShown = 4, random = Math.random }) {
   if (!quiz?.questions?.length) throw new Error('Cannot start a match without a quiz');
   const roundCount = Math.min(rounds, quiz.questions.length, 100);
-  function shuffledQuestions() {
-    const questions = [...quiz.questions];
-    for (let i = questions.length - 1; i > 0; i--) {
+  function shuffle(items) {
+    const shuffled = [...items];
+    for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
-      [questions[i], questions[j]] = [questions[j], questions[i]];
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    return questions;
+    return shuffled;
   }
-  let pool = shuffledQuestions();
+  function prepareQuestion(question) {
+    const correct = question.answers.find((answer) => answer.id === question.correctAnswerId);
+    if (!correct) throw new Error(`Missing correct answer in question ${question.id}`);
+    const wrong = question.answers.filter((answer) => answer.id !== question.correctAnswerId);
+    const selected = [correct, ...(wrong.length >= answersShown ? shuffle(wrong).slice(0, answersShown - 1) : wrong)];
+    return {
+      question: { ...question, answers: selected },
+      answerOrder: { 1: shuffle(selected).map((answer) => answer.id), 2: shuffle(selected).map((answer) => answer.id) },
+    };
+  }
+  let pool = shuffle(quiz.questions);
   const initialState = () => ({
     setup,
     screen: 'ready',
@@ -65,7 +76,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
   function nextRound(current) {
     if (current.round >= current.rounds) return enter.call(null, current.scores[1] === current.scores[2] ? 'tie' : 'final');
     const questionIndex = current.questionIndex + 1;
-    return enter.call(null, 'question', { round: current.round + 1, questionIndex, question: pool[questionIndex] });
+    return enter.call(null, 'question', { round: current.round + 1, questionIndex, ...prepareQuestion(pool[questionIndex]) });
   }
 
   function resumeQuestion(current) {
@@ -74,7 +85,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     return enter.call(null, 'question', {
       round: current.round + 1,
       questionIndex,
-      question: pool[questionIndex],
+      ...prepareQuestion(pool[questionIndex]),
       resumeAfterPause: false,
       skippedRound: false,
     });
@@ -94,7 +105,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
       switch (action.type) {
         case 'rematch':
           if (!['final', 'tie'].includes(state.screen)) break;
-          pool = shuffledQuestions();
+          pool = shuffle(quiz.questions);
           next = { ...initialState(), stage: state.stage + 1 };
           break;
         case 'ready':
@@ -129,7 +140,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
           break;
         case 'elapsed':
           if (action.stage !== state.stage) break;
-          if (state.screen === 'countdown') next = state.resumeAfterPause ? resumeQuestion(state) : enter.call(null, 'question');
+          if (state.screen === 'countdown') next = state.resumeAfterPause ? resumeQuestion(state) : enter.call(null, 'question', prepareQuestion(state.question));
           else if (['question', 'sudden'].includes(state.screen)) next = resolve(state);
           else if (state.screen === 'result') next = nextRound(state);
           break;

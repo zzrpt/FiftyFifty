@@ -23,11 +23,11 @@ const image = ({ src, alt }, lang) => h('span', { class: 'panel__image' }, h('im
 
 function questionScreen({ t, state, player, keyboard }) {
   const prompt = state.question?.prompt ?? SAMPLES[state.sample].prompt;
-  const answers = state.question ? answersForQuestion(state.question, player) : answersFor(state.sample, player);
+  const answers = state.question ? answersForQuestion(state.question, state.answerOrder[player]) : answersFor(state.sample, player);
   const diamond = keyboard && answers.length === 4;
   const figure = answers.every(({ text }) => isFigure(text, 'answer'));
   const tiles = answers.map((answer, i) => answerButton({
-    ...answer, lang: SAMPLE_LANG, t, figure, keyLabel: diamond ? keyLabel(player, DIRECTIONS[i]) : undefined,
+    ...answer, lang: state.question?.language ?? SAMPLE_LANG, t, figure, keyLabel: diamond ? keyLabel(player, DIRECTIONS[i]) : undefined,
   }));
   // The match keyboard has its own highlight, so tiles must not take browser focus (INP-022).
   if (keyboard) tiles.forEach((tile) => tile.setAttribute('tabindex', '-1'));
@@ -66,7 +66,7 @@ function questionScreen({ t, state, player, keyboard }) {
 
 function resultScreen({ t, number, state, player, keyboard, dispatch }) {
   const { choice, points, correct, fast, first } = state.players[player];
-  const answers = state.question ? answersForQuestion(state.question, player) : answersFor(state.sample, player);
+  const answers = state.question ? answersForQuestion(state.question, state.answerOrder[player]) : answersFor(state.sample, player);
   const correctId = state.question?.correctAnswerId ?? CORRECT_ID;
   const outcome = choice === null ? 'none' : choice === correctId ? 'correct' : 'incorrect';
   const pointsText = points ? t('arena.points', { count: points }) : t('arena.noPoints');
@@ -80,8 +80,8 @@ function resultScreen({ t, number, state, player, keyboard, dispatch }) {
     return h('p', { class: `panel__answer panel__answer--${kind}` },
       verdictIcon && icon(verdictIcon),
       h('span', { class: 'visually-hidden' }, `${label}: `),
-      picture && image(picture, SAMPLE_LANG),
-      text && h('span', { lang: SAMPLE_LANG }, text));
+      picture && image(picture, state.question?.language ?? SAMPLE_LANG),
+      text && h('span', { lang: state.question?.language ?? SAMPLE_LANG }, text));
   };
 
   // The countdown lives in the button it will press by itself.

@@ -10,7 +10,9 @@ description: Capitals of European countries.
 ## EC001
 difficulty: 1
 
-What is the capital of Hungary?
+What is the capital of the country whose flag is shown?
+
+![Three horizontal stripes: red, white and green](images/hungary.svg)
 
 - [x] Budapest
 - [ ] Vienna

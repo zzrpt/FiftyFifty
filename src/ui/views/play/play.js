@@ -28,8 +28,12 @@ export function playView(context) {
   };
 
   Promise.resolve(loadBuiltInQuizzes()).then((loaded) => {
-    quizzes = loaded.map(({ entry, markdown }) => ({ entry, ...parseQuiz(markdown).quiz }))
-      .filter((quiz) => quiz.findings?.some((finding) => finding.severity === 'error') !== true);
+    quizzes = loaded.map(({ entry, markdown }) => {
+      const { quiz, findings } = parseQuiz(markdown);
+      if (findings.some((finding) => finding.severity === 'error')) throw new Error(`Invalid quiz: ${entry.id}`);
+      return { entry, ...quiz };
+    });
+    if (!quizzes.length) throw new Error('No built-in quizzes');
     if (!selected) selected = quizzes[0]?.id;
     render();
   }).catch(() => renderError());

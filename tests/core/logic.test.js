@@ -123,6 +123,39 @@ test('scoring: 200 ms ties and fast and deadline boundaries (GAME-040–043)', (
   assert.equal(fastAtDeadline[1].points, 3);
 });
 
+test('quiz parser validates image paths and alt text and parses image answers with text (CNT-014, 015, 021, 022)', () => {
+  const markdown = `# Shapes
+format: fiftyfifty/1
+id: shapes
+language: en
+category: science
+
+---
+
+## Q1
+difficulty: 1
+
+Which shape?
+
+![A blue shape](images/shape.svg)
+
+- [x] ![Three straight sides](images/triangle.svg) Triangle
+- [ ] Circle
+- [ ] Square
+- [ ] Oval`;
+  const parsed = parseQuiz(markdown);
+  assert.equal(parsed.findings.some(({ severity }) => severity === 'error'), false);
+  assert.deepEqual(parsed.quiz.questions[0].answers[0].content, {
+    image: 'images/triangle.svg', alt: 'Three straight sides', text: 'Triangle',
+  });
+  for (const unsafe of ['../shape.svg', 'images/../shape.svg', '/shape.svg', 'https://example.com/shape.svg', 'images/%2e%2e/a.svg']) {
+    const invalid = parseQuiz(markdown.replace('images/shape.svg', unsafe));
+    assert.ok(invalid.findings.some(({ severity }) => severity === 'error'), unsafe);
+  }
+  const noAlt = parseQuiz(markdown.replace('A blue shape', ''));
+  assert.ok(noAlt.findings.some(({ reason }) => reason === 'Image alt text is required'));
+});
+
 test('match pause hold: a pause drops the unresolved round and resumes on a new round', () => {
   const quiz = {
     questions: [
@@ -171,8 +204,8 @@ test('a rematch resets scores and readiness while keeping the quiz and settings 
       id, answers: [{ id: 'right' }, { id: 'wrong' }], correctAnswerId: 'right',
     })),
   };
-  const randomValues = [0.9, 0];
-  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1, random: () => randomValues.shift() });
+  let rematch = false;
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1, random: () => rematch ? 0 : 0.9 });
   match.dispatch({ type: 'rematch' });
   assert.equal(match.get().screen, 'ready');
   match.dispatch({ type: 'ready', player: 1 });
@@ -185,6 +218,7 @@ test('a rematch resets scores and readiness while keeping the quiz and settings 
   match.dispatch({ type: 'continue', player: 2 });
   assert.equal(match.get().screen, 'final');
   const finalStage = match.get().stage;
+  rematch = true;
   match.dispatch({ type: 'rematch' });
   assert.equal(match.get().screen, 'ready');
   assert.equal(match.get().stage, finalStage + 1);
@@ -195,6 +229,44 @@ test('a rematch resets scores and readiness while keeping the quiz and settings 
   assert.equal(match.get().pausesLeft, 3);
   assert.equal(match.get().players[1].ready, false);
   assert.equal(match.get().players[2].ready, false);
+});
+
+test('answer selection and player orders remain fixed through a round (GAME-012–014)', () => {
+  const question = {
+    id: 'Q1', correctAnswerId: 'correct',
+    answers: ['correct', 'a', 'b', 'c', 'd', 'e'].map((id) => ({ id })),
+  };
+  let calls = 0;
+  const match = createMatch({ quiz: { questions: [question] }, setup: 'sideKeyboard', random: () => (++calls % 2 ? 0 : 0.99) });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  const { question: selected, answerOrder } = match.get();
+  assert.equal(selected.answers.length, 4);
+  const ids = selected.answers.map(({ id }) => id).sort();
+  assert.ok(ids.includes('correct'));
+  assert.deepEqual([...answerOrder[1]].sort(), ids);
+  assert.deepEqual([...answerOrder[2]].sort(), ids);
+  assert.notDeepEqual(answerOrder[1], answerOrder[2]);
+  match.dispatch({ type: 'move', player: 1, direction: 'up' });
+  assert.deepEqual(match.get().answerOrder, answerOrder);
+  match.dispatch({ type: 'commit', player: 1, answerId: 'correct', shownAt: 0, at: 1000 });
+  match.dispatch({ type: 'commit', player: 2, answerId: 'correct', shownAt: 0, at: 1100 });
+  assert.deepEqual(match.get().answerOrder, answerOrder);
+  assert.equal(match.get().players[1].points, 2);
+  assert.equal(match.get().players[2].points, 2);
+});
+
+test('answer selection includes every answer when the configured limit allows it (GAME-013)', () => {
+  const question = {
+    id: 'Q1', correctAnswerId: 'correct',
+    answers: ['correct', 'a', 'b', 'c', 'd'].map((id) => ({ id })),
+  };
+  const match = createMatch({ quiz: { questions: [question] }, setup: 'sideKeyboard', answersShown: 6, random: () => 0 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.deepEqual(match.get().question.answers.map(({ id }) => id).sort(), ['a', 'b', 'c', 'correct', 'd']);
 });
 
 test('round results retain the actual scoring breakdown for slow correct answers', () => {

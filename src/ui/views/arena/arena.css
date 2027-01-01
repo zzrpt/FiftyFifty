@@ -153,6 +153,11 @@
   min-width: 0;
 }
 
+.panel__body:has(.panel__stage .panel__image):has(.answer__image) {
+  --answer-image-height: var(--touch-target);
+  --question-image-height: var(--touch-target);
+}
+
 .panel__question {
   width: 100%;
   max-width: var(--duel-measure);

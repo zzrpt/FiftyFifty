@@ -1,16 +1,11 @@
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANG = /^[a-z]{2}(?:-[A-Z]{2})?$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+const ANSWER_IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)(?:\s+(.+))?$/;
+const IMAGE_PATH = /^(?!\/)(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9._/-]+$/;
 
 function finding(severity, reason, questionId = null) {
   return { severity, reason, questionId };
-}
-
-function parseContent(line) {
-  const text = line.trim();
-  const image = text.match(IMAGE);
-  if (image) return { content: { image: image[2], alt: image[1] } };
-  return { content: { text } };
 }
 
 /** Parse one fiftyfifty/1 Markdown quiz. This function is pure and never fetches assets. */
@@ -76,7 +71,7 @@ export function parseQuiz(markdown) {
         if (markedAnswer) marked++;
         answers.push({
           id: `${id}-${answerItems}`,
-          content: parseAnswer(item[2]).content,
+          content: parseAnswer(item[2]),
           correct: markedAnswer,
         });
         continue;
@@ -95,13 +90,20 @@ export function parseQuiz(markdown) {
     if (!promptLines.length) errors.push(finding('error', 'Question prompt is missing', id));
 
     const promptText = promptLines.filter((line) => !IMAGE.test(line)).join('\n');
-    const promptImage = promptLines.map((line) => line.match(IMAGE)).find(Boolean);
+    const promptImages = promptLines.map((line) => line.match(IMAGE)).filter(Boolean);
+    if (promptImages.length > 1) errors.push(finding('error', 'A prompt may have only one image', id));
+    const promptImage = promptImages[0];
     const prompt = {
       ...(promptText ? { text: promptText } : {}),
       ...(promptImage ? { image: promptImage[2], alt: promptImage[1] } : {}),
     };
     if (!prompt.text && !prompt.image) errors.push(finding('error', 'Question needs text or an image', id));
     if (promptText.length > 120) warnings.push(finding('warning', 'Question is over 120 characters', id));
+    for (const content of [prompt, ...answers.map((answer) => answer.content)]) {
+      if (content.image && !content.alt.trim()) errors.push(finding('error', 'Image alt text is required', id));
+      if (content.image && !IMAGE_PATH.test(content.image)) errors.push(finding('error', 'Image path must be relative and inside the quiz', id));
+      if (content.text?.includes('![')) errors.push(finding('error', 'Unsupported image syntax', id));
+    }
 
     const correct = answers.find((answer) => answer.correct);
     questions.push({
@@ -134,8 +136,7 @@ export function parseQuiz(markdown) {
 
 function parseAnswer(raw) {
   const text = raw.trim();
-  const match = text.match(IMAGE);
-  if (!match) return { content: { text } };
-  const remaining = text.slice(match[0].length).trim();
-  return { content: { image: match[2], alt: match[1], ...(remaining ? { text: remaining } : {}) } };
+  const match = text.match(ANSWER_IMAGE);
+  if (!match) return { text };
+  return { image: match[2], alt: match[1], ...(match[3] ? { text: match[3] } : {}) };
 }
