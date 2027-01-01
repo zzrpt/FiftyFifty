@@ -332,6 +332,29 @@ test('leaving while a quiz image loads does not reopen the match', async ({ page
   await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
 });
 
+test('while images load, an unsupported arena explains itself and recovers on resize (LAY-007)', async ({ page }) => {
+  await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+  await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+  let releaseImage;
+  const imageAvailable = new Promise((resolve) => { releaseImage = resolve; });
+  await page.route('**/quizzes/fixture/images/shape.svg', async (route) => {
+    await imageAvailable;
+    await route.fulfill({ contentType: 'image/svg+xml', body: shapeSvg });
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./#/arena?quiz=fixture&setup=facing');
+  await expect(page.getByText('It needs an area at least 360 px wide.')).toBeVisible();
+  await expect(page.getByText('It needs an area at least 620 px tall.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Play' })).toHaveAttribute('href', '#/play');
+  await page.setViewportSize({ width: 800, height: 520 });
+  await expect(page.getByRole('link', { name: 'Side by side, keyboard' }))
+    .toHaveAttribute('href', '#/arena?quiz=fixture&setup=sideKeyboard');
+  await page.setViewportSize({ width: 360, height: 620 });
+  await expect(page.getByRole('status')).toContainText('Loading the quiz');
+  releaseImage();
+  await expect(page.getByRole('button', { name: 'Hold to get ready' })).toHaveCount(2);
+});
+
 for (const setup of SETUPS) {
   test(`real prompt and answer images fit the ${setup} minimum (LAY-004–007)`, async ({ page }) => {
     await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));

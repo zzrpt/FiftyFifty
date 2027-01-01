@@ -8,18 +8,20 @@ import { parseParams, parseRoute } from '../core/routes.js';
 import { createPrefsStore } from '../platform/storage.js';
 import { readEnvironment, watchEnvironment } from '../platform/environment.js';
 import { createSheet } from '../ui/components/sheet.js';
+import { fallbackNotice } from '../ui/components/fallback.js';
 import { createShell } from '../ui/views/shell/shell.js';
 import { settingsContent } from '../ui/views/settings/settings.js';
 import { placeholderView } from '../ui/views/placeholder/placeholder.js';
 import { labSheetContent, labView } from '../ui/views/lab/lab.js';
 import { arenaView } from '../ui/views/arena/arena.js';
-import { createDemo } from '../ui/views/arena/demo.js';
+import { createDemo, SETUPS } from '../ui/views/arena/demo.js';
 import { playView } from '../ui/views/play/play.js';
 import { loadBuiltInQuizzes } from '../core/content/catalog.js';
 import { parseQuiz } from '../core/content/quiz.js';
 import { createMatch } from '../core/game/engine.js';
 import { loadQuizImages, QuizImageError } from '../platform/quiz-images.js';
 import { FEATURES } from './features.js';
+import { evaluate } from '../core/requirements.js';
 import { createPanels } from './panels.js';
 import { h } from '../ui/dom.js';
 import { button } from '../ui/components/button.js';
@@ -45,6 +47,7 @@ function start() {
   const i18n = createI18n(dictionaries, chosenLocale());
   // Facing on touch-first devices, the shared keyboard otherwise (LAY-001).
   const defaultSetup = () => (readEnvironment().coarse ? 'facing' : 'sideKeyboard');
+  const setupFor = (params) => SETUPS.includes(params.setup) ? params.setup : defaultSetup();
   let arena = createDemo(defaultSetup());
   let arenaMessage = null;
   let releaseMatchImages = () => {};
@@ -111,7 +114,21 @@ function start() {
     document.title = `${i18n.t(`nav.${route}`)} · ${i18n.t('app.name')}`;
 
     shell?.destroy();
-    const view = route === 'arena' && arenaMessage
+    const params = parseParams(location.hash);
+    const setup = setupFor(params);
+    const environment = readEnvironment();
+    const check = evaluate(FEATURES[setup], environment);
+    const loadingFallback = route === 'arena' && arenaMessage === 'arena.loading' && !check.ok;
+    const alternatives = loadingFallback ? SETUPS.filter((name) => name !== setup && evaluate(FEATURES[name], environment).ok)
+      .map((name) => ({
+        label: i18n.t(`arena.setup.${name}`),
+        href: `#/arena?${new URLSearchParams({ ...params, setup: name })}`,
+      })) : [];
+    const view = loadingFallback
+      ? () => ({ element: h('div', { class: 'arena__fallback' }, fallbackNotice({
+        t: i18n.t, missing: check.missing, works: [...alternatives, { label: i18n.t('nav.play'), href: '#/play' }],
+      })) })
+      : route === 'arena' && arenaMessage
       ? () => ({ element: h('section', { class: 'stack empty-state', role: arenaMessage === 'arena.loading' ? 'status' : 'alert' },
         h('h1', {}, i18n.t(arenaMessage)),
         arenaMessage !== 'arena.loading' && button({ label: i18n.t('arena.another'), onClick: () => { location.hash = '#/play'; } })) })
@@ -169,7 +186,7 @@ function start() {
         if (!entry) throw new Error('Unknown quiz');
         const parsed = parseQuiz(entry.markdown);
         if (parsed.findings.some((finding) => finding.severity === 'error')) throw new Error('Invalid quiz');
-        const setup = ['facing', 'sideTouch', 'sideKeyboard'].includes(params.setup) ? params.setup : defaultSetup();
+        const setup = setupFor(params);
         const loadedImages = await loadQuizImages(parsed.quiz, entry.entry.path);
         if (navigationId !== navigation) {
           loadedImages.release();
@@ -222,7 +239,7 @@ function start() {
   let fits = readEnvironment().width >= FEATURES.app.minWidth;
   watchEnvironment(() => {
     const next = readEnvironment().width >= FEATURES.app.minWidth;
-    if (next !== fits) {
+    if (next !== fits || arenaMessage === 'arena.loading') {
       fits = next;
       render();
     }
