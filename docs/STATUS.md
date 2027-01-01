@@ -7,16 +7,16 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.1 (foundation and UI lab) is published: <https://zzrpt.github.io/FiftyFifty/#/lab>. Not yet tried on real devices, not tagged.
 - Release 0.2 (Arena prototype) is published: <https://zzrpt.github.io/FiftyFifty/#/arena>. Not yet tried on real devices, not tagged.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell, lab, Settings and fallback screens keep the older style until the duel is approved.
-- After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner is testing this now.** No audit was run on it.
-- **Gate: release 0.3 does not start until the product owner has approved the look.**
+- After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
+- **Gate passed: release 0.3 may start.**
 
 ## Next steps
 
-1. Collect the product owner's device feedback on the decluttered duel and fix it. Keep it proportional: a quick check only, the product owner does the testing.
-2. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
-3. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
-4. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
-5. Start 0.3.
+1. Complete the remaining Release 0.3 acceptance surface: parser edge cases, full state-machine pause/sudden-death coverage and launch settings.
+2. Collect the product owner's device feedback on the approved duel and fix only real problems.
+3. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
+4. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
+5. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
 
 ## What has been done
 

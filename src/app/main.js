@@ -14,13 +14,19 @@ import { placeholderView } from '../ui/views/placeholder/placeholder.js';
 import { labSheetContent, labView } from '../ui/views/lab/lab.js';
 import { arenaView } from '../ui/views/arena/arena.js';
 import { createDemo } from '../ui/views/arena/demo.js';
+import { playView } from '../ui/views/play/play.js';
+import { loadBuiltInQuizzes } from '../core/content/catalog.js';
+import { parseQuiz } from '../core/content/quiz.js';
+import { createMatch } from '../core/game/engine.js';
 import { FEATURES } from './features.js';
 import { createPanels } from './panels.js';
+import { h } from '../ui/dom.js';
+import { button } from '../ui/components/button.js';
 
 const LANGUAGES = ['en', 'hu'];
 const dictionaries = { en, hu, qps: pseudoDictionary(en) };
 const views = {
-  play: (context) => placeholderView(context, 'play'),
+  play: playView,
   studio: (context) => placeholderView(context, 'studio'),
   lab: labView,
   arena: arenaView,
@@ -38,17 +44,18 @@ function start() {
   const i18n = createI18n(dictionaries, chosenLocale());
   // Facing on touch-first devices, the shared keyboard otherwise (LAY-001).
   const defaultSetup = () => (readEnvironment().coarse ? 'facing' : 'sideKeyboard');
-  const arena = createDemo(defaultSetup());
+  let arena = createDemo(defaultSetup());
 
   const context = {
     i18n,
     t: i18n.t,
     number: i18n.number,
-    arena,
+    get arena() { return arena; },
     features: FEATURES,
     environment: readEnvironment,
     watchEnvironment,
     openPanel: (name) => panels.open(name),
+    closePanel: () => panels.close(),
     previewLocale(locale) {
       i18n.setLocale(locale ?? chosenLocale());
       render();
@@ -64,6 +71,17 @@ function start() {
   const panels = createPanels({
     settings: () => ({ title: i18n.t('settings.title'), closeLabel: i18n.t('common.close'), content: settingsContent(context) }),
     demo: () => ({ title: i18n.t('lab.sheetTitle'), closeLabel: i18n.t('common.close'), content: labSheetContent(context) }),
+    leave: () => ({
+      title: i18n.t('arena.leave'),
+      closeLabel: i18n.t('common.close'),
+      content: h('div', { class: 'stack' },
+        h('p', {}, i18n.t('arena.leaveConfirm')),
+        h('div', { class: 'panel__actions' },
+          button({ label: i18n.t('arena.keepPlaying'), variant: 'secondary', onClick: () => panels.close(), focusKey: 'keep-playing' }),
+          button({ label: i18n.t('arena.confirmLeave'), variant: 'primary', onClick: () => {
+            location.hash = '#/lab';
+          }, focusKey: 'confirm-leave' }))),
+    }),
   }, createSheet);
 
   function commit(next) {
@@ -109,9 +127,51 @@ function start() {
     }
   }
 
-  /** A link can name the arena state to show, for example `#/arena?screen=result&sample=long&timers=stopped`. */
-  function readParams() {
-    if (parseRoute(location.hash) === 'arena') arena.dispatch({ type: 'reset', setup: defaultSetup(), params: parseParams(location.hash) });
+  function wrapMatch(match, setup, timers) {
+    const listeners = new Set();
+    let last = null;
+    const adapt = (state) => ({
+      ...state,
+      setup,
+      sample: 'match',
+      timers,
+    });
+    match.subscribe((state) => {
+      last = adapt(state);
+      listeners.forEach((listener) => listener(last));
+    });
+    return {
+      get: () => last ?? adapt(match.get()),
+      dispatch: (action) => match.dispatch(action),
+      shownAt: () => match.shownAt(),
+      subscribe(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+  }
+
+  /** A link can name the arena state to show, or start a real quiz match. */
+  async function readParams() {
+    if (parseRoute(location.hash) !== 'arena') return;
+    const params = parseParams(location.hash);
+    if (params.quiz) {
+      try {
+        const loaded = await loadBuiltInQuizzes();
+        const entry = loaded.find(({ entry }) => entry.id === params.quiz);
+        if (!entry) throw new Error('Unknown quiz');
+        const parsed = parseQuiz(entry.markdown);
+        if (parsed.findings.some((finding) => finding.severity === 'error')) throw new Error('Invalid quiz');
+        const setup = ['facing', 'sideTouch', 'sideKeyboard'].includes(params.setup) ? params.setup : defaultSetup();
+        const match = createMatch({ quiz: parsed.quiz, setup, rounds: 10, questionTimeMs: 15000, fastLimitMs: 3000 });
+        arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running');
+      } catch {
+        arena = createDemo(defaultSetup());
+        arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
+      }
+    } else {
+      arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
+    }
   }
 
   let lastHash = location.hash;
@@ -119,8 +179,7 @@ function start() {
     if (location.hash === lastHash) return;
     lastHash = location.hash;
     shell.destroy();
-    readParams();
-    render({ navigated: true });
+    readParams().then(() => render({ navigated: true }));
   });
   window.addEventListener('languagechange', () => {
     i18n.setLocale(chosenLocale());
@@ -137,8 +196,7 @@ function start() {
   });
 
   applyTheme();
-  readParams();
-  render();
+  readParams().then(() => render());
   panels.sync();
 }
 

@@ -9,7 +9,7 @@
 | Answers shown | 4 | 4, 5, 6 or all |
 | Difficulty | Quiz: Mixed. Math: level 2 | 1, 2, 3 or Mixed |
 | Fast-answer limit | 3 s | 1 s up to the question time |
-| Shared pauses | 1 | 0–10 |
+| Shared pauses | 3 | 0–10 |
 | Result time | Automatic | Automatic, 3, 5, 10 s |
 | Explanations | On | On, off |
 | Fullscreen | On | On, off (UX-020) |

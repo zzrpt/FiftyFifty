@@ -25,7 +25,8 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 - [x] Build release 0.1
 - [x] Set Pages source to GitHub Actions and publish 0.1: <https://zzrpt.github.io/FiftyFifty/>
 - [ ] Try `#/lab` on phone, tablet and desktop (keyboard and multi-touch, Service Worker trial); tag `v0.1.0`
-- [ ] Try `#/arena` on phone, tablet and desktop; approve the look (gate before 0.3); tag `v0.2.0`
+- [ ] Try `#/arena` on phone, tablet and desktop; tag `v0.2.0` (look approved for release 0.3 by D-040)
+- [ ] Complete and verify release 0.3
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.5
 
 ## Open points

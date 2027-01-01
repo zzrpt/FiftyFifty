@@ -19,7 +19,7 @@ export function createShell(context, { route, view, appNeeds, bare = false }) {
   const lifecycle = { main, mounted: () => content.mounted?.(), destroy: () => content.destroy?.() };
   if (bare) return { element: main, ...lifecycle };
 
-  const element = h('div', { class: 'app' },
+  const element = h('div', { class: 'app', 'data-route': route },
     h('a', { class: 'app__brand', href: '#/play', 'aria-label': t('app.name') }, logo('mark')),
     h('nav', { class: 'app__nav', 'aria-label': t('nav.label') }, DESTINATIONS.map(([name, iconName]) => h('a', {
       class: 'app__link',

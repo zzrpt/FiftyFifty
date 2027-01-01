@@ -160,7 +160,35 @@ test('a too narrow screen explains itself and recovers without reload', async ({
   await page.goto('./');
   await expect(page.getByText('It needs an area at least 320 px wide.')).toBeVisible();
   await page.setViewportSize({ width: 360, height: 600 });
-  await expect(page.getByRole('heading', { name: 'No quizzes yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
+});
+
+test('Play keeps each selected quiz and setup', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('./#/play');
+  await expect(page.getByRole('button', { name: 'European Capitals Geography' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Everyday Science Science' })).toBeVisible();
+  await page.getByRole('button', { name: 'Everyday Science Science' }).click();
+  await page.getByRole('radio', { name: 'Facing' }).check();
+  await page.getByRole('button', { name: 'Start duel' }).click();
+  await expect(page).toHaveURL(/quiz=everyday-science&setup=facing/);
+  await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Player 2' })).toBeVisible();
+});
+
+test('European Capitals selection loads its own first question', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('./#/play');
+  await page.getByRole('button', { name: 'European Capitals Geography' }).click();
+  await page.getByRole('button', { name: 'Start duel' }).click();
+  await expect(page).toHaveURL(/quiz=european-capitals/);
+  await page.keyboard.down('ShiftLeft');
+  await page.waitForTimeout(550);
+  await page.keyboard.up('ShiftLeft');
+  await page.keyboard.down('Enter');
+  await page.waitForTimeout(550);
+  await page.keyboard.up('Enter');
+  await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(0, { timeout: 4000 });
 });
 
 test.describe('without JavaScript', () => {

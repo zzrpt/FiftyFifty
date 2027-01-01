@@ -20,7 +20,7 @@ const defaults = (setup) => ({
   round: 1,
   rounds: ROUNDS,
   scores: { 1: 0, 2: 0 },
-  pausesLeft: 1,
+  pausesLeft: 3,
   pausePending: false,
   players: freshPlayers,
   // Changes with every screen that must be built anew.
@@ -106,9 +106,8 @@ export function reduceDemo(state, action) {
       return both(next, 'continued') ? afterResult(next) : next;
     }
     case 'pause':
-      if (state.screen === 'result' && state.pausesLeft > 0) return afterResult({ ...state, pausePending: true });
-      if (state.screen !== 'question' || (state.pausesLeft === 0 && !state.pausePending)) return state;
-      return { ...state, pausePending: !state.pausePending };
+      if (!['countdown', 'question', 'sudden', 'result'].includes(state.screen) || state.pausesLeft === 0) return state;
+      return enter(state, 'pause', { pausesLeft: state.pausesLeft - 1, pausePending: false });
     // Losing the minimum size voids an unresolved round and replaces its question (GAME-070).
     case 'interrupt':
       if (!isQuestion(state) && state.screen !== 'countdown') return state;

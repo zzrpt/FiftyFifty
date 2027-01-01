@@ -27,6 +27,7 @@ export function createPanels(definitions, createSheet) {
   window.addEventListener('popstate', sync);
 
   return {
+    close,
     open(name) {
       if (history.state?.panel === name) return;
       history.pushState({ panel: name }, '');

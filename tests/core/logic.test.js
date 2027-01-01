@@ -6,6 +6,9 @@ import { parseRoute } from '../../src/core/routes.js';
 import { mapKey } from '../../src/core/keymap.js';
 import { moveHighlight } from '../../src/core/highlight.js';
 import { evaluate } from '../../src/core/requirements.js';
+import { parseQuiz } from '../../src/core/content/quiz.js';
+import { scoreRound } from '../../src/core/scoring.js';
+import { createMatch } from '../../src/core/game/engine.js';
 
 const available = ['en', 'hu'];
 
@@ -64,4 +67,100 @@ test('highlight: a grid is entered from the opposite side, wraps, and never land
   assert.equal(moveHighlight(5, 1, 'up'), 4);
   assert.equal(moveHighlight(5, 4, 'left'), 2);
   assert.equal(moveHighlight(5, 4, 'right'), 3);
+});
+
+test('quiz parser: validates the Markdown model and answer ids (CNT-010–018)', () => {
+  const markdown = `# Sample
+format: fiftyfifty/1
+id: sample
+language: en
+category: general
+
+---
+
+## Q001
+difficulty: 1
+
+Which number is 2?
+
+- [ ] 1
+- [x] 2
+- [ ] 3
+- [ ] 4
+
+> Two follows one.
+`;
+  const parsed = parseQuiz(markdown);
+  assert.equal(parsed.findings.some((finding) => finding.severity === 'error'), false);
+  assert.equal(parsed.quiz.questions[0].correctAnswerId, 'Q001-2');
+  assert.equal(parsed.quiz.questions[0].answers.length, 4);
+
+  const bad = parseQuiz(markdown.replace('- [x] 2', '- [ ] 2'));
+  assert.equal(bad.findings.some((finding) => finding.reason === 'Exactly one answer must be marked'), true);
+});
+
+test('scoring: 200 ms ties and fast and deadline boundaries (GAME-040–043)', () => {
+  const question = { correctAnswerId: 'yes' };
+  const resultAt200 = scoreRound(question, {
+    1: { answerId: 'yes', responseMs: 1000 },
+    2: { answerId: 'yes', responseMs: 1200 },
+  }, 3000);
+  assert.equal(resultAt200[1].first, false);
+  assert.equal(resultAt200[2].first, false);
+
+  const firstAt250 = scoreRound(question, {
+    1: { answerId: 'yes', responseMs: 1000 },
+    2: { answerId: 'yes', responseMs: 1250 },
+  }, 3000);
+  assert.equal(firstAt250[1].first, true);
+  assert.equal(firstAt250[2].points, 2);
+
+  const fastAtDeadline = scoreRound(question, {
+    1: { answerId: 'yes', responseMs: 3000 },
+    2: { answerId: 'no', responseMs: 15000 },
+  }, 3000);
+  assert.equal(fastAtDeadline[1].fast, true);
+  assert.equal(fastAtDeadline[1].points, 3);
+});
+
+test('match pause hold: a pause drops the unresolved round and resumes on a new round', () => {
+  const quiz = {
+    questions: [
+      { id: '1', answers: [{ id: '1-1' }], correctAnswerId: '1-1' },
+      { id: '2', answers: [{ id: '2-1' }], correctAnswerId: '2-1' },
+    ],
+  };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 2, random: () => 0 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'question');
+
+  match.dispatch({ type: 'pause' });
+  assert.equal(match.get().screen, 'pause');
+  assert.equal(match.get().pausesLeft, 2);
+
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  assert.equal(match.get().screen, 'countdown');
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'question');
+  assert.equal(match.get().round, 2);
+  assert.equal(match.get().question.id, '1');
+});
+
+test('timeout: an unanswered player is not marked as having answered correctly', () => {
+  const quiz = {
+    questions: [{ id: '1', answers: [{ id: '1-1' }, { id: '1-2' }, { id: '1-3' }, { id: '1-4' }], correctAnswerId: '1-1' }],
+  };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1, random: () => 0 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'result');
+  assert.equal(match.get().players[1].choice, null);
+  assert.equal(match.get().players[2].choice, null);
+  assert.equal(match.get().players[1].points, 0);
+  assert.equal(match.get().players[2].points, 0);
 });

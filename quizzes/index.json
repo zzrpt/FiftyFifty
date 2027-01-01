@@ -1,0 +1,16 @@
+[
+  {
+    "id": "european-capitals",
+    "title": "European Capitals",
+    "language": "en",
+    "categoryId": "geography",
+    "path": "european-capitals/quiz.md"
+  },
+  {
+    "id": "everyday-science",
+    "title": "Everyday Science",
+    "language": "en",
+    "categoryId": "science",
+    "path": "everyday-science/quiz.md"
+  }
+]

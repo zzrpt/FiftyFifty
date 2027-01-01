@@ -7,7 +7,7 @@ import { keyLabel, keypad } from '../../components/keypad.js';
 import { logo } from '../../components/logo.js';
 import { timer } from '../../components/timer.js';
 import { READY_HOLD_MS } from '../../../core/timing.js';
-import { CORRECT_ID, SAMPLES, SAMPLE_LANG, answersFor } from './samples.js';
+import { CORRECT_ID, SAMPLES, SAMPLE_LANG, answersFor, answersForQuestion } from './samples.js';
 
 const DIRECTIONS = ['up', 'left', 'right', 'down'];
 const QUESTIONS = ['question', 'sudden'];
@@ -22,8 +22,8 @@ const isFigure = (text, kind) => Boolean(text) && text.length <= FIGURE_LENGTH[k
 const image = ({ src, alt }, lang) => h('span', { class: 'panel__image' }, h('img', { src, alt, lang, draggable: 'false' }));
 
 function questionScreen({ t, state, player, keyboard }) {
-  const { prompt } = SAMPLES[state.sample];
-  const answers = answersFor(state.sample, player);
+  const prompt = state.question?.prompt ?? SAMPLES[state.sample].prompt;
+  const answers = state.question ? answersForQuestion(state.question, player) : answersFor(state.sample, player);
   const diamond = keyboard && answers.length === 4;
   const figure = answers.every(({ text }) => isFigure(text, 'answer'));
   const tiles = answers.map((answer, i) => answerButton({
@@ -40,8 +40,10 @@ function questionScreen({ t, state, player, keyboard }) {
     columns: figure && answers.length > 4 && !keyboard ? [3, 2] : [2, 1],
     content: [
       h('div', { class: 'panel__stage' },
-        prompt.image && image(prompt.image, SAMPLE_LANG),
-        h('h2', { class: 'panel__question', lang: SAMPLE_LANG, 'data-figure': isFigure(prompt.text, 'question') }, prompt.text)),
+        prompt.image && image(typeof prompt.image === 'string'
+          ? { src: prompt.image, alt: prompt.alt }
+          : prompt.image, state.question?.language ?? SAMPLE_LANG),
+        h('h2', { class: 'panel__question', lang: state.question?.language ?? SAMPLE_LANG, 'data-figure': isFigure(prompt.text, 'question') }, prompt.text)),
       h('div', { class: 'panel__answers' },
         h('div', { class: 'answers', 'data-layout': diamond ? 'diamond' : 'grid', 'data-count': answers.length }, tiles), lock, hint),
     ],
@@ -64,14 +66,17 @@ function questionScreen({ t, state, player, keyboard }) {
 
 function resultScreen({ t, number, state, player, keyboard, dispatch }) {
   const { choice, points } = state.players[player];
-  const answers = answersFor(state.sample, player);
-  const outcome = choice === null ? 'none' : choice === CORRECT_ID ? 'correct' : 'incorrect';
+  const answers = state.question ? answersForQuestion(state.question, player) : answersFor(state.sample, player);
+  const correctId = state.question?.correctAnswerId ?? CORRECT_ID;
+  const outcome = choice === null ? 'none' : choice === correctId ? 'correct' : 'incorrect';
   const pointsText = points ? t('arena.points', { count: points }) : t('arena.noPoints');
   const earned = { 0: [], 2: ['correct', 'fast'], 3: ['correct', 'fast', 'first'] }[points];
+  const isFinal = state.round >= state.rounds;
   const answer = (id, kind, label) => {
     const { text, image: picture } = answers.find((item) => item.id === id);
+    const verdictIcon = kind === 'right' ? 'check' : kind === 'wrong' ? 'cross' : null;
     return h('p', { class: `panel__answer panel__answer--${kind}` },
-      icon(kind === 'right' ? 'check' : 'cross'),
+      verdictIcon && icon(verdictIcon),
       h('span', { class: 'visually-hidden' }, `${label}: `),
       picture && image(picture, SAMPLE_LANG),
       text && h('span', { lang: SAMPLE_LANG }, text));
@@ -83,8 +88,12 @@ function resultScreen({ t, number, state, player, keyboard, dispatch }) {
   const fill = h('span', { class: 'panel__fill', 'aria-hidden': 'true' });
   const seconds = h('span', { class: 'panel__seconds' });
   next.classList.add('panel__next');
-  next.prepend(fill);
-  next.append(...(keyboard ? [h('kbd', {}, keyLabel(player, 'commit'))] : []), seconds);
+  if (!isFinal) {
+    next.prepend(fill);
+    next.append(...(keyboard ? [h('kbd', {}, keyLabel(player, 'commit'))] : []), seconds);
+  } else {
+    label.textContent = t('arena.seeFinal');
+  }
   if (keyboard) next.setAttribute('tabindex', '-1');
 
   return {
@@ -98,11 +107,12 @@ function resultScreen({ t, number, state, player, keyboard, dispatch }) {
           earned.length > 0 && h('span', { class: 'panel__earned' }, earned.map((name) => t(`arena.point.${name}`)).join(' · '))),
         h('div', { class: 'panel__card' },
           outcome === 'incorrect' && answer(choice, 'wrong', t('arena.yourAnswer')),
-          answer(CORRECT_ID, 'right', t('arena.correctAnswer')),
-          h('p', { class: 'panel__explanation', lang: SAMPLE_LANG }, SAMPLES[state.sample].explanation))),
+          answer(correctId, outcome === 'none' ? 'neutral' : 'right', t('arena.correctAnswer')),
+          h('p', { class: 'panel__explanation', lang: state.question?.language ?? SAMPLE_LANG }, state.question?.explanation ?? SAMPLES[state.sample].explanation))),
       next,
     ],
     run(left, total, running) {
+      if (isFinal) return;
       const progress = fill.animate([{ transform: `scaleX(${1 - left / total})` }, { transform: 'scaleX(1)' }], { duration: Math.max(1, left), fill: 'forwards' });
       if (!running) progress.pause();
     },

@@ -223,6 +223,7 @@
 .panel__answer--right .icon { color: var(--color-correct); }
 .panel__answer--wrong { font-size: var(--type-note); font-weight: var(--weight-regular); text-decoration: line-through; }
 .panel__answer--wrong .icon { color: var(--color-incorrect); }
+.panel__answer--neutral { font-size: var(--type-answer); font-weight: var(--weight-regular); }
 .panel__answer .panel__image { flex: 0 1 7rem; min-height: var(--answer-image-height); }
 .panel__answer--wrong .panel__image { opacity: 0.5; }
 /* Pictures stand side by side. */

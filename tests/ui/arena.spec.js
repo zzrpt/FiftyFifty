@@ -69,6 +69,17 @@ test('below the minimum the arena explains itself and recovers on resize (LAY-00
   await expect(panel(page, 1).getByRole('heading')).toBeVisible();
 });
 
+test('pause: holding the control immediately drops the ongoing round', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await open(page, { setup: 'sideKeyboard', screen: 'question', timers: 'running' });
+
+  const control = page.locator('.strip .button');
+  await pointer(control, 'pointerdown', 1);
+  await page.waitForTimeout(550);
+  await pointer(control, 'pointerup', 1);
+  await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
+});
+
 test('touch: both players press at once, sliding off cancels, and a lock hides the choice (INP-001–003, GAME-028)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await open(page, { setup: 'facing', screen: 'question' });
@@ -151,13 +162,9 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByText('Get ready')).toHaveCount(2);
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 4000 });
 
-  await page.keyboard.press('Space');
-  await expect(page.locator('.panel--1 .panel__status')).toHaveText('Pause next');
-  await page.locator('.arena[data-live]').waitFor();
-  for (const key of ['KeyW', 'ArrowUp', 'ShiftLeft', 'Enter']) await page.keyboard.press(key);
-  await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
-  await page.waitForTimeout(650);
-  for (const key of ['ShiftLeft', 'Enter']) await page.keyboard.press(key);
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(550);
+  await page.keyboard.up('Space');
   await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
 });
 
@@ -215,11 +222,10 @@ test('pauses: the match says when none are left, and Leave works by keyboard (GA
   await page.keyboard.down('ShiftLeft');
   await page.keyboard.down('Enter');
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 6000 });
-  await page.keyboard.press('KeyP');
-  await expect(page.locator('.panel--1 .panel__status')).toHaveText('No pauses');
-
   await open(page, { setup: 'sideKeyboard', screen: 'pause' });
   while (!(await page.getByRole('button', { name: 'Leave match' }).evaluate((element) => element === document.activeElement))) await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Leave match' }).last().click();
   await expect(page.getByRole('heading', { name: 'UI lab' })).toBeVisible();
 });

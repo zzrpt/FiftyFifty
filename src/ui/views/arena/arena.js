@@ -29,7 +29,7 @@ function candidates(columnChoices = [2]) {
 
 // Where a highlighted answer lies, for the creature to look at: a diamond, or a grid with two columns.
 const DIAMOND = [[0, -1], [-1, 0], [1, 0], [0, 1]];
-const answerCount = (state) => SAMPLES[state.sample].answers.length;
+const answerCount = (state) => state.question?.answers.length ?? SAMPLES[state.sample].answers.length;
 const gaze = (position, count) => (position === null ? [0, 0.4] : count === 4 ? DIAMOND[position] : [position % 2 ? 1 : -1, 1]);
 
 const readable = (body) => ![...body.querySelectorAll('.answer__text, .panel__question, .panel__answer')].some(isTooWide);
@@ -43,11 +43,13 @@ function applyFit(body, { step, columns, scrolls = false, brief = false, breakWo
 }
 
 export function arenaView(context) {
-  const { t, arena, features, environment, watchEnvironment, number } = context;
+  const { t, arena, features, environment, watchEnvironment, number, openPanel } = context;
   const live = h('p', { class: 'visually-hidden', role: 'status' });
   const surface = h('div', { class: 'arena' });
   const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
-  const leave = () => { location.hash = '#/lab'; };
+  const leave = () => {
+    openPanel('leave');
+  };
   let scene = null;
 
   const needsOf = (setup) => evaluate(features[setup], environment());
@@ -99,7 +101,8 @@ export function arenaView(context) {
       detach.push(attachKeyboard(window, ({ player, action, phase }) => {
         const down = phase === 'down';
         if (action === 'pause') {
-          if (down) bar.pause();
+          if (down) bar.startPauseHold();
+          else bar.cancelPauseHold();
           return;
         }
         const { screen } = panels[player];
@@ -117,7 +120,7 @@ export function arenaView(context) {
     detach.push(attachTaps(bar.element, '.button', { onTap: (target) => target.click() }));
     for (const player of [1, 2]) {
       const { element, screen } = panels[player];
-      const commit = (tile) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer });
+      const commit = (tile) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer, shownAt: arena.shownAt(), at: performance.now() });
       const explainMouse = (target) => {
         if (!screen.highlighted || !target.closest('.answer') || arena.get().players[player].choice !== null) return;
         screen.hint(t(keyboard ? 'arena.hint.keys' : 'arena.hint.mouse'));
@@ -150,6 +153,7 @@ export function arenaView(context) {
       startClock() {
         const total = DURATION[state.screen];
         if (!total) return;
+        if (state.screen === 'result' && state.round >= state.rounds) return;
         const running = state.timers === 'running';
         const opensAt = arena.shownAt() + (isQuestion ? REVEAL_MS : 0);
         const show = (left) => both.forEach((panel) => panel.tick(left));

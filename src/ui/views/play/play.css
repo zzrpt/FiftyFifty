@@ -1,0 +1,95 @@
+.play {
+  width: min(44rem, 100%);
+  margin-inline: auto;
+  gap: var(--space-6);
+  font-family: var(--font-game);
+}
+
+.play h1,
+.play h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.play__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.play__quizzes,
+.play__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.play__quiz,
+.play__option {
+  min-height: 44px;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pebble-1);
+  background: var(--color-player-1-tile);
+  box-shadow: 0 var(--edge-duel) 0 var(--color-player-1-edge);
+}
+
+.play__quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  text-align: start;
+  cursor: pointer;
+}
+
+.play__quiz[aria-pressed="true"] {
+  border-color: var(--color-duel-solid);
+  background: var(--color-player-2-tile);
+  box-shadow: 0 var(--edge-duel) 0 var(--color-player-2-edge), inset 0 0 0 2px var(--color-duel-solid);
+}
+
+.play__quiz:nth-child(even) {
+  border-radius: var(--radius-pebble-2);
+  background: var(--color-player-2-tile);
+  box-shadow: 0 var(--edge-duel) 0 var(--color-player-2-edge);
+}
+
+.play__quiz:nth-child(even)[aria-pressed="true"] {
+  background: var(--color-player-1-tile);
+  box-shadow: 0 var(--edge-duel) 0 var(--color-player-1-edge), inset 0 0 0 2px var(--color-duel-solid);
+}
+
+.play__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pebble-2);
+  background: var(--color-surface);
+}
+
+.play > .button--primary {
+  align-self: flex-end;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
+  box-shadow: 0 var(--edge-duel) 0 color-mix(in srgb, var(--color-duel-solid) 72%, var(--color-player-2-edge));
+  font-family: var(--font-game);
+}
+
+.play__option small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.play__option[aria-disabled="true"] {
+  opacity: 0.65;
+}
+
+.play__warning {
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-action-surface);
+}
