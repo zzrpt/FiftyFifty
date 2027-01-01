@@ -6,7 +6,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 
 - Release 0.1 (foundation and UI lab) is published: <https://zzrpt.github.io/FiftyFifty/#/lab>. Not yet tried on real devices, not tagged.
 - Release 0.2 (Arena prototype, `#/arena`) is built and committed locally, **not pushed**.
-- **The product owner rejected the 0.2 look as too generic: it must feel like a game, not an app.** Layouts, input and minimum sizes stay; the visual direction is open. Three live directions to choose from: [`docs/design/directions/`](design/directions/index.html) (open it in a browser).
+- The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell, lab, Settings and fallback screens keep the older style until the duel is approved.
 - **Gate: release 0.3 does not start until the product owner has approved the look.**
 
 ## Next steps
@@ -26,7 +26,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 | Planning | [Releases 0.1 to 1.0](IMPLEMENTATION_PLAN.md) |
 | Mascot | Five static poses in [`assets/mascot/`](../assets/mascot/), **temporary** (D-028); [preview](design/mascot/preview.html) with an animated sleeping trial |
 | Release 0.1 | Built, audited, published |
-| Release 0.2 | Built, audited; [navigation map](design/navigation.md) |
+| Release 0.2 | Built, audited, redesigned as Two Halves and audited again; [navigation map](design/navigation.md) |
 
 ## What release 0.1 contains
 
@@ -51,6 +51,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 |---|---|
 | Arena view: panel, strip, lab controls | [`src/ui/views/arena/`](../src/ui/views/arena/) |
 | Scripted state, **to be replaced by the match engine in 0.3** | [`demo.js`](../src/ui/views/arena/demo.js), [`samples.js`](../src/ui/views/arena/samples.js) |
+| The creature with the clock ring, the logo | [`creature.js`](../src/ui/components/creature.js), [`logo.js`](../src/ui/components/logo.js) |
 | Text and layout fitting | [`fit.js`](../src/ui/fit.js) |
 | Keyboard highlight and interaction timings | [`highlight.js`](../src/core/highlight.js), [`timing.js`](../src/core/timing.js) |
 | Tap and hold input | [`taps.js`](../src/input/taps.js), [`hold.js`](../src/input/hold.js) |
@@ -72,6 +73,9 @@ Commands are in the [README](../README.md).
 
 - Browsers send no `click` while another finger is down. In a match, buttons in a panel must go through [`taps.js`](../src/input/taps.js).
 - Anything drawn again during a question must keep its deadline; a fresh clock gives a player extra time.
+
+- A pressed tile moves away under the finger. Decide whether a tap is inside from where the tile was when the press began, not from what lies under the finger on release.
+- When one half of the creature moves alone, only its depth may change. Any change along the border shows the cut edge.
 
 ## Not verified
 

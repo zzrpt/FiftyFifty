@@ -1,4 +1,5 @@
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -31,6 +32,9 @@ a.button { color: var(--color-text); }
   transform: translateY(var(--edge));
   box-shadow: none;
 }
+
+/* The hit area stays while the button moves down, so a click near its top edge still counts. */
+.button:active::after { content: ""; position: absolute; inset: calc(var(--edge-duel) * -2) 0 0; }
 
 .button--primary,
 a.button--primary {

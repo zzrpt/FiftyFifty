@@ -73,7 +73,7 @@
   color: var(--color-on-duel-solid);
 }
 
-.answer[data-state="locked"] { opacity: 0.4; transform: scale(0.94); }
+.answer[data-state="locked"] { opacity: 0.4; transition: opacity var(--duration-fast) var(--ease-out); }
 
 /* A result is information, not a control, so it lies flat. */
 .answer:is([data-state="correct"], [data-state="incorrect"]) { box-shadow: none; color: var(--color-text); }

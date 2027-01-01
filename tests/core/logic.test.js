@@ -62,5 +62,6 @@ test('highlight: a grid is entered from the opposite side, wraps, and never land
   assert.equal(moveHighlight(6, 2, 'left'), 3);
   assert.equal(moveHighlight(5, 3, 'down'), 4);
   assert.equal(moveHighlight(5, 1, 'up'), 4);
-  assert.equal(moveHighlight(5, 4, 'right'), 4);
+  assert.equal(moveHighlight(5, 4, 'left'), 2);
+  assert.equal(moveHighlight(5, 4, 'right'), 3);
 });

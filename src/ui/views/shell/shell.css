@@ -43,43 +43,6 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
 }
 
 .app__settings {
-  background: var(--color-bg);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-bar);
-}
-
-.app__brand {
-  grid-area: brand;
-  container-type: inline-size;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-2) var(--space-4);
-  padding-block-start: calc(var(--space-2) + var(--safe-top));
-  padding-inline-start: calc(var(--space-4) + var(--safe-left));
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
-  font-size: var(--text-l);
-  text-decoration: none;
-}
-
-.app__brand .logo--mark { display: none; }
-
-/* With large text there is no room for the name beside the mark; it stays readable to assistive technology. */
-@container (max-width: 9rem) {
-  .app__brand span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-.app__settings {
   grid-area: settings;
   display: flex;
   align-items: center;

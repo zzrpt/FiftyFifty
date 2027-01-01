@@ -97,6 +97,25 @@ test('touch: both players press at once, sliding off cancels, and a lock hides t
   await expect(panel(page, 2).getByRole('heading', { name: 'Not quite' })).toBeVisible();
 });
 
+test('touch: a press from before the reveal never counts, and a tap on the very edge does (GAME-026, INP-001)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/lab');
+  await page.evaluate(() => { location.hash = '#/arena?setup=facing&screen=question&timers=stopped'; });
+  const tile = answer(page, 1, 'Mars');
+  await pointer(tile, 'pointerdown', 1);
+  await expect(page.locator('.arena')).not.toHaveAttribute('data-live', '');
+  await page.locator('.arena[data-live]').waitFor();
+  await pointer(tile, 'pointerup', 1);
+  await expect(panel(page, 1).getByText('Answer locked')).toBeHidden();
+
+  await page.waitForTimeout(300);
+  const at = await tile.evaluate((element) => { const box = element.getBoundingClientRect(); return [box.x + box.width / 2, box.y + 2]; });
+  for (const type of ['pointerdown', 'pointerup']) {
+    await tile.evaluate((element, [type, x, y]) => element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 2, pointerType: 'touch', clientX: x, clientY: y })), [type, ...at]);
+  }
+  await expect(panel(page, 1).getByText('Answer locked')).toBeVisible();
+});
+
 test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 020–023, GAME-056)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await open(page, { setup: 'sideKeyboard', screen: 'question' });
@@ -120,7 +139,7 @@ test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 02
   await page.keyboard.press('Enter');
   await expect(panel(page, 2).getByText('Waiting for the other player')).toBeVisible();
   await page.keyboard.press('ShiftLeft');
-  await expect(page.getByText('Round 4 of 9').first()).toBeVisible();
+  await expect(page.locator('.strip__label--1')).toContainText('4/9');
 });
 
 test('a match runs from Ready to the first result, and a requested pause follows it', async ({ page }) => {
@@ -135,7 +154,7 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 4000 });
 
   await page.keyboard.press('Space', { delay: 1100 });
-  await expect(page.getByText('Pause after this round').first()).toBeVisible();
+  await expect(page.locator('.strip__label--1')).toHaveText('Pause next');
   await page.locator('.arena[data-live]').waitFor();
   for (const key of ['KeyW', 'ArrowUp', 'ShiftLeft', 'Enter']) await page.keyboard.press(key);
   await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
@@ -173,7 +192,7 @@ test('touch: overlapping Continue taps from both players count (INP-002, GAME-05
   await pointer(buttons[0], 'pointerup', 1);
   await expect(panel(page, 1).getByText('Waiting for the other player')).toBeVisible();
   await pointer(buttons[1], 'pointerup', 2);
-  await expect(page.getByText('Round 4 of 9').first()).toBeVisible();
+  await expect(page.locator('.strip__label--1')).toContainText('4/9');
 });
 
 test('redrawing keeps the clock, and losing the minimum size voids the round (GAME-029, 070)', async ({ page }) => {
@@ -205,7 +224,7 @@ test('pauses: the match says when none are left, and Leave works by keyboard (GA
   await page.keyboard.down('Enter');
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 6000 });
   await page.keyboard.press('KeyP');
-  await expect(page.locator('.strip__label--1')).toHaveText('No pauses left');
+  await expect(page.locator('.strip__label--1')).toHaveText('No pauses');
 
   await open(page, { setup: 'sideKeyboard', screen: 'pause' });
   while (!(await page.getByRole('button', { name: 'Leave match' }).evaluate((element) => element === document.activeElement))) await page.keyboard.press('Tab');

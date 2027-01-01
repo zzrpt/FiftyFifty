@@ -22,7 +22,10 @@ export function moveHighlight(count, current, direction) {
   }
   const row = Math.floor(current / COLUMNS);
   const column = current % COLUMNS;
-  if (direction === 'left' || direction === 'right') return at(row, 1 - column);
+  const sideways = direction === 'left' || direction === 'right';
+  // Alone in its row, the last answer leads to the row above instead of to nothing.
+  if (sideways && current === count - 1 && column === 0) return at(row - 1, direction === 'left' ? 0 : 1);
+  if (sideways) return at(row, 1 - column);
 
   const step = direction === 'up' ? rows - 1 : 1;
   return at((row + step) % rows, column);

@@ -32,12 +32,14 @@
 .creature--beside [data-mood="locked"] .creature__hand--start { transform: translate(3px, -70px); }
 .creature--beside [data-mood="locked"] .creature__hand--end { transform: translate(-3px, -70px); }
 
-/* Every squash is centred on the border, where the mask hides the cut. */
+/* One half alone may only change its depth. Its width along the border stays, so that the halves always meet. */
+.creature--stacked { --short: 1, 0.84; --long: 1, 1.18; --breath: 1, 0.95; }
+.creature--beside { --short: 0.84, 1; --long: 1.18, 1; --breath: 0.95, 1; }
 .creature__body { transform-origin: 0 0; }
 .creature__body[data-mood="locked"] { animation: gulp var(--duration-hop) var(--boing); }
 .creature__body[data-mood="cheer"] { animation: cheer var(--duration-hop) ease-in-out infinite; }
 .creature__body[data-mood="happy"] { animation: cheer var(--duration-hop) ease-in-out 2; }
 .creature__body[data-mood="sleep"] { animation: breathe var(--duration-idle) ease-in-out infinite; }
-@keyframes gulp { 30% { transform: scale(1.14, 0.84); } }
-@keyframes cheer { 0%, 100% { transform: scale(1.1, 0.9); } 45% { transform: scale(0.95, 1.2); } }
-@keyframes breathe { 50% { transform: scale(1.04, 0.95); } }
+@keyframes gulp { 30% { transform: scale(var(--short)); } }
+@keyframes cheer { 0%, 100% { transform: scale(1); } 20% { transform: scale(var(--short)); } 60% { transform: scale(var(--long)); } }
+@keyframes breathe { 50% { transform: scale(var(--breath)); } }

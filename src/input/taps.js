@@ -4,15 +4,17 @@
  * Every pointer is tracked separately, so one player never affects the other.
  * @param {HTMLElement} root
  * @param {string} selector targets inside `root`
- * @param {{onTap: (target: Element, at: number) => void, onMouse?: (target: Element) => void}} handlers
+ * @param {{onTap: (target: Element, at: number) => void, onMouse?: (target: Element) => void,
+ *   enabled?: () => boolean}} handlers a press that starts while not `enabled` never counts (GAME-026)
  * @returns {() => void} detach
  */
-export function attachTaps(root, selector, { onTap, onMouse }) {
+export function attachTaps(root, selector, { onTap, onMouse, enabled = () => true }) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const active = new Map();
 
-  const isInside = (event, target) => document.elementFromPoint(event.clientX, event.clientY)?.closest(selector) === target;
+  // Measured where the target was when the press began: a pressed tile moves away under the finger.
+  const isInside = ({ clientX, clientY }, { box }) => clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom;
   const showPressed = () => {
     const pressed = new Set([...active.values()].filter((press) => press.inside).map((press) => press.target));
     for (const target of root.querySelectorAll(selector)) target.toggleAttribute('data-pressed', pressed.has(target));
@@ -29,14 +31,15 @@ export function attachTaps(root, selector, { onTap, onMouse }) {
       onMouse?.(target);
       return;
     }
-    active.set(event.pointerId, { target, inside: true });
+    if (!enabled()) return;
+    active.set(event.pointerId, { target, box: target.getBoundingClientRect(), inside: true });
     showPressed();
   }, options);
 
   root.addEventListener('pointermove', (event) => {
     const press = active.get(event.pointerId);
     if (!press) return;
-    press.inside = isInside(event, press.target);
+    press.inside = isInside(event, press);
     showPressed();
   }, options);
 
@@ -45,7 +48,7 @@ export function attachTaps(root, selector, { onTap, onMouse }) {
     if (!press) return;
     active.delete(event.pointerId);
     showPressed();
-    if (isInside(event, press.target) && !press.target.disabled) onTap(press.target, event.timeStamp);
+    if (isInside(event, press) && !press.target.disabled) onTap(press.target, event.timeStamp);
   }, options);
 
   root.addEventListener('pointercancel', (event) => {

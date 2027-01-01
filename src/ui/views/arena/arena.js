@@ -135,6 +135,7 @@ export function arenaView(context) {
       detach.push(attachTaps(element, '.answer, .button:not(.hold)', {
         onTap: (target) => (target.matches('.answer') ? commit(target) : target.click()),
         onMouse: explainMouse,
+        enabled: () => inputOpen,
       }));
       // A click without a pointer comes from a focused tile or assistive technology.
       element.addEventListener('click', (event) => {
