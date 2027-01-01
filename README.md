@@ -2,7 +2,9 @@
 
 A duel quiz for two players on one device. Vanilla HTML, CSS and JavaScript; no build step, no runtime dependencies, nothing sent anywhere.
 
-So far there is a UI lab (`#/lab`) and a clickable prototype of the duel (`#/arena`). The game itself arrives in later releases: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Play launches built-in quizzes; the UI lab (`#/lab`) also has a clickable duel prototype. Release 0.3 is in progress: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+Quiz images can use PNG, JPEG, WebP, AVIF or SVG, subject to browser support. SVG currently supports static shapes, text, gradients, masks and local references; stylesheets and inline styles are not yet supported. Image paths are package-relative and may use Unicode or percent-encoded spaces.
 
 ## Run
 

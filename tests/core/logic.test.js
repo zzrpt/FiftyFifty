@@ -148,7 +148,15 @@ Which shape?
   assert.deepEqual(parsed.quiz.questions[0].answers[0].content, {
     image: 'images/triangle.svg', alt: 'Three straight sides', text: 'Triangle',
   });
-  for (const unsafe of ['../shape.svg', 'images/../shape.svg', '/shape.svg', 'https://example.com/shape.svg', 'images/%2e%2e/a.svg']) {
+  for (const safe of ['images/zászló.svg', 'images/flag%20blue.svg', 'images/%C3%A1r.svg']) {
+    const valid = parseQuiz(markdown.replace('images/shape.svg', safe));
+    assert.equal(valid.findings.some(({ severity }) => severity === 'error'), false, safe);
+  }
+  for (const unsafe of [
+    '../shape.svg', 'images/../shape.svg', '/shape.svg', 'https://example.com/shape.svg',
+    'images/%2e%2e/a.svg', 'images/%252e%252e/a.svg', 'images/%2fsecret.svg',
+    'images/%5csecret.svg', 'images/shape.svg?x=1', 'images/shape.svg#x', 'images/%ZZ.svg',
+  ]) {
     const invalid = parseQuiz(markdown.replace('images/shape.svg', unsafe));
     assert.ok(invalid.findings.some(({ severity }) => severity === 'error'), unsafe);
   }
@@ -267,6 +275,30 @@ test('answer selection includes every answer when the configured limit allows it
   match.dispatch({ type: 'ready', player: 2 });
   match.dispatch({ type: 'elapsed', stage: match.get().stage });
   assert.deepEqual(match.get().question.answers.map(({ id }) => id).sort(), ['a', 'b', 'c', 'correct', 'd']);
+});
+
+test('a later round draws fresh answer orders from the next question (GAME-010, GAME-012–014)', () => {
+  const questions = ['Q1', 'Q2'].map((id) => ({
+    id, correctAnswerId: `${id}-correct`,
+    answers: ['correct', 'a', 'b', 'c', 'd', 'e'].map((answer) => ({ id: `${id}-${answer}` })),
+  }));
+  let draws = 0;
+  const match = createMatch({ quiz: { questions }, setup: 'sideKeyboard', rounds: 2, random: () => (++draws % 2 ? 0 : 0.99) });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  const firstQuestion = match.get().question.id;
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  const beforeNext = draws;
+  match.dispatch({ type: 'continue', player: 1 });
+  match.dispatch({ type: 'continue', player: 2 });
+  const { question, answerOrder } = match.get();
+  assert.notEqual(question.id, firstQuestion);
+  assert.ok(draws > beforeNext);
+  assert.equal(question.answers.length, 4);
+  assert.ok(question.answers.some(({ id }) => id === question.correctAnswerId));
+  assert.deepEqual([...answerOrder[1]].sort(), [...answerOrder[2]].sort());
+  assert.ok(answerOrder[1].every((id) => id.startsWith(`${question.id}-`)));
 });
 
 test('round results retain the actual scoring breakdown for slow correct answers', () => {

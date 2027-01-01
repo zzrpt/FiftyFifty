@@ -12,7 +12,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 
 ## Next steps
 
-1. Complete Release 0.3 parser validation, image-format and browser coverage, and the remaining acceptance scenarios. Image paths currently use ASCII path characters; SVG support is limited to safe static shapes, so broader valid SVGs still need support. Sudden death and full match settings are planned for 0.4.
+1. Complete Release 0.3 parser validation, broader safe SVG support and browser coverage, and the remaining acceptance scenarios. PNG, JPEG, WebP, AVIF and static SVG decoding have been tested in Chrome; SVG stylesheets and inline styles are still unsupported. Sudden death and full match settings are planned for 0.4.
 2. Collect the product owner's device feedback on the approved duel and fix only real problems.
 3. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
 4. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).

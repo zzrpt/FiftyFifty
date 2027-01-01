@@ -1,8 +1,9 @@
+import { isSafeRelativePath } from './paths.js';
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANG = /^[a-z]{2}(?:-[A-Z]{2})?$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 const ANSWER_IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)(?:\s+(.+))?$/;
-const IMAGE_PATH = /^(?!\/)(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9._/-]+$/;
 
 function finding(severity, reason, questionId = null) {
   return { severity, reason, questionId };
@@ -101,7 +102,7 @@ export function parseQuiz(markdown) {
     if (promptText.length > 120) warnings.push(finding('warning', 'Question is over 120 characters', id));
     for (const content of [prompt, ...answers.map((answer) => answer.content)]) {
       if (content.image && !content.alt.trim()) errors.push(finding('error', 'Image alt text is required', id));
-      if (content.image && !IMAGE_PATH.test(content.image)) errors.push(finding('error', 'Image path must be relative and inside the quiz', id));
+      if (content.image && !isSafeRelativePath(content.image)) errors.push(finding('error', 'Image path must be relative and inside the quiz', id));
       if (content.text?.includes('![')) errors.push(finding('error', 'Unsupported image syntax', id));
     }
 

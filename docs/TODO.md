@@ -27,7 +27,8 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 - [ ] Try `#/lab` on phone, tablet and desktop (keyboard and multi-touch, Service Worker trial); tag `v0.1.0`
 - [ ] Try `#/arena` on phone, tablet and desktop; tag `v0.2.0` (look approved for release 0.3 by D-040)
 - [ ] Complete and verify release 0.3
-  - [ ] Complete image and parser validation, including broader safe SVGs, image formats and browser coverage (CNT-014, CNT-015, CNT-020–022, CNT-024)
+  - [ ] Complete image and parser validation, including SVG stylesheets/inline styles and broader browser coverage (CNT-014, CNT-015, CNT-020–022, CNT-024)
+  - [x] Test PNG, JPEG, WebP, AVIF and safe static SVG decoding in Chrome (CNT-020, CNT-024)
   - [x] Decode question and answer images before the match and ship a built-in quiz with an image (GAME-024)
   - [x] Select a shared answer set and independently shuffle each player's order (GAME-012–014)
   - [ ] Complete the remaining match and launch acceptance scenarios

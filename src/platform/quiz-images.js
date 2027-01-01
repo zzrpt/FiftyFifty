@@ -1,7 +1,16 @@
+import { isSafeRelativePath } from '../core/content/paths.js';
+
 const MAX_IMAGE_BYTES = 2_000_000;
 const MAX_IMAGE_SIDE = 4096;
-const SVG_ELEMENTS = new Set(['svg', 'g', 'title', 'desc', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path']);
+const SVG_ELEMENTS = new Set([
+  'svg', 'g', 'title', 'desc', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path',
+  'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'pattern', 'symbol', 'use',
+  'text', 'tspan', 'textPath',
+]);
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
+const LOCAL_REFERENCE = /^#[^\s"'()#]+$/u;
+const LOCAL_URL = /^url\(\s*(["']?)#[^\s"'()#]+\1\s*\)$/iu;
 
 export class QuizImageError extends Error {}
 
@@ -11,13 +20,29 @@ function imageType(bytes) {
   if (starts(0xff, 0xd8, 0xff)) return 'image/jpeg';
   const header = String.fromCharCode(...bytes.slice(0, 32));
   if (header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP') return 'image/webp';
-  if (header.slice(4, 8) === 'ftyp' && /avif|avis/.test(header.slice(8))) return 'image/avif';
+  if (header.slice(4, 8) === 'ftyp' && bytes.length >= 16) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let size = view.getUint32(0);
+    let contentStart = 8;
+    if (size === 1 && bytes.length >= 24) {
+      const extendedSize = view.getBigUint64(8);
+      size = extendedSize <= BigInt(bytes.length) ? Number(extendedSize) : 0;
+      contentStart = 16;
+    } else if (size === 0) size = bytes.length;
+    if (size >= contentStart + 8 && size <= bytes.length) {
+      for (let offset = contentStart; offset + 4 <= size; offset += 4) {
+        if (offset === contentStart + 4) continue;
+        const brand = String.fromCharCode(...bytes.slice(offset, offset + 4));
+        if (brand === 'avif' || brand === 'avis') return 'image/avif';
+      }
+    }
+  }
   return 'image/svg+xml';
 }
 
 function validateSvg(bytes) {
   const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  if (!/^\s*(?:<\?xml[^?]*\?>\s*)?<svg(?:\s|>)/.test(source)
+  if (!/^\s*(?:<\?xml[^?]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/.test(source)
       || /<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(source)) throw new Error('Unsupported SVG declaration');
   const document = new DOMParser().parseFromString(source, 'image/svg+xml');
   const root = document.documentElement;
@@ -28,8 +53,13 @@ function validateSvg(bytes) {
   for (const element of [root, ...root.querySelectorAll('*')]) {
     if (element.namespaceURI !== SVG_NS || !SVG_ELEMENTS.has(element.localName)) throw new Error('Unsupported SVG element');
     for (const attribute of element.attributes) {
-      if (/^on/i.test(attribute.localName) || attribute.localName === 'href'
-          || attribute.localName === 'style' || /url\s*\(/i.test(attribute.value)) {
+      if (attribute.namespaceURI === XMLNS_NS) continue;
+      const name = attribute.localName.toLowerCase();
+      const value = attribute.value.trim();
+      if (/^on/.test(name) || name === 'style' || name === 'base'
+          || /\\|\/\*|(?:https?:|file:|data:|blob:|javascript:|\/\/)/i.test(value)
+          || (name === 'href' && !LOCAL_REFERENCE.test(value))
+          || (/url\s*\(/i.test(value) && !LOCAL_URL.test(value))) {
         throw new Error('Unsupported SVG reference');
       }
     }
@@ -62,6 +92,7 @@ export async function loadQuizImages(quiz, entryPath) {
   const release = () => { urls.splice(0).forEach((url) => URL.revokeObjectURL(url)); decoded.length = 0; };
   try {
     const root = new URL('./quizzes/', document.baseURI);
+    if (!isSafeRelativePath(entryPath)) throw new Error('Invalid quiz path');
     const quizUrl = new URL(entryPath, root);
     if (!quizUrl.href.startsWith(root.href)) throw new Error('Quiz path is outside the catalog');
     const directory = new URL('.', quizUrl);
@@ -69,6 +100,7 @@ export async function loadQuizImages(quiz, entryPath) {
     const contents = quiz.questions.flatMap((question) => [question.prompt, ...question.answers.map((answer) => answer.content)]);
     for (const content of contents) {
       if (!content.image || images.has(content.image)) continue;
+      if (!isSafeRelativePath(content.image)) throw new Error('Invalid image path');
       const source = new URL(content.image, directory);
       if (!source.href.startsWith(directory.href)) throw new Error('Image path is outside the quiz');
       const response = await fetch(source, { redirect: 'error' });

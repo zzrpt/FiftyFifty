@@ -271,6 +271,161 @@ Which shape?
 - [ ] Oval`;
 
 const shapeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect width="20" height="20" fill="blue"/></svg>';
+const gradientSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient id="color"><stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient>
+    <clipPath id="clip"><circle cx="10" cy="10" r="10"/></clipPath>
+    <rect id="square" width="20" height="20"/>
+  </defs>
+  <use href="#square" fill="url(#color)" clip-path="url(#clip)"/>
+  <text x="1" y="12">A</text>
+</svg>`;
+// A 2×2 blue image generated for this test.
+const avifImage = 'AAAAIGZ0eXBhdmlmAAAAAE1pUHJhdmlmbWlhZm1pZjEAAAEhbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAAOcGl0bQAAAAAAAQAAACNpaW5mAAAAAAABAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAgWlwcnAAAABgaXBjbwAAABNjb2xybmNseAACAAIABoAAAAAMY2xsaQDLAEAAAAAUaXNwZQAAAAAAAAACAAAAAgAAAAlpcm90AAAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAAZaXBtYQAAAAAAAAABAAEGgQIDBYaEAAAAHmlsb2MAAAAARAAAAQABAAAAAQAAAVEAAAAmAAAAAW1kYXQAAAAAAAAANhIACgwAAAAABn/8CBAQNCAyFBABkgAIIIIgAGjTBWO5zxdeYfqg';
+const avifWithLateBrand = (() => {
+  const original = Buffer.from(avifImage, 'base64');
+  const extraBrands = Buffer.from('mif1'.repeat(5));
+  const result = Buffer.concat([original.subarray(0, 20), extraBrands, original.subarray(20)]);
+  result.writeUInt32BE(original.readUInt32BE(0) + extraBrands.length, 0);
+  result.write('mif1', 8);
+  const offset = result.indexOf('iloc') + 18;
+  result.writeUInt32BE(result.readUInt32BE(offset) + extraBrands.length, offset);
+  return result.toString('base64');
+})();
+const avifWithExtendedFtyp = (() => {
+  const original = Buffer.from(avifImage, 'base64');
+  const result = Buffer.concat([original.subarray(0, 8), Buffer.alloc(8), original.subarray(8)]);
+  result.writeUInt32BE(1, 0);
+  result.writeBigUInt64BE(BigInt(original.readUInt32BE(0) + 8), 8);
+  const offset = result.indexOf('iloc') + 18;
+  result.writeUInt32BE(result.readUInt32BE(offset) + 8, offset);
+  return result.toString('base64');
+})();
+
+for (const [type, avif] of [
+  ['image/png'], ['image/jpeg'], ['image/webp'], ['image/avif', avifImage],
+  ['image/avif', avifWithLateBrand], ['image/avif', avifWithExtendedFtyp],
+]) {
+  const description = avif === avifWithLateBrand ? 'image/avif with a late compatible brand'
+    : avif === avifWithExtendedFtyp ? 'image/avif with an extended ftyp box' : type;
+  test(`quiz images recognise and decode ${description} by content (CNT-020)`, async ({ page }) => {
+    await page.goto('./#/lab');
+    const data = avif ?? await page.evaluate((mime) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 2;
+      const context = canvas.getContext('2d');
+      context.fillStyle = 'blue';
+      context.fillRect(0, 0, 2, 2);
+      return canvas.toDataURL(mime);
+    }, type);
+    if (type !== 'image/avif') expect(data.startsWith(`data:${type};base64,`)).toBe(true);
+    const base64 = type === 'image/avif' ? data : data.split(',')[1];
+    await page.route('**/quizzes/fixture/images/probe', (route) => route.fulfill({
+      contentType: 'application/octet-stream', body: Buffer.from(base64, 'base64'),
+    }));
+    const result = await page.evaluate(async () => {
+      const { loadQuizImages } = await import('./src/platform/quiz-images.js');
+      const createObjectURL = URL.createObjectURL;
+      let mime;
+      URL.createObjectURL = (blob) => {
+        mime = blob.type;
+        return createObjectURL.call(URL, blob);
+      };
+      try {
+        const loaded = await loadQuizImages({ language: 'en', questions: [{ prompt: { image: 'images/probe', alt: 'Blue' }, answers: [] }] }, 'fixture/quiz.md');
+        const image = new Image();
+        image.src = loaded.quiz.questions[0].prompt.image;
+        await image.decode();
+        const result = { type: mime, width: image.naturalWidth, height: image.naturalHeight };
+        loaded.release();
+        return result;
+      } finally {
+        URL.createObjectURL = createObjectURL;
+      }
+    });
+    expect(result).toEqual({ type, width: 2, height: 2 });
+  });
+}
+
+test('a quiz loads a Unicode image filename and a safe SVG with local definitions', async ({ page }) => {
+  await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+  await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({
+    contentType: 'text/markdown', body: imageQuiz.replaceAll('images/shape.svg', 'images/zászló%20kék.svg'),
+  }));
+  let requested = '';
+  await page.route('**/quizzes/fixture/images/**', (route) => {
+    requested = route.request().url();
+    return route.fulfill({ contentType: 'image/svg+xml', body: gradientSvg });
+  });
+  await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+  await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+  expect(new URL(requested).pathname).toContain('z%C3%A1szl%C3%B3%20k%C3%A9k.svg');
+});
+
+test('the image loader rejects a traversal path before requesting it (CNT-022)', async ({ page }) => {
+  await page.goto('./#/lab');
+  let requested = false;
+  await page.route('**/quizzes/**', (route) => {
+    requested = true;
+    return route.fulfill({ status: 200, body: shapeSvg });
+  });
+  const rejected = await page.evaluate(async () => {
+    const { loadQuizImages, QuizImageError } = await import('./src/platform/quiz-images.js');
+    try {
+      await loadQuizImages({ language: 'en', questions: [{ prompt: { image: 'images/%2e%2e/secret.svg', alt: 'Shape' }, answers: [] }] }, 'fixture/quiz.md');
+      return false;
+    } catch (error) {
+      return error instanceof QuizImageError;
+    }
+  });
+  expect(rejected).toBe(true);
+  expect(requested).toBe(false);
+});
+
+for (const [description, content] of [
+  ['external use', '<use href="https://example.com/image.svg#shape"/>'],
+  ['external paint', '<rect fill="url(https://example.com/image.svg#color)"/>'],
+  ['escaped paint', '<rect fill="u\\72l(external.svg#color)"/>'],
+  ['relative base', '<g xml:base="other.svg"><use href="#shape"/></g>'],
+  ['event handler', '<rect onload="alert(1)"/>'],
+  ['embedded HTML', '<foreignObject><p xmlns="http://www.w3.org/1999/xhtml">Hi</p></foreignObject>'],
+]) {
+  test(`a quiz rejects an SVG containing ${description} (CNT-024)`, async ({ page }) => {
+    await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+    await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+    await page.route('**/quizzes/fixture/images/shape.svg', (route) => route.fulfill({
+      contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">${content}</svg>`,
+    }));
+    await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+    await expect(page.getByRole('alert')).toContainText('The quiz images could not be loaded or decoded.');
+  });
+}
+
+for (const [size, accepted] of [[2_000_000, true], [2_000_001, false]]) {
+  test(`a ${size}-byte image ${accepted ? 'meets' : 'exceeds'} the size limit (CNT-023)`, async ({ page }) => {
+    await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+    await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+    await page.route('**/quizzes/fixture/images/shape.svg', (route) => route.fulfill({
+      contentType: 'image/svg+xml', body: shapeSvg.padEnd(size, ' '),
+    }));
+    await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+    if (accepted) await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+    else await expect(page.getByRole('alert')).toContainText('The quiz images could not be loaded or decoded.');
+  });
+}
+
+for (const [width, accepted] of [[4096, true], [4097, false]]) {
+  test(`an image ${width} pixels wide ${accepted ? 'meets' : 'exceeds'} the dimension limit (CNT-023)`, async ({ page }) => {
+    await page.route('**/quizzes/index.json', (route) => route.fulfill({ json: [{ id: 'fixture', path: 'fixture/quiz.md' }] }));
+    await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({ contentType: 'text/markdown', body: imageQuiz }));
+    await page.route('**/quizzes/fixture/images/shape.svg', (route) => route.fulfill({
+      contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="1"><rect width="${width}" height="1"/></svg>`,
+    }));
+    await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+    if (accepted) await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+    else await expect(page.getByRole('alert')).toContainText('The quiz images could not be loaded or decoded.');
+  });
+}
 
 test('the built-in capitals quiz displays its decoded flag on both sides', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.999; });
@@ -284,6 +439,17 @@ test('the built-in capitals quiz displays its decoded flag on both sides', async
   expect(await page.getByAltText('Three horizontal stripes: red, white and green').evaluateAll(
     (images) => images.every((image) => image.complete && image.naturalWidth > 0),
   )).toBe(true);
+  const stripes = await page.getByAltText('Three horizontal stripes: red, white and green').first().evaluate((image) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return [1 / 6, 1 / 2, 5 / 6].map((fraction) => [
+      ...context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * fraction), 1, 1).data,
+    ]);
+  });
+  expect(stripes).toEqual([[206, 41, 57, 255], [255, 255, 255, 255], [71, 112, 80, 255]]);
 });
 
 test('real quiz images are decoded before play and appear in both panels (GAME-024)', async ({ page }) => {
