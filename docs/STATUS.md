@@ -8,16 +8,17 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.2 (Arena prototype) is published: <https://zzrpt.github.io/FiftyFifty/#/arena>. Not yet tried on real devices, not tagged.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell and launch surfaces now share its visual language (D-043, D-044).
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
-- **Release 0.4 is in progress** (the open 0.3 gaps are part of it, D-049). Step 1, the launch panel with all match settings, is built and **awaits the product owner's review**. The capitals quiz includes a flag; answers are selected and shuffled per player; quiz images are checked and decoded before the match.
+- **Release 0.4 is in progress** (the open 0.3 gaps are part of it, D-049). Step 1, the launch panel with all match settings, is published and **awaits the product owner's review**. The capitals quiz includes a flag; answers are selected and shuffled per player; quiz images are checked and decoded before the match.
+- Two bugs the product owner found on desktop Safari are fixed and published (commit `36cf638`, publish run passed): quicker answers lost the **First** point (D-051), and the launch panel reopened over the match and blocked the keys. **Awaiting the product owner's confirmation.**
 
 ## Next steps
 
-1. Get the product owner's review of the launch panel.
+1. Get the product owner's confirmation of both Safari fixes and review of the launch panel.
 2. Release 0.4, in this order: interruptions and leaving (with the fullscreen way back, wake lock and orientation lock), sudden death (D-048), round review and statistics. Then the remaining acceptance scenarios and parser validation.
-2. Collect the product owner's device feedback on the approved duel and fix only real problems.
-3. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
-4. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
-5. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
+3. Collect the product owner's device feedback and fix only real problems.
+4. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
+5. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
+6. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
 
 ## What has been done
 
@@ -64,7 +65,7 @@ Any arena state opens by link: `#/arena?setup=facing&screen=result&sample=long&t
 
 Commands are in the [README](../README.md).
 
-- UI tests use the installed Chrome locally. Do not set `CI=1` on the development machine: it selects Playwright's Chromium, which is not installed there.
+- UI tests use the installed Chrome locally, and Playwright's WebKit for tests tagged `@webkit` (once: `npx playwright install webkit`). Do not set `CI=1` on the development machine: it selects Playwright's Chromium, which is not installed there.
 - Every push to `main` tests and publishes through [`publish.yml`](../.github/workflows/publish.yml). After a push, check that the run passed.
 - Commit e-mail is set in the repository's local git config; a fresh clone needs it set again.
 
@@ -83,7 +84,7 @@ Commands are in the [README](../README.md).
 
 ## Not verified
 
-- Safari, Firefox and real devices.
+- Safari, Firefox and real devices. Only the `@webkit` tests pass reliably in WebKit. In a run of the whole suite before they were added, other tests failed too: some press a key while the match is still redrawing after a direct load, one expects focus on a clicked button, which Safari does not give, and the WebP and AVIF decoding tests failed for a reason not yet checked.
 - A Service Worker update on the published site.
 - Keyboard limits with simultaneous keys (O-007).
 

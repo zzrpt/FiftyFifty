@@ -28,10 +28,11 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 - [ ] Try `#/arena` on phone, tablet and desktop; tag `v0.2.0` (look approved for release 0.3 by D-040)
 - [ ] Release 0.4, including the open 0.3 items (D-049)
   - [x] Launch panel with all match settings and player names (SCR-020–022, GAME-001–004) — awaits review
+  - [x] Fix Safari: lost First point (D-051) and launch panel reopening over the match — awaits confirmation
   - [ ] Interruptions and leaving; fullscreen way back, wake lock, orientation lock (GAME-070–073, UX-022)
   - [ ] Sudden death (GAME-090–097, D-048)
   - [ ] Round review and statistics (GAME-082, 083); prefer unseen questions (GAME-011)
-  - [ ] Parser validation and browser coverage (CNT-014, 015, 020–022, 024)
+  - [ ] Parser validation and browser coverage (CNT-014, 015, 020–022, 024), including WebP and AVIF in Safari
   - [x] Test PNG, JPEG, WebP, AVIF and safe static SVG decoding in Chrome (CNT-020, CNT-024)
   - [x] Decode question and answer images before the match and ship a built-in quiz with an image (GAME-024)
   - [x] Select a shared answer set and independently shuffle each player's order (GAME-012–014)
