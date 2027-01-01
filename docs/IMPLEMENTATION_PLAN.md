@@ -10,12 +10,12 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 | 0.2 | Arena prototype | All duel layouts with sample questions | Look approved; device tests pending |
 | 0.3 | First duel | A complete match with built-in quizzes | Published; open gaps moved into 0.4 (D-049) |
 | 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | In progress: launch panel done, awaits review |
-| 0.5 | Feel | Motion, sound, mascot | |
-| 0.6 | Catalog | Finding and launching quizzes, full content | |
-| 0.7 | Math Duel | Generated arithmetic and conversions | |
-| 0.8 | Offline and install | Play without network, updates, installed app | |
-| 0.9 | Studio: create | Write, check, save and back up quizzes | |
-| 0.10 | Studio: exchange | Markdown view, CSV, AI prompt, categories | |
+| 0.5 | Catalog | Finding and launching quizzes, full content | |
+| 0.6 | Math Duel | Generated arithmetic and conversions | |
+| 0.7 | Offline and install | Play without network, updates, installed app | |
+| 0.8 | Studio: create | Write, check, save and back up quizzes | |
+| 0.9 | Studio: exchange | Markdown view, CSV, AI prompt, categories | |
+| 0.10 | Feel | Motion, sound, mascot | |
 | 1.0 | Quality release | Audited, measured, documented v1 | |
 
 ## Rules for every release
@@ -26,12 +26,12 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 
 | Skill | Releases |
 |---|---|
-| `static-web-platform` | 0.1, 0.3, 0.5, 0.8, 0.9, 0.10 |
+| `static-web-platform` | 0.1, 0.3, 0.7, 0.8, 0.9, 0.10 |
 | `frontend-architecture` | all |
 | `design-system` | every visual step |
-| `responsive-input` | 0.1–0.4, 0.6, 0.9 |
+| `responsive-input` | 0.1–0.5, 0.8 |
 | `i18n-layout` | every step with text |
-| `device-support` | 0.1, 0.2, 0.3, 0.9 |
+| `device-support` | 0.1, 0.2, 0.3, 0.8 |
 
 **Done when:**
 
@@ -163,15 +163,7 @@ Then the remaining 0.3 and 0.4 acceptance scenarios and parser validation.
 Requirements: GAME-001–004, 011, 058, 060–063, 070–073, 082, 083, 090–097; INP-027, 028; SCR-021, 022; UX-032.
 Acceptance: AC-10, 12–17, 19–21, 51, 57, 58, 61.
 
-### 0.5 Feel
-
-- Motion for the remaining screens; the duel has its motion since 0.2.
-- Generated sound cues, mute and volume; vibration.
-- Replace the temporary mascot on empty and fallback screens with the creature (D-033).
-
-Requirements: UX-010–015, 017.
-
-### 0.6 Catalog
+### 0.5 Catalog
 
 - Cards, search, category and language filters, recent quizzes, returning to the same place.
 - All four built-in quizzes, at least 30 questions each, fact-checked by the product owner.
@@ -179,21 +171,21 @@ Requirements: UX-010–015, 017.
 Requirements: CNT-030, 050–052; GAME-005; SCR-003, 010–017.
 Acceptance: AC-53. Settles: O-008.
 
-### 0.7 Math Duel
+### 0.6 Math Duel
 
 - Generators, distractors, localized numbers, settings.
 
 Requirements: MATH-001–006, 010–013, 020–025, 030–034; SCR-023.
 Acceptance: AC-45–47.
 
-### 0.8 Offline and install
+### 0.7 Offline and install
 
 - Versioned cache, update notice, manifest and icons, storage help.
 
 Requirements: PLT-020–025, 042, 043.
 Acceptance: AC-48, 49, 50 (offline).
 
-### 0.9 Studio: create
+### 0.8 Studio: create
 
 - IndexedDB, quiz list, form editor, image handling, preview with the match's player panel, validation.
 - Import and export of `.md` and `.zip` ship here, so no published quiz is ever without a backup.
@@ -201,12 +193,20 @@ Acceptance: AC-48, 49, 50 (offline).
 Requirements: CNT-023, 025, 040–044; STU-001–003, 005–007, 009, 010, 020–024, 050–056; PLT-030, 031, 033, 034, 052.
 Acceptance: AC-38–42, 63–66. Settles: ZIP part of O-009.
 
-### 0.10 Studio: exchange
+### 0.9 Studio: exchange
 
 - Markdown view, CSV template and import, AI prompt, categories, full backup, sharing.
 
 Requirements: CNT-031, 032; STU-004, 008, 025, 026, 030–032, 040–045.
 Acceptance: AC-43, 44. Settles: CSV part of O-009.
+
+### 0.10 Feel
+
+- Motion for the remaining screens; the duel has its motion since 0.2.
+- Generated sound cues, mute and volume; vibration.
+- Replace the temporary mascot on empty and fallback screens with the creature (D-033).
+
+Requirements: UX-010–015, 017.
 
 ### 1.0 Quality release
 
@@ -250,3 +250,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-01 | 0.4 launch panel | Quiz cards open a panel with difficulty, rounds, rules, player names, display and a fixed Start; all settings are remembered and drive the match; fullscreen toggle also in Settings (SCR-020–022, GAME-001–005, GAME-053, GAME-058, UX-020, D-048–D-050) | 27 core and 68 UI tests in Chrome; one UX audit, five defects fixed | Sound settings arrive with 0.5; awaits product owner review |
 | 2027-01-01 | 0.4 fix: answer timing | Keys and taps are timed with `performance.now()`, not `event.timeStamp`, so a lagging event clock no longer makes both answers Fast and neither First (D-051, GAME-040) | Real-match test with a stuck event clock failed before and passes after; 27 core and 68 UI tests in Chrome | Safari cause inferred from the symptom; product owner to confirm on the affected Mac |
 | 2027-01-01 | 0.4 fix: panel in Safari | Start duel and the lab link in Settings clear the panel's history state, so the panel no longer reopens over the next screen in WebKit (SCR-002); panel navigation tests also run in WebKit, locally and when publishing | Both tests failed in WebKit without the fix; 70 UI runs pass | Desktop Safari itself not tried; some match tests do not yet pass in WebKit |
+| 2027-01-01 | Plan | Feel moved after Studio: exchange and the releases renumbered (D-052) | References in the plan, STATUS, TODO and the Studio placeholder text updated | Earlier log rows and decisions use the old numbers |

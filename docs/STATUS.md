@@ -45,7 +45,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 | Tokens, themes, components, views | [`src/ui/`](../src/ui/) |
 | Tests | [`tests/core/`](../tests/core/), [`tests/ui/`](../tests/ui/) |
 
-- [`sw.js`](../sw.js) is an install and update trial only. It caches nothing; offline play is release 0.8.
+- [`sw.js`](../sw.js) is an install and update trial only. It caches nothing; offline play is release 0.7.
 - Studio remains a placeholder. Play lists built-in quizzes and opens the launch panel.
 
 ## What release 0.2 adds

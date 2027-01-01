@@ -56,7 +56,7 @@ export default {
   'launch.summary.fastLimit': 'Gyors {time} alatt',
   'launch.summary.fullscreenOff': 'Teljes képernyő kikapcsolva',
   'studio.title': 'A Stúdió még nem készült el',
-  'studio.body': 'Saját kvízeket a 0.9-es kiadástól készíthetsz.',
+  'studio.body': 'Saját kvízeket a 0.8-as kiadástól készíthetsz.',
 
   'settings.title': 'Beállítások',
   'settings.language': 'Nyelv',

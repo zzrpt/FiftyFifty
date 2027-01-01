@@ -56,7 +56,7 @@ export default {
   'launch.summary.fastLimit': 'Fast within {time}',
   'launch.summary.fullscreenOff': 'Full screen off',
   'studio.title': 'Studio is not ready yet',
-  'studio.body': 'Creating your own quizzes arrives with release 0.9.',
+  'studio.body': 'Creating your own quizzes arrives with release 0.8.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
