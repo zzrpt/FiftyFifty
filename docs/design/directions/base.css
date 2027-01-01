@@ -1,0 +1,54 @@
+/* Mockup only: explores direction, not production code. */
+@font-face { font-family: Unbounded; font-weight: 900; src: url(fonts/unbounded-latin-ext-900-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Unbounded; font-weight: 900; src: url(fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Rubik; font-weight: 600; src: url(fonts/rubik-latin-ext-600-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Rubik; font-weight: 600; src: url(fonts/rubik-latin-600-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Anton; src: url(fonts/anton-latin-ext-400-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Anton; src: url(fonts/anton-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Bungee; src: url(fonts/bungee-latin-ext-400-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Bungee; src: url(fonts/bungee-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+
+:root {
+  /* Springs: one overshoot for arrivals, a wobblier one for big moments. */
+  --spring: linear(0, 0.36 9%, 0.9 21%, 1.1 30%, 1.13 35%, 1.07 46%, 0.99 60%, 0.985 68%, 1);
+  --boing: linear(0, 0.5 7%, 1.2 17%, 1.3 21%, 1.15 29%, 0.92 39%, 0.9 43%, 1.03 56%, 1.04 61%, 0.99 76%, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #17171c; color: #f3f1ea; font: 600 16px/1.45 Rubik, system-ui, sans-serif; }
+header { max-width: 1260px; margin: auto; padding: 20px 20px 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+h1 { margin: 0; font-size: 24px; }
+header p { flex-basis: 100%; margin: 0; color: #b9b7c2; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav button { min-height: 44px; padding: 0 16px; border: 2px solid #55545f; border-radius: 22px; background: none; color: inherit; font: inherit; cursor: pointer; }
+nav button[aria-pressed="true"] { background: #f3f1ea; color: #17171c; border-color: #f3f1ea; }
+main { max-width: 1260px; margin: auto; padding: 12px 20px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(372px, 1fr)); gap: 32px 20px; justify-items: center; }
+article { width: 372px; }
+article h2 { margin: 0 0 2px; font-size: 20px; }
+article > p { margin: 0 0 12px; color: #b9b7c2; font-size: 15px; min-height: 66px; }
+
+.phone { position: relative; display: flex; flex-direction: column; width: 372px; height: 700px; border-radius: 36px; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.half { position: relative; flex: 1 1 0; min-height: 0; }
+.half.p2 { rotate: 180deg; }
+.half > * { position: absolute; }
+.field { inset: 0; }
+.center { position: absolute; left: 0; right: 0; top: 50%; height: 0; z-index: 3; pointer-events: none; }
+
+/* A layer is present only in its moments. */
+.layer { display: none; }
+.layer.on { display: flex; }
+.q { inset: 0 20px auto; justify-content: center; text-align: center; text-wrap: balance; margin: 0; font-size: 24px; line-height: 1.15; }
+.answers { inset: auto 14px 18px; display: none; }
+.answers.on { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a { min-height: 56px; border: 0; font: inherit; font-size: 18px; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.score, .secs { font-variant-numeric: tabular-nums; line-height: 1; }
+.count, .verdict, .name, .final { inset: 0; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 0; line-height: 1; }
+.verdict small, .final small { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone *, .phone *::before, .phone *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* Props that belong to one direction only */
+.phone:not([data-theme="halves"]) .ring,
+.phone:not([data-theme="poster"]) :is(.fuse, .versus),
+.phone:not([data-theme="toy"]) :is(.lamps, .rack, .screen) { display: none !important; }

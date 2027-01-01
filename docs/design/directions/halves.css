@@ -1,0 +1,90 @@
+/* A. Two Halves: each player is half of one creature. */
+[data-theme="halves"] { --ink: #1d1038; font-family: Rubik, sans-serif; color: var(--ink); background: var(--ink); }
+[data-theme="halves"] .p1 { --field: #ffc53d; --deep: #e39a00; --skin: #ff6a2b; --limb: #ffe9b8; }
+[data-theme="halves"] .p2 { --field: #8f7bff; --deep: #5b3fe0; --skin: #4a22d4; --limb: #ddd5ff; }
+[data-theme="halves"] .half { transition: flex-grow 900ms var(--boing); }
+[data-theme="halves"] .field { background: var(--field); }
+
+/* Creature: a half disc that hangs from the border, so that both make one circle. */
+[data-theme="halves"] .hero { top: 0; left: 50%; width: 156px; height: 78px; margin-left: -78px; z-index: 2; transform-origin: 50% 0; }
+[data-theme="halves"] .hero svg { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-theme="halves"] .body { fill: var(--skin); }
+[data-theme="halves"] .eye { fill: #fff; }
+[data-theme="halves"] .pupil { fill: var(--ink); animation: look 4s infinite; }
+[data-theme="halves"] .eyes { transform-origin: 0 26px; animation: blink 3.4s infinite; }
+[data-theme="halves"] .p2 .eyes { animation-delay: -1.3s; }
+[data-theme="halves"] .mouth { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; transition: d 200ms; }
+[data-theme="halves"] .hand { fill: var(--limb); transition: translate 260ms var(--spring); }
+@keyframes blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
+@keyframes look { 0%, 30% { translate: 0 3px; } 36%, 60% { translate: -4px 3px; } 66%, 90% { translate: 4px 3px; } 100% { translate: 0 3px; } }
+
+[data-theme="halves"] .score, [data-theme="halves"] .secs { top: 16px; font: 900 26px/1 Unbounded; }
+[data-theme="halves"] .score { left: 20px; }
+[data-theme="halves"] .secs { right: 20px; }
+[data-theme="halves"] .secs.urgent { animation: heart 1s infinite; transform-origin: 100% 50%; }
+@keyframes heart { 0%, 40%, 100% { scale: 1; } 12% { scale: 1.45; } 24% { scale: 1.1; } }
+[data-theme="halves"] .q { top: 102px; font-size: 25px; }
+[data-theme="halves"] .q.on { animation: rise 420ms var(--spring) backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+
+[data-theme="halves"] .a { border-radius: 24px 28px 22px 30px; background: #fffaf0; box-shadow: 0 7px 0 var(--deep); animation: pop 460ms var(--spring) backwards; transition: scale 260ms var(--spring), opacity 140ms; }
+[data-theme="halves"] .a:nth-child(2n) { border-radius: 30px 22px 28px 24px; animation-delay: 60ms; }
+[data-theme="halves"] .a:nth-child(n + 3) { animation-delay: 110ms; }
+@keyframes pop { from { scale: 0.3; opacity: 0; } }
+[data-theme="halves"] .a:active { translate: 0 7px; box-shadow: none; scale: 1.05 0.9; }
+/* Locked: the tiles curl up and the creature covers its eyes. */
+[data-theme="halves"] .locked .a { scale: 0.9; opacity: 0.45; }
+[data-theme="halves"] .locked .hand-l { translate: 42px -26px; }
+[data-theme="halves"] .locked .hand-r { translate: -42px -26px; }
+[data-theme="halves"] .locked .hero { animation: gulp 420ms var(--boing); }
+@keyframes gulp { 0% { scale: 1; } 30% { scale: 1.18 0.82; } 100% { scale: 1; } }
+[data-theme="halves"] .lock { inset: auto 0 72px; justify-content: center; margin: 0; animation: pop 300ms var(--spring); }
+[data-theme="halves"] .lock span { padding: 10px 20px; border-radius: 99px; background: var(--ink); color: #fff; }
+
+/* The clock is a ring around the creature. Both arcs shrink alike. */
+[data-theme="halves"] .ring { position: absolute; left: 50%; top: 0; width: 190px; translate: -50% -50%; overflow: visible; display: none; }
+[data-theme="halves"] .ring.on { display: block; }
+[data-theme="halves"] .ring path { fill: none; stroke: #fffaf0; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100 200; }
+[data-theme="halves"] .ring.on path { animation: drain var(--time, 5s) linear forwards; }
+@keyframes drain { to { stroke-dasharray: 0.01 200; stroke-dashoffset: -50; } }
+
+[data-theme="halves"][data-scene="vs"] .p1 .hero { animation: bump-l 1500ms cubic-bezier(.5, 0, .9, .5) both; }
+[data-theme="halves"][data-scene="vs"] .p2 .hero { animation: bump-l 1500ms cubic-bezier(.5, 0, .9, .5) both; }
+@keyframes bump-l { 0% { translate: -260px 0; rotate: -200deg; } 55% { translate: 0 0; rotate: 0deg; scale: 1; } 62% { scale: 0.78 1.2; } 74% { scale: 1.16 0.86; } 86% { scale: 0.96 1.04; } 100% { scale: 1; } }
+[data-theme="halves"] .name { font: 900 38px/1.1 Unbounded; padding-top: 90px; }
+[data-theme="halves"] .name.on { animation: pop 500ms 850ms var(--boing) backwards; }
+
+[data-theme="halves"][data-scene="count"] .hero { animation: hop 800ms infinite; }
+@keyframes hop { 0%, 100% { scale: 1.16 0.8; } 40% { scale: 0.9 1.16; } }
+[data-theme="halves"] .count { padding-top: 84px; font: 900 190px/0.8 Unbounded; color: #fffaf0; }
+[data-theme="halves"] .count span { animation: beat 800ms both; }
+@keyframes beat { 0% { scale: 0.1; rotate: -30deg; } 22% { scale: 1.3 0.8; rotate: 6deg; } 36% { scale: 0.9 1.15; rotate: 0deg; } 50%, 78% { scale: 1; opacity: 1; } 100% { scale: 1.7; opacity: 0; } }
+[data-theme="halves"][data-beat="2"] .p1 { --field: #ff8d3a; }
+[data-theme="halves"][data-beat="2"] .p2 { --field: #6a4bff; }
+
+/* Result: whoever scores pushes the border. */
+[data-theme="halves"][data-scene="result"] .p1 { flex-grow: 1.34; }
+[data-theme="halves"][data-scene="result"] .p2 { flex-grow: 0.66; }
+[data-theme="halves"][data-scene="result"] .p1 .hero { animation: cheer 620ms 3; }
+@keyframes cheer { 0%, 100% { scale: 1.12 0.84; } 45% { scale: 0.92 1.16; } }
+[data-theme="halves"] .verdict { padding-top: 84px; gap: 10px; font: 900 44px/1 Unbounded; }
+[data-theme="halves"] .p2 .verdict { font-size: 26px; }
+[data-theme="halves"] .verdict.on > * { animation: pop 560ms 120ms var(--boing) backwards; }
+[data-theme="halves"] .verdict small { font: 600 18px/1.3 Rubik; }
+[data-theme="halves"] .plus { display: flex; gap: 8px; }
+[data-theme="halves"] .plus i { font: 600 15px/1 Rubik; padding: 10px 14px; border-radius: 99px; background: var(--ink); color: #fff; animation: pop 500ms var(--boing) backwards; }
+[data-theme="halves"] .plus i:nth-child(1) { animation-delay: 350ms; } [data-theme="halves"] .plus i:nth-child(2) { animation-delay: 520ms; } [data-theme="halves"] .plus i:nth-child(3) { animation-delay: 690ms; }
+
+[data-theme="halves"][data-scene="win"] .p1 { flex-grow: 1.62; }
+[data-theme="halves"][data-scene="win"] .p2 { flex-grow: 0.38; }
+[data-theme="halves"][data-scene="win"] .p1 .hero { animation: grow 900ms var(--boing) both, sway 1.2s 900ms infinite alternate ease-in-out; }
+@keyframes grow { to { scale: 1.75; } }
+@keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+[data-theme="halves"][data-scene="win"] .p2 .hero { scale: 0.8; }
+[data-theme="halves"] .final { padding-top: 130px; gap: 12px; font: 900 40px/1.05 Unbounded; }
+[data-theme="halves"] .p2 .final { padding-top: 66px; font-size: 20px; }
+[data-theme="halves"] .final small { font: 600 18px/1.3 Rubik; }
+[data-theme="halves"] .p1 .final.on > * { animation: pop 640ms 300ms var(--boing) backwards; }
+[data-theme="halves"] .bits i { border-radius: 20px 20px 0 0; height: 10px; }
+[data-theme="halves"][data-scene="win"] .score { display: none; }
+[data-theme="halves"][data-scene="win"] .p2 .final { padding-top: 74px; }

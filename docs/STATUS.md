@@ -6,6 +6,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 
 - Release 0.1 (foundation and UI lab) is published: <https://zzrpt.github.io/FiftyFifty/#/lab>. Not yet tried on real devices, not tagged.
 - Release 0.2 (Arena prototype, `#/arena`) is built and committed locally, **not pushed**.
+- **The product owner rejected the 0.2 look as too generic: it must feel like a game, not an app.** Layouts, input and minimum sizes stay; the visual direction is open. Three live directions to choose from: [`docs/design/directions/`](design/directions/index.html) (open it in a browser).
 - **Gate: release 0.3 does not start until the product owner has approved the look.**
 
 ## Next steps
