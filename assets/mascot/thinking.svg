@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1040" role="img" aria-label="Thinking mascot">
+  <style>
+    .line, .edge { stroke: #45602f; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+    .line { fill: none; }
+    .skin { fill: #cde39e; }
+    .shade { fill: #b6d088; }
+    .crest { fill: #9fc57d; }
+    .shine { fill: #e4f2c4; }
+    .blush { fill: #f3bba8; }
+  </style>
+
+  <!-- Tail -->
+  <path class="crest edge" d="M808 765 L812 735 C815 705 845 695 862 722 L862 765 Z M868 755 L871 718 C878 695 905 692 915 708 L915 735 Z"/>
+  <path class="skin edge" d="M790 740 C850 755 905 730 935 690 C950 678 965 690 962 712 C955 810 880 895 730 900 L720 800 Z"/>
+  <path fill="#ecdfae" d="M755 860 C840 862 905 820 950 765 C915 855 840 898 735 898 Z"/>
+  <path class="line" d="M760 860 C840 860 905 820 952 760"/>
+  <g fill="#a9c782">
+    <ellipse cx="848" cy="770" rx="17" ry="12"/>
+    <circle cx="887" cy="760" r="8"/>
+  </g>
+
+  <!-- Feet -->
+  <path class="skin edge" d="M225 915 C205 930 188 950 192 970 C200 985 215 978 224 975 C228 993 250 998 262 985 C275 998 295 995 302 985 C330 985 350 965 358 940 L300 918 Z"/>
+  <path class="skin edge" d="M690 915 C710 930 727 950 723 970 C715 985 700 978 691 975 C687 993 665 998 653 985 C640 998 620 995 613 985 C585 985 565 965 557 940 L615 918 Z"/>
+
+  <path class="skin edge" d="M462 102 C350 108 270 160 215 240 C180 295 150 340 138 400 C128 445 140 478 160 498 C130 540 108 600 108 690 C110 810 170 885 260 925 C330 955 400 958 462 958 C540 958 620 950 680 925 C760 885 805 805 808 690 C808 625 792 575 765 540 C775 520 798 505 798 455 C798 420 785 370 765 320 C710 195 600 105 462 102 Z"/>
+  <path class="shade" d="M111 680 C115 800 175 885 285 930 C200 865 135 790 111 680 Z M806 680 C800 790 760 865 695 912 C745 840 790 775 806 680 Z"/>
+
+  <!-- Belly -->
+  <path fill="#f6f3c3" stroke="#a9c782" stroke-width="7" d="M455 555 C320 555 220 665 220 785 C220 850 240 910 295 935 C345 955 400 956 462 956 C525 956 595 950 635 935 C680 910 693 850 693 785 C693 665 590 555 455 555 Z"/>
+  <path fill="#e5dba5" d="M228 845 C285 890 370 900 458 900 C545 900 630 885 688 845 C675 895 660 920 635 935 C595 950 525 956 462 956 C400 956 345 955 295 935 C260 920 240 890 228 845 Z"/>
+  <path class="line" d="M262 925 C320 952 390 958 462 958 C535 958 600 952 655 936"/>
+
+  <path class="crest edge" d="M470 150 C462 110 485 70 515 48 C535 36 555 45 570 70 C578 85 582 100 590 108 C605 90 640 85 655 108 C662 125 662 145 660 165 C630 140 600 128 565 128 C540 140 520 162 495 165 C482 167 473 160 470 150 Z"/>
+  <ellipse class="shine" cx="360" cy="180" rx="40" ry="23" transform="rotate(-30 360 180)"/>
+  <ellipse class="shine" cx="300" cy="220" rx="13" ry="12"/>
+  <path d="M165 380 C200 280 260 200 350 150" fill="none" stroke="#dfefbb" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Face: one brow lower, eyes looking up -->
+  <path class="line" d="M310 250 C325 238 348 235 365 244 M600 295 C615 288 635 290 650 303"/>
+  <g fill="#2f4521">
+    <ellipse cx="326" cy="339" rx="41" ry="44"/>
+    <ellipse cx="618" cy="379" rx="41" ry="44"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="338" cy="324" r="14"/>
+    <circle cx="608" cy="362" r="14"/>
+  </g>
+  <ellipse cx="437" cy="385" rx="5" ry="9" fill="#45602f" transform="rotate(-20 437 385)"/>
+  <ellipse cx="495" cy="394" rx="9" ry="5" fill="#45602f" transform="rotate(-30 495 394)"/>
+  <path class="line" d="M430 443 C442 432 452 435 462 434 C472 434 484 440 490 452"/>
+  <ellipse class="blush" cx="256" cy="402" rx="46" ry="32" transform="rotate(10 256 402)"/>
+  <ellipse class="blush" cx="672" cy="456" rx="46" ry="32" transform="rotate(8 672 456)"/>
+
+  <!-- Arm resting on the belly -->
+  <path fill="#e5dba5" d="M222 725 C245 750 280 755 310 740 L290 720 Z"/>
+  <path class="skin" d="M172 632 C190 680 240 725 295 738 C312 742 325 735 322 722 C342 725 352 710 340 698 C355 690 350 675 335 672 C310 640 285 600 265 565 L185 590 Z"/>
+  <path class="line" d="M172 632 C190 680 240 725 295 738 C312 742 325 735 322 722 C342 725 352 710 340 698 C355 690 350 675 335 672 C310 640 285 600 265 565 M322 722 C315 715 308 712 302 712 M340 698 C332 692 324 692 318 694"/>
+
+  <!-- Finger to the cheek -->
+  <path fill="#e5dba5" d="M580 590 C590 640 630 680 690 682 L640 640 Z"/>
+  <path class="skin" d="M592 492 C598 475 618 475 630 492 L658 515 C668 505 688 508 692 525 C697 550 712 565 735 575 L728 680 C670 690 610 650 585 610 C570 580 575 555 590 535 C598 520 585 505 592 492 Z"/>
+  <path class="line" d="M728 680 C670 690 610 650 585 610 C570 580 575 555 590 535 C598 520 585 505 592 492 C598 475 618 475 630 492 L658 515 C668 505 688 508 692 525 C697 550 712 565 735 575 M658 515 C650 522 645 530 645 540"/>
+
+  <!-- Idea bulb -->
+  <path class="edge" fill="#fbe39a" style="stroke:#a88f52" d="M835 35 C795 38 768 68 772 105 C776 135 800 150 805 175 L855 188 C860 162 905 145 905 95 C900 55 870 32 835 35 Z"/>
+  <path class="edge" fill="#c3cbd0" style="stroke:#6d7a80" d="M803 172 L857 187 L848 208 C840 225 800 225 778 205 C765 192 775 178 780 172 Z"/>
+  <path class="line" style="stroke:#6d7a80;stroke-width:7" d="M780 188 L850 207"/>
+  <path class="line" style="stroke:#a88f52;stroke-width:14" d="M822 85 C830 68 862 70 860 92 C858 108 830 108 828 125 M822 148 L822 149"/>
+  <path class="line" style="stroke:#e7d090;stroke-width:9" d="M738 32 L762 48 M802 2 L810 14 M878 3 L868 16 M945 42 L920 55 M955 122 L928 117"/>
+</svg>

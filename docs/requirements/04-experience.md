@@ -79,6 +79,8 @@ A sheet on phones and a dialog on larger screens, opened over the catalog.
 | UX-014 | M | Every state is understandable without sound. A blocked or failed audio start never blocks the game. |
 | UX-015 | S | Short vibration on commit and result where supported, with a setting. |
 | UX-016 | M | The screen stays awake during a match where supported. |
+| UX-017 | S | A mascot appears on pause, final result, empty and fallback screens, never on a live question or round result. It is decorative, never the only carrier of information, and never mocks a player. |
+| UX-018 | M | All artwork, the mascot included, reads clearly in both themes and blends with the interface: transparent background, no baked-in panel or halo, and a palette that sits well with the design tokens. |
 
 ## Fullscreen
 

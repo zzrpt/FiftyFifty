@@ -1,0 +1,220 @@
+# Implementation plan
+
+How [requirements 2.0](requirements/README.md) get built, as releases that can each be tried on a real device. Decisions are in [DECISIONS.md](DECISIONS.md), open points in [TODO.md](TODO.md).
+
+## Releases
+
+| Release | Name | You can try | Status |
+|---|---|---|---|
+| 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Next |
+| 0.2 | Arena prototype | All duel layouts with sample questions | |
+| 0.3 | First duel | A complete match with built-in quizzes | |
+| 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | |
+| 0.5 | Feel | Motion, sound, mascot | |
+| 0.6 | Catalog | Finding and launching quizzes, full content | |
+| 0.7 | Math Duel | Generated arithmetic and conversions | |
+| 0.8 | Offline and install | Play without network, updates, installed app | |
+| 0.9 | Studio: create | Write, check, save and back up quizzes | |
+| 0.10 | Studio: exchange | Markdown view, CSV, AI prompt, categories | |
+| 1.0 | Quality release | Audited, measured, documented v1 | |
+
+## Rules for every release
+
+**Order of work:** interface first with sample data, review, then logic, then wiring.
+
+**Load only the skills the step needs:**
+
+| Skill | Releases |
+|---|---|
+| `static-web-platform` | 0.1, 0.3, 0.5, 0.8, 0.9, 0.10 |
+| `frontend-architecture` | all |
+| `design-system` | every visual step |
+| `responsive-input` | 0.1–0.4, 0.6, 0.9 |
+| `i18n-layout` | every step with text |
+| `device-support` | 0.1, 0.2, 0.3, 0.9 |
+
+**Done when:**
+
+1. The listed requirements work and their acceptance scenarios (`AC`) pass.
+2. `core` tests and key UI flows pass; no missing or unused translation keys.
+3. Touch, keyboard and mouse, English, Hungarian and pseudo-locale, light and dark are checked.
+4. The `ux-auditor` agent has run once and its real defects are fixed.
+5. No fallback is missing for a new size, input or browser need.
+6. Earlier releases still work.
+7. The product owner has tried it on their own devices.
+8. It is published, tagged `vX.Y.Z`, and logged below.
+
+## Architecture
+
+### Layout
+
+```
+index.html  sw.js  manifest.webmanifest  .nojekyll
+src/
+  app/        bootstrap, hash router, wiring, capability registry
+  core/       pure logic: game/  scoring  timing  math/  content/
+  platform/   storage  audio  fullscreen  wake-lock  files  zip
+  input/      pointer, keyboard, hold  → intents
+  i18n/       runtime, en, hu, pseudo
+  ui/
+    styles/      tokens, base, layout, motion
+    components/  one JS module plus CSS each
+    views/       catalog, launch, match, studio, settings, lab
+assets/       icons/  mascot/
+quizzes/      index.json, <id>/quiz.md, <id>/images/
+tests/        core/ (node --test)  ui/ (Playwright, dev only)
+.github/workflows/  test and publish
+```
+
+Folders appear with their first file.
+
+### Dependencies
+
+`app` wires everything. `ui` reads `core`; `input` emits intents; `platform` wraps browser APIs. `core` imports none of them and gets the clock and randomness as parameters.
+
+### Match engine
+
+```
+intent {player, type, answerId?, at}  →  engine (state, intent, clock, random)  →  new state  →  views
+
+ready → countdown → question → result → question … → final
+          result or question → suddenReady → countdown → question
+          any unresolved round → paused → ready
+```
+
+- One explicit state machine holds all rules. Views only render state and send intents.
+- Timers are deadlines on a monotonic clock. Input time is the event timestamp.
+- Both panels are one component, rendered in the same frame.
+- Touch, keyboard and any future computer player or second window only produce intents (PRD-010).
+
+### Content and storage
+
+One parser and validator serve built-ins, imports and the editor. Built-ins are plain files; user quizzes and images are in IndexedDB, preferences in `localStorage`, all prefixed `fiftyfifty:` and versioned.
+
+### Motion, sound and mascot
+
+- **Motion:** duration and easing tokens, CSS and the Web Animations API, `transform` and `opacity` only, one reduced-motion switch.
+- **Sound:** `platform/audio` generates cues with Web Audio; no audio files.
+- **Mascot:** one component with named poses, so artwork can be swapped without touching screens. The artwork in [`assets/mascot/`](../assets/mascot/) is **temporary and will be replaced** (D-028). It, and any replacement, must read in light and dark themes and blend with the interface (UX-018). [Preview](design/mascot/preview.html).
+
+| Pose | Used on |
+|---|---|
+| `hello` | Empty catalog and Studio, first visit |
+| `sleep` | Pause screen |
+| `celebrate` | Final result, winner or tie |
+| `sad` | Final result, other player, with a kind message |
+| `thinking` | Fallback and unavailable screens |
+
+Never on a live question or round result.
+
+### Publishing
+
+A GitHub Actions workflow runs the tests and publishes only the app files (`index.html`, `sw.js`, manifest, `.nojekyll`, `src/`, `assets/`, `quizzes/`). There is no build step. `docs/` and `tests/` are not part of the site.
+
+## Releases in detail
+
+### 0.1 Foundation and UI lab
+
+- Project skeleton, local server, tests, publish workflow, short README.
+- Design tokens, both themes, typography, icons, core components with all states.
+- English, Hungarian and pseudo-locale; Settings sheet (language, theme).
+- Navigation shell, fallback component and capability registry.
+- **UI lab** (`#/lab`, published, linked from About): components, text-length stress, input tester (keys, multi-touch), viewport and capability readout, Service Worker install and update trial.
+
+Requirements: PLT-001, 002, 003, 005, 010–012, 032, 050, 051, 053; L10N-001, 003–006; UX-001–007, 009; LAY-003, 009, 013; SCR-001, 002.
+Acceptance: AC-50 (online), 54–56.
+Settles: O-007 (keyboard hardware), Service Worker part of O-009.
+
+### 0.2 Arena prototype
+
+- Wireframes and navigation map in `docs/design/`.
+- Facing, side by side touch and side by side keyboard; diamond and grid; text and image questions with long content.
+- Ready, question, result, pause and final screens as clickable states, no rules yet.
+- Real-device session on phone, tablet and desktop.
+
+Requirements: LAY-004–007, 010–012, 014, 015; SCR-030–032; UX-008.
+Settles: O-003 (minimum sizes), text thresholds and Ready hold (O-009). Values go into requirements and DECISIONS.
+**Gate:** the product owner approves the look before 0.3.
+
+### 0.3 First duel
+
+- Markdown parser and validator, including images.
+- State machine, scoring, Ready, countdown, question, result, final, rematch.
+- Touch, keyboard and control guide; fullscreen; basic launch panel.
+- Two built-in quizzes, one with images.
+
+Requirements: CNT-001–003, 010–018, 020–022, 024, 053; GAME-010, 012–014, 020–030, 040–043, 050, 051, 053, 054, 056, 057, 059, 080, 081; LAY-001, 002; INP-001–007, 010–014, 020–026, 030, 040–042; LAY-008; SCR-004, 020; UX-016, 020–023; L10N-002; PLT-040, 041.
+Acceptance: AC-01–09, 11, 18, 22–31, 33–37, 52, 59, 60, 62.
+
+### 0.4 Full match rules
+
+- Shared pause, leave, interruptions, sudden death, round review and statistics.
+- All match settings with summaries, player names, persistence of settings.
+
+Requirements: GAME-001–004, 011, 058, 060–063, 070–073, 082, 083, 090–097; INP-027, 028; SCR-021, 022; UX-032.
+Acceptance: AC-10, 12–17, 19–21, 51, 57, 58, 61.
+
+### 0.5 Feel
+
+- Gate-opening reveal, commit, scoring, transitions, victory; reduced motion.
+- Generated sound cues, mute and volume; vibration.
+- Mascot on pause, final, empty and fallback screens, using the temporary static poses (UX-018); replace the art when final work exists.
+- Open: whether to animate the poses. A sleeping trial exists (`sleep-animated.svg`).
+
+Requirements: UX-010–015, 017.
+
+### 0.6 Catalog
+
+- Cards, search, category and language filters, recent quizzes, returning to the same place.
+- All four built-in quizzes, at least 30 questions each, fact-checked by the product owner.
+
+Requirements: CNT-030, 050–052; GAME-005; SCR-003, 010–017.
+Acceptance: AC-53. Settles: O-008.
+
+### 0.7 Math Duel
+
+- Generators, distractors, localized numbers, settings.
+
+Requirements: MATH-001–006, 010–013, 020–025, 030–034; SCR-023.
+Acceptance: AC-45–47.
+
+### 0.8 Offline and install
+
+- Versioned cache, update notice, manifest and icons, storage help.
+
+Requirements: PLT-020–025, 042, 043.
+Acceptance: AC-48, 49, 50 (offline).
+
+### 0.9 Studio: create
+
+- IndexedDB, quiz list, form editor, image handling, preview with the match's player panel, validation.
+- Import and export of `.md` and `.zip` ship here, so no published quiz is ever without a backup.
+
+Requirements: CNT-023, 025, 040–044; STU-001–003, 005–007, 009, 010, 020–024, 050–056; PLT-030, 031, 033, 034, 052.
+Acceptance: AC-38–42, 63–66. Settles: ZIP part of O-009.
+
+### 0.10 Studio: exchange
+
+- Markdown view, CSV template and import, AI prompt, categories, full backup, sharing.
+
+Requirements: CNT-031, 032; STU-004, 008, 025, 026, 030–032, 040–045.
+Acceptance: AC-43, 44. Settles: CSV part of O-009.
+
+### 1.0 Quality release
+
+- Accessibility, browser matrix, performance budgets and security review.
+- Help and About, final README, regression of all scenarios.
+
+Requirements: UX-030, 031, 033; PLT-004, plus a re-check of PRD-001–007.
+Acceptance: AC-32 and all earlier ones.
+
+## After 1.0
+
+Solo play against the computer (PRD-L01) first, then the other items in [10-later.md](requirements/10-later.md). Each needs its requirements agreed before planning.
+
+## Execution log
+
+One row per finished step: what shipped, what was verified, what moved.
+
+| Date | Release | Done | Verified | Deviations |
+|---|---|---|---|---|

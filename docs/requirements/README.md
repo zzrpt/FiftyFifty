@@ -1,6 +1,6 @@
 # Requirements
 
-Version 2.0. The canonical definition of what FiftyFifty Duel Quiz must do. It replaces the input specification and mockups.
+Version 2.0, signed off on 2027-01-01. The canonical definition of what FiftyFifty Duel Quiz must do. It replaces the input specification and mockups.
 
 | File | Content | IDs |
 |---|---|---|

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 960" role="img" aria-label="Sleeping mascot">
+  <style>
+    .line { fill: none; stroke: #45602f; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+    .edge { stroke: #45602f; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+    .skin { fill: #cde39e; }
+    .shade { fill: #b6d088; }
+    .spot { fill: #a9c782; }
+    .shine { fill: #e4f2c4; }
+
+    #breath, #flank, #face, #tail, .z, #shadow { transform-box: view-box; }
+    #breath, #flank { transform-origin: 540px 860px; animation: breathe 4.8s infinite; }
+    #face { animation: nod 4.8s .14s infinite; }
+    #shadow { transform-origin: 560px 892px; animation: settle 4.8s infinite; }
+    #tail { transform-origin: 977px 590px; animation: twitch 14.4s 7.2s infinite; }
+    .z { fill: none; stroke: #7d9866; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; transform-origin: 0 0; animation: drift 4.8s linear infinite backwards; }
+    .z1 { animation-delay: 2.1s; }
+    .z2 { animation-delay: 3.3s; }
+    .z3 { animation-delay: 4.5s; }
+
+    /* Muscle-driven inhale, short hold, passive exhale that starts fast and settles, then rest. */
+    @keyframes breathe {
+      0% { transform: scale(1, 1); animation-timing-function: cubic-bezier(.42, 0, .45, 1); }
+      36% { transform: scale(1.007, 1.032); animation-timing-function: linear; }
+      43% { transform: scale(1.008, 1.034); animation-timing-function: cubic-bezier(.3, .2, .25, 1); }
+      82%, 100% { transform: scale(1, 1); }
+    }
+    /* The head follows the chest slightly late. */
+    @keyframes nod {
+      0% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.42, 0, .45, 1); }
+      37% { transform: translate(-1px, -8px); animation-timing-function: linear; }
+      44% { transform: translate(-1px, -9px); animation-timing-function: cubic-bezier(.3, .2, .25, 1); }
+      84%, 100% { transform: translate(0, 0); }
+    }
+    @keyframes settle {
+      0%, 82%, 100% { transform: scaleX(1); }
+      43% { transform: scaleX(1.008); }
+    }
+    /* A rare dream twitch: a damped spring. */
+    @keyframes twitch {
+      0% { transform: rotate(0deg); animation-timing-function: ease-out; }
+      1.4% { transform: rotate(1.4deg); animation-timing-function: ease-in-out; }
+      3% { transform: rotate(-.8deg); animation-timing-function: ease-in-out; }
+      4.6% { transform: rotate(.45deg); animation-timing-function: ease-in-out; }
+      6.2% { transform: rotate(-.2deg); animation-timing-function: ease-in-out; }
+      8%, 100% { transform: rotate(0deg); }
+    }
+    /* Every Z follows one path: it leaves the head on the exhale, slows as it rises, sways and fades. */
+    @keyframes drift {
+      0% { opacity: 0; transform: translate(528px, 248px) scale(.45) rotate(-8deg); }
+      10% { opacity: 1; }
+      28% { transform: translate(600px, 188px) scale(.72) rotate(5deg); }
+      46% { transform: translate(668px, 145px) scale(.88) rotate(-4deg); }
+      58% { opacity: 1; }
+      76%, 100% { opacity: 0; transform: translate(750px, 92px) scale(1.08) rotate(5deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #breath, #flank, #face, #tail, .z, #shadow { animation: none; }
+    }
+  </style>
+
+  <ellipse id="shadow" cx="560" cy="892" rx="430" ry="26" fill="#45602f" opacity=".1"/>
+
+  <!-- Belly, seen between the paws -->
+  <path class="edge" fill="#ecdfae" d="M250 780 C400 800 640 790 760 770 L740 850 C600 872 380 872 270 845 Z"/>
+
+  <g id="breath">
+    <!-- Crest, behind the forehead line -->
+    <path class="edge" fill="#9fc57d" d="M283 352 C284 318 298 276 326 270 C348 266 362 290 378 300 C398 292 415 256 440 254 C464 254 474 286 492 296 C505 284 531 278 546 300 L552 330 L300 420 Z"/>
+
+    <!-- Head and body are one soft mass -->
+    <path class="skin edge" d="M283 350
+      C205 385 140 465 132 570
+      C130 598 134 614 126 640
+      C114 668 128 722 158 752
+      C170 776 192 790 230 796
+      L300 830 L600 850 L760 830 L940 830
+      C1000 780 1000 680 977 590
+      C960 440 850 335 700 303
+      C645 293 585 300 535 309
+      C500 318 450 314 418 318
+      C385 332 360 356 342 390
+      C330 420 305 425 293 408
+      C280 390 280 370 283 350 Z"/>
+
+    <!-- Front spike of the crest -->
+    <path class="edge" fill="#9fc57d" d="M283 350 C286 310 300 272 326 270 C348 268 362 290 376 302 C384 310 396 312 418 318 C385 332 360 356 342 390 C330 422 306 428 292 408 C282 394 282 372 283 350 Z"/>
+    <path class="line" d="M418 318 C480 308 545 335 588 380"/>
+
+    <!-- Soft light along the top, shade under the chin -->
+    <path d="M160 520 C185 445 235 395 280 372" fill="none" stroke="#dfefbb" stroke-width="9" stroke-linecap="round"/>
+    <path d="M600 318 C760 318 900 400 955 545" fill="none" stroke="#dfefbb" stroke-width="9" stroke-linecap="round"/>
+    <path class="shade" d="M150 730 C200 776 300 772 400 760 C470 750 520 738 545 732 C500 780 420 800 360 820 L230 796 C192 790 165 766 150 730 Z"/>
+    <path class="shade" d="M695 722 C700 765 712 788 735 800 C700 808 670 812 645 813 C675 792 692 760 695 722 Z"/>
+
+    <ellipse class="shine" cx="216" cy="468" rx="25" ry="33" transform="rotate(32 216 468)"/>
+    <ellipse class="shine" cx="184" cy="521" rx="10" ry="12"/>
+
+    <ellipse class="spot" cx="652" cy="351" rx="27" ry="17" transform="rotate(12 652 351)"/>
+    <ellipse class="spot" cx="779" cy="386" rx="52" ry="29" transform="rotate(26 779 386)"/>
+    <ellipse class="spot" cx="705" cy="409" rx="21" ry="17" transform="rotate(20 705 409)"/>
+    <ellipse class="spot" cx="823" cy="464" rx="19" ry="15" transform="rotate(35 823 464)"/>
+    <ellipse class="spot" cx="884" cy="467" rx="13" ry="17" transform="rotate(-20 884 467)"/>
+
+    <!-- Hind leg -->
+    <path class="line" d="M806 606 C745 620 708 668 711 722 C712 755 718 775 722 792"/>
+
+    <g id="face">
+      <path class="line" stroke="#2f4521" style="stroke-width:15;stroke:#2f4521" d="M201 634 C214 662 258 663 276 622"/>
+      <path class="line" style="stroke-width:15;stroke:#2f4521" d="M449 576 C466 602 510 599 526 557"/>
+      <ellipse cx="337" cy="645" rx="7" ry="5" fill="#45602f" transform="rotate(25 337 645)"/>
+      <ellipse cx="388" cy="632" rx="5" ry="8" fill="#45602f" transform="rotate(25 388 632)"/>
+      <path class="line" style="stroke-width:11" d="M304 691 C322 706 348 690 365 681 C388 670 405 688 423 678 C433 672 440 666 445 656"/>
+      <ellipse cx="197" cy="700" rx="40" ry="27" fill="#f3bba8" transform="rotate(12 197 700)"/>
+      <ellipse cx="564" cy="615" rx="43" ry="30" fill="#f3bba8" transform="rotate(-18 564 615)"/>
+    </g>
+  </g>
+
+  <!-- Paws rest on the ground and stay still -->
+  <path class="skin edge" d="M156 766 C142 792 146 830 172 850 C200 875 250 887 298 885 C325 884 335 868 332 852 C342 838 332 820 318 808 C290 778 245 770 205 776 C186 778 172 775 156 766 Z"/>
+  <path class="shade" d="M160 815 C190 855 250 870 325 855 C330 875 315 880 298 880 C240 884 178 862 160 815 Z"/>
+  <path class="line" d="M332 852 C322 848 314 850 310 856 M324 870 C316 866 310 868 306 872"/>
+
+  <path class="skin" d="M384 838 C385 818 405 798 435 788 C480 770 525 750 548 731 L628 791 C610 840 560 868 500 880 C455 890 420 892 410 872 C390 870 380 855 384 838 Z"/>
+  <path class="shade" d="M412 870 C480 880 570 858 622 798 C610 840 560 868 500 880 C455 890 422 890 412 870 Z"/>
+  <path class="line" d="M548 731 C525 750 480 770 435 788 C405 798 385 818 384 838 C380 855 390 870 410 872 C420 892 455 890 500 880 C560 868 610 840 628 791"/>
+  <path class="line" d="M384 840 C394 838 402 842 406 848 M398 864 C406 860 412 862 416 868"/>
+
+  <!-- Hind paw tucked under the tail -->
+  <path class="skin edge" d="M678 838 C676 815 700 805 722 800 L790 812 L760 846 C730 850 690 855 678 838 Z"/>
+
+  <!-- The tail rests against the flank, so it rises with the breath -->
+  <g id="flank">
+  <g id="tail">
+    <path class="skin" d="M977 590 C1012 625 1030 668 1024 720 C1025 800 975 848 895 872 C800 902 720 895 672 912 C640 922 628 905 636 888 C650 860 700 838 745 825 C800 808 840 800 870 770 L960 680 Z"/>
+    <path class="shade" d="M1018 750 C1000 812 950 850 880 870 C800 897 720 892 672 908 C650 912 640 905 642 895 C700 872 790 875 870 848 C940 825 985 795 1018 750 Z"/>
+    <ellipse class="spot" cx="996" cy="746" rx="17" ry="38" transform="rotate(12 996 746)"/>
+    <ellipse class="spot" cx="958" cy="803" rx="15" ry="22" transform="rotate(40 958 803)"/>
+    <ellipse class="spot" cx="897" cy="822" rx="17" ry="13" transform="rotate(-20 897 822)"/>
+    <path class="line" d="M977 590 C1012 625 1030 668 1024 720 C1025 800 975 848 895 872 C800 902 720 895 672 912 C640 922 628 905 636 888 C650 860 700 838 745 825 C800 808 845 798 872 768 C885 754 893 740 898 724"/>
+    <path class="line" d="M977 590 C978 607 977 622 975 638"/>
+  </g>
+  </g>
+
+  <path class="z z1" transform="translate(566 214) scale(.64)" d="M-35 -33 L25 -39 L-28 39 L34 32"/>
+  <path class="z z2" transform="translate(646 160) scale(.84)" d="M-35 -33 L25 -39 L-28 39 L34 32"/>
+  <path class="z z3" transform="translate(725 111)" d="M-35 -33 L25 -39 L-28 39 L34 32"/>
+</svg>

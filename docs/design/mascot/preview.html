@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot poses</title>
+<style>
+  body { margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif; color: #1c2230; background: #fff; }
+  section { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: center; margin-bottom: 24px; }
+  h2 { grid-column: 1 / -1; margin: 0; font-size: 18px; }
+  figure { margin: 0; }
+  img, svg { display: block; width: 100%; height: auto; }
+  .dark { background: #12161f; color: #e8ebf2; }
+  .small img { width: min(100%, 96px); }
+  figcaption { font-size: 14px; }
+  @media (max-width: 640px) { section { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<h1>Mascot poses</h1>
+<p>Each row: character sheet, SVG, SVG on dark, SVG small.</p>
+
+<section>
+  <h2>Hello</h2>
+  <svg viewBox="40 130 260 260"><image href="../assets/mascot.png" width="1152" height="864"/></svg>
+  <img src="../../../assets/mascot/hello.svg" alt="Mascot waving hello" width="1040" height="1040">
+  <img class="dark" src="../../../assets/mascot/hello.svg" alt="" width="1040" height="1040">
+  <figure class="small"><img src="../../../assets/mascot/hello.svg" alt="" width="1040" height="1040"></figure>
+</section>
+<section>
+  <h2>Sleep</h2>
+  <svg viewBox="30 520 270 240"><image href="../assets/mascot.png" width="1152" height="864"/></svg>
+  <img src="../../../assets/mascot/sleep.svg" alt="Sleeping mascot" width="1080" height="960">
+  <img class="dark" src="../../../assets/mascot/sleep.svg" alt="" width="1080" height="960">
+  <figure class="small"><img src="../../../assets/mascot/sleep.svg" alt="" width="1080" height="960"></figure>
+</section>
+<section>
+  <h2>Celebrate</h2>
+  <svg viewBox="312 492 260 260"><image href="../assets/mascot.png" width="1152" height="864"/></svg>
+  <img src="../../../assets/mascot/celebrate.svg" alt="Mascot celebrating" width="1040" height="1040">
+  <img class="dark" src="../../../assets/mascot/celebrate.svg" alt="" width="1040" height="1040">
+  <figure class="small"><img src="../../../assets/mascot/celebrate.svg" alt="" width="1040" height="1040"></figure>
+</section>
+<section>
+  <h2>Sad</h2>
+  <svg viewBox="600 505 260 260"><image href="../assets/mascot.png" width="1152" height="864"/></svg>
+  <img src="../../../assets/mascot/sad.svg" alt="Sad mascot" width="1040" height="1040">
+  <img class="dark" src="../../../assets/mascot/sad.svg" alt="" width="1040" height="1040">
+  <figure class="small"><img src="../../../assets/mascot/sad.svg" alt="" width="1040" height="1040"></figure>
+</section>
+<section>
+  <h2>Thinking</h2>
+  <svg viewBox="860 498 260 260"><image href="../assets/mascot.png" width="1152" height="864"/></svg>
+  <img src="../../../assets/mascot/thinking.svg" alt="Thinking mascot" width="1040" height="1040">
+  <img class="dark" src="../../../assets/mascot/thinking.svg" alt="" width="1040" height="1040">
+  <figure class="small"><img src="../../../assets/mascot/thinking.svg" alt="" width="1040" height="1040"></figure>
+</section>
+
+<section>
+  <h2>Sleep, animated (kept for later)</h2>
+  <figure><img src="sleep-animated.svg" alt="Sleeping mascot, animated" width="1080" height="960"></figure>
+</section>
+</html>

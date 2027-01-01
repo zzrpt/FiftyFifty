@@ -92,5 +92,5 @@ Where every item of the input specification (SRS 1.2) and mockups went. This fil
 | Admin editor toolbar with bold, links, code | Dropped: the format has no rich text |
 | Storage meter, "Not backed up", auto-saved, validation list, AI panel | Kept (STU) |
 | Dual-monitor setup screen | Later (PRD-L02) |
-| Mascot character sheet | Open (O-010); image kept in `docs/design/assets/` |
+| Mascot character sheet | Kept (D-026, D-028, UX-017, 018); sheet in `docs/design/assets/` |
 | "24 questions" for Hungarian counties | Corrected: there are 19 counties, so the quiz needs other question forms to reach 30 (CNT-051) |

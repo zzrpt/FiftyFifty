@@ -1,6 +1,6 @@
 # Decisions
 
-These override `input/`.
+Entries refine the [requirements](requirements/README.md); references to `input/` are historical.
 
 | ID | Date | Decision | Reason |
 |---|---|---|---|
@@ -28,3 +28,7 @@ These override `input/`.
 | D-022 | 2027-01-01 | Every result has a countdown that one player cannot stop. Manual result time and the in-round Details section are removed; details are in a review after the match. | Product owner: the match must flow. |
 | D-023 | 2027-01-01 | Phones play Facing only. Side by side touch needs a tablet-sized area. | A landscape phone is too short for two panels, and iPhone offers no element fullscreen or dependable orientation lock. |
 | D-024 | 2027-01-01 | Images: PNG, JPEG, WebP, AVIF and SVG. HEIC is converted where the browser can decode it. Replaces the SVG ban. | SVG suits flags and is safe when shown as an image; HEIC does not display in most browsers. |
+| D-025 | 2027-01-01 | Every release is published to GitHub Pages by an Actions workflow that tests and uploads only the app files, with no build step. | Real-device testing from the start; documentation stays off the site. |
+| D-026 | 2027-01-01 | The mascot is used on pause, final, empty and fallback screens (UX-017). Five static SVG poses are drawn from the character sheet (`docs/design/mascot/`). Animation is decided later; a sleeping trial is kept. | Character without distracting from a live question. |
+| D-027 | 2027-01-01 | Sounds are generated with Web Audio; no audio files. | Small, offline and free of licensing. |
+| D-028 | 2027-01-01 | The mascot art of D-026 is temporary and will be replaced; it now lives in `assets/mascot/`. It and its replacement must read in light and dark themes and blend with the interface (UX-018). | Product owner: a placeholder must not set the final character, nor clash with the UI. |
