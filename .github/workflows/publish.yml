@@ -46,7 +46,6 @@ jobs:
           for optional in manifest.webmanifest quizzes; do
             if [ -e "$optional" ]; then cp -R "$optional" _site/; fi
           done
-          find _site -name '*.md' -delete
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

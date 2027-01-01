@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -13,4 +14,10 @@ test('no source, asset or test file is hidden by .gitignore', () => {
     { cwd: root, encoding: 'utf8' },
   );
   assert.equal(ignored, '');
+});
+
+test('the publish workflow keeps built-in quiz Markdown', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/publish.yml', import.meta.url), 'utf8');
+  assert.equal(workflow.includes("find _site -name '*.md' -delete"), false);
+  assert.equal(workflow.includes('for optional in manifest.webmanifest quizzes'), true);
 });

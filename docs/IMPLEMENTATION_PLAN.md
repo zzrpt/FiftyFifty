@@ -230,3 +230,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-01 | 0.3 fixes | Fixed timeout result marking, replaced browser leave confirmation with the app sheet, kept fullscreen and removed the final-round result countdown | Core timeout tests and minimum-size UI checks pass | No UX audit run |
 | 2027-01-01 | 0.3 polish | Unified shell, Play, settings sheets and empty states with the Two Halves duel palette, fonts and control shapes | Minimum-size UI and core suites pass | No UX audit run |
 | 2027-01-01 | 0.3 polish | Removed the split player background from application screens; kept shared duel typography, palette accents and control shapes | Minimum-size and text-fit tests pass | No UX audit run |
+| 2027-01-01 | Publishing fix | Published built-in quiz Markdown was removed by the app artifact collector | 18 core tests pass; simulated published app retains both quiz Markdown files | GitHub Pages build must rerun |
