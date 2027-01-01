@@ -32,17 +32,20 @@ export function createSheet({ onRequestClose }) {
       dialog.showModal();
     },
     /** Replaces the content, keeping scroll position and focus. */
-    render({ title, closeLabel, content }) {
+    render({ title, titleLang, closeLabel, content, footer }) {
       const focused = focusKeyOf(document.activeElement);
       const scroll = dialog.querySelector('.sheet__body')?.scrollTop ?? 0;
+      const outerScroll = dialog.scrollTop;
       const body = h('div', { class: 'sheet__body' }, content);
       dialog.replaceChildren(
         h('div', { class: 'sheet__header' },
-          h('h2', { id: titleId }, title),
+          h('h2', { id: titleId, lang: titleLang }, title),
           button({ label: closeLabel, iconName: 'close', iconOnly: true, variant: 'quiet', onClick: onRequestClose, focusKey: 'sheet-close' })),
         body,
+        ...(footer ? [h('div', { class: 'sheet__footer' }, footer)] : []),
       );
       body.scrollTop = scroll;
+      dialog.scrollTop = outerScroll;
       findByKey(dialog, focused)?.focus();
     },
     close() {

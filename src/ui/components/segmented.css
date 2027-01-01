@@ -53,6 +53,15 @@
 
 .segmented__label .icon { visibility: hidden; }
 
+.segmented__label small {
+  display: block;
+  font-size: var(--text-s);
+}
+
+.segmented__option input:disabled { cursor: default; }
+
+.segmented__option input:disabled + .segmented__label { color: var(--color-text-muted); }
+
 .segmented__option input:checked + .segmented__label {
   background: var(--color-surface);
   border-color: var(--color-action);

@@ -16,6 +16,8 @@ import { labSheetContent, labView } from '../ui/views/lab/lab.js';
 import { arenaView } from '../ui/views/arena/arena.js';
 import { createDemo, SETUPS } from '../ui/views/arena/demo.js';
 import { playView } from '../ui/views/play/play.js';
+import { launchPanel } from '../ui/views/play/launch.js';
+import { eligibleQuestions, resultDuration } from '../core/game/rules.js';
 import { loadBuiltInQuizzes } from '../core/content/catalog.js';
 import { parseQuiz } from '../core/content/quiz.js';
 import { createMatch } from '../core/game/engine.js';
@@ -52,16 +54,46 @@ function start() {
   let arenaMessage = null;
   let releaseMatchImages = () => {};
   let navigation = 0;
+  let quizzes = null;
+  let loadingQuizzes = null;
+
+  const catalog = {
+    get: () => quizzes,
+    load() {
+      loadingQuizzes ??= loadBuiltInQuizzes().then((loaded) => {
+        const parsed = loaded.map(({ entry, markdown }) => {
+          const { quiz, findings } = parseQuiz(markdown);
+          if (findings.some((finding) => finding.severity === 'error')) throw new Error(`Invalid quiz: ${entry.id}`);
+          return { entry, ...quiz };
+        });
+        if (!parsed.length) throw new Error('No built-in quizzes');
+        quizzes = parsed;
+        return parsed;
+      }).catch((error) => {
+        loadingQuizzes = null;
+        throw error;
+      });
+      return loadingQuizzes;
+    },
+  };
 
   const context = {
     i18n,
     t: i18n.t,
     number: i18n.number,
     get arena() { return arena; },
+    catalog,
+    defaultSetup,
+    // Sections of the launch panel that are open, kept while it redraws.
+    sections: new Set(),
     features: FEATURES,
     environment: readEnvironment,
     watchEnvironment,
     openPanel: (name) => panels.open(name),
+    openLaunch(quiz) {
+      context.sections.clear();
+      panels.open('launch', { quiz });
+    },
     closePanel: () => panels.close(),
     previewLocale(locale) {
       i18n.setLocale(locale ?? chosenLocale());
@@ -70,12 +102,24 @@ function start() {
     settings: {
       get: () => settings,
       persisted: () => persisted,
-      update: (patch) => commit({ ...settings, ...patch }),
+      update: (patch, options) => commit({ ...settings, ...patch }, options),
       reset: () => commit(resetSettings(settings)),
     },
   };
 
+  /** Quizzes may still be loading, for example after a reload with the panel open. */
+  function launch({ quiz: id }) {
+    const frame = (title, message) => ({ title, closeLabel: i18n.t('common.close'), content: h('p', { role: 'status' }, message) });
+    if (!quizzes) {
+      catalog.load().then(() => panels.refresh(), () => {});
+      return frame(i18n.t('play.launch'), i18n.t('arena.loading'));
+    }
+    const quiz = quizzes.find(({ entry }) => entry.id === id);
+    return quiz ? launchPanel(context, quiz) : frame(i18n.t('play.launch'), i18n.t('arena.quizLoadFailed'));
+  }
+
   const panels = createPanels({
+    launch,
     settings: () => ({ title: i18n.t('settings.title'), closeLabel: i18n.t('common.close'), content: settingsContent(context) }),
     demo: () => ({ title: i18n.t('lab.sheetTitle'), closeLabel: i18n.t('common.close'), content: labSheetContent(context) }),
     leave: () => ({
@@ -91,10 +135,12 @@ function start() {
     }),
   }, createSheet);
 
-  function commit(next) {
+  function commit(next, { quiet = false } = {}) {
     const languageChanged = next.language !== settings.language;
     settings = next;
     persisted = store.save(settings);
+    // Text being typed is saved without redrawing the screen.
+    if (quiet) return;
     applyTheme();
     if (languageChanged) i18n.setLocale(chosenLocale());
     render();
@@ -151,7 +197,7 @@ function start() {
     }
   }
 
-  function wrapMatch(match, setup, timers) {
+  function wrapMatch(match, setup, timers, { names, explanations, questionTimeMs, resultTime }) {
     const listeners = new Set();
     let last = null;
     const adapt = (state) => ({
@@ -159,6 +205,10 @@ function start() {
       setup,
       sample: 'match',
       timers,
+      names,
+      explanations,
+      questionTimeMs,
+      resultMs: resultDuration(resultTime, explanations ? state.question?.explanation : ''),
     });
     match.subscribe((state) => {
       last = adapt(state);
@@ -193,8 +243,20 @@ function start() {
           return;
         }
         releaseMatchImages = loadedImages.release;
-        const match = createMatch({ quiz: loadedImages.quiz, setup, rounds: 10, questionTimeMs: 15000, fastLimitMs: 3000 });
-        arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running');
+        const { difficulty, rounds, questionTime, answers, fastLimit, pauses, resultTime, explanations, name1, name2 } = settings;
+        const questionTimeMs = questionTime * 1000;
+        const match = createMatch({
+          quiz: { ...loadedImages.quiz, questions: eligibleQuestions(loadedImages.quiz.questions, difficulty) },
+          setup,
+          rounds,
+          questionTimeMs,
+          fastLimitMs: fastLimit * 1000,
+          answersShown: answers === 'all' ? Infinity : answers,
+          pauses,
+        });
+        arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running', {
+          names: { 1: name1, 2: name2 }, explanations, questionTimeMs, resultTime,
+        });
         arenaMessage = null;
       } catch (error) {
         if (navigationId !== navigation) return;
@@ -237,12 +299,19 @@ function start() {
   });
 
   let fits = readEnvironment().width >= FEATURES.app.minWidth;
+  // An open panel states which setups work, so it follows resizes and rotation.
+  const availableSetups = () => SETUPS.filter((name) => evaluate(FEATURES[name], readEnvironment()).ok).join();
+  let available = availableSetups();
   watchEnvironment(() => {
     const next = readEnvironment().width >= FEATURES.app.minWidth;
+    const setups = availableSetups();
     if (next !== fits || arenaMessage === 'arena.loading') {
       fits = next;
       render();
+    } else if (setups !== available) {
+      panels.refresh();
     }
+    available = setups;
   });
 
   applyTheme();

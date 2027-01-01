@@ -83,7 +83,7 @@
 | INP-024 | M | The left and right Shift keys are distinguished. Gameplay never uses Ctrl, Alt or Meta. |
 | INP-025 | M | Key labels follow the user's keyboard layout where the browser can report it, and otherwise show US labels. |
 | INP-026 | M | On result screens, Commit continues. Direction keys do nothing. |
-| INP-027 | M | One press of `Space` or `P`, or one tap on the on-screen control, requests a pause (GAME-060). `Esc` is left to the browser. |
+| INP-027 | M | Holding `Space` or `P`, or the on-screen control, for 500 ms pauses (GAME-060). `Esc` is left to the browser. |
 | INP-028 | S | The Ready screen lights up each key as it is pressed, so players can test their keys together. |
 
 ## Mouse

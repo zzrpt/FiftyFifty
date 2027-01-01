@@ -47,6 +47,24 @@
   font-family: var(--font-game);
 }
 
+/* With a footer the body keeps a usable height; if all three cannot fit, the whole sheet scrolls. */
+.sheet:has(.sheet__footer) { overflow-y: auto; }
+
+.sheet__body:not(:last-child) { flex: 1 1 auto; min-height: 8rem; }
+
+.sheet__header { flex: none; }
+
+/* Stays in reach while the body scrolls (SCR-020). */
+.sheet__footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  border-block-start: var(--border-width) solid var(--color-border);
+  font-family: var(--font-game);
+}
+
 @media (min-width: 40rem) and (min-height: 30rem) {
   .sheet {
     inset: 0;

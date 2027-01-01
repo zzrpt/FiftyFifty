@@ -1,0 +1,83 @@
+.launch__about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.launch__note { color: var(--color-warning); }
+
+.launch__sections {
+  display: flex;
+  flex-direction: column;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.launch__section { border-block-end: var(--border-width) solid var(--color-border); }
+
+.launch__section summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline-end: var(--space-6);
+  list-style: none;
+  cursor: pointer;
+}
+
+.launch__section summary::-webkit-details-marker { display: none; }
+
+/* A drawn chevron, so no glyph has to be read aloud. */
+.launch__section summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentcolor;
+  border-width: 0 var(--border-width-strong) var(--border-width-strong) 0;
+  transform: translateY(-75%) rotate(45deg);
+}
+
+.launch__section[open] summary::after { transform: translateY(-25%) rotate(-135deg); }
+
+.launch__name { font-weight: var(--weight-bold); }
+
+.launch__summary {
+  color: var(--color-text-muted);
+  font-size: var(--text-s);
+}
+
+.launch__summary:empty { display: none; }
+
+.launch__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-2) var(--space-4);
+}
+
+.launch__players { text-align: center; }
+
+/* Short screens: difficulty and rounds need the height more (SCR-020). */
+@media (max-height: 30rem) {
+  .launch__players { display: none; }
+}
+
+.launch__warning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--color-action-surface);
+}
+
+.sheet__footer .button--primary {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
+  box-shadow: 0 var(--edge-duel) 0 color-mix(in srgb, var(--color-duel-solid) 72%, var(--color-player-2-edge));
+  font-family: var(--font-game);
+}

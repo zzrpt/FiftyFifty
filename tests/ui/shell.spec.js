@@ -173,24 +173,58 @@ test('a too narrow screen explains itself and recovers without reload', async ({
   await expect(page.getByRole('heading', { name: 'Start a duel' })).toBeVisible();
 });
 
-test('Play keeps each selected quiz and setup', async ({ page }) => {
+test('Play opens the launch panel; its settings are remembered and shape the match (SCR-020–022, GAME-002–004)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/play');
-  await expect(page.getByRole('button', { name: 'European Capitals Geography' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Everyday Science Science' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'European Capitals Geography 12 questions' })).toBeVisible();
   await page.getByRole('button', { name: 'Everyday Science Science' }).click();
-  await page.getByRole('radio', { name: 'Facing' }).check();
-  await page.getByRole('button', { name: 'Start duel' }).click();
+  await expect(panel(page).getByRole('heading', { name: 'Everyday Science' })).toBeVisible();
+
+  await panel(page).getByRole('radio', { name: 'Hard' }).check();
+  await expect(panel(page).getByText('Only 4 questions match, so the match has 4 rounds.')).toBeVisible();
+  await panel(page).getByText('Rules', { exact: true }).click();
+  await panel(page).getByRole('combobox', { name: 'Time per question' }).selectOption('30');
+  await expect(panel(page).locator('[data-summary="rules"]')).toHaveText('30 seconds per question');
+  await panel(page).getByText('Players', { exact: true }).click();
+  await panel(page).getByRole('textbox', { name: 'Name of player 1 (optional)' }).fill('Anna');
+  await panel(page).getByText('Display', { exact: true }).click();
+  await panel(page).getByRole('radio', { name: 'Facing' }).check();
+
+  await page.reload();
+  await expect(panel(page).getByRole('radio', { name: 'Hard' })).toBeChecked();
+  await expect(panel(page).locator('[data-summary="display"]')).toHaveText('Facing');
+  await panel(page).getByRole('button', { name: 'Start duel' }).click();
   await expect(page).toHaveURL(/quiz=everyday-science&setup=facing/);
-  await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
+  await expect(panel(page)).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Anna' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Player 2' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/play$/);
+  await expect(panel(page)).toBeHidden();
+});
+
+test('a setup that cannot work on this screen is unavailable, and Start explains itself (LAY-003, LAY-007)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./#/play');
+  await page.getByRole('button', { name: 'Everyday Science Science' }).click();
+  await expect(panel(page).getByRole('button', { name: 'Start duel' })).toBeInViewport({ ratio: 1 });
+  await expect(panel(page).getByRole('button', { name: 'Start duel' })).toBeDisabled();
+  await expect(panel(page).getByText(/Rotate the device, enlarge the window/)).toBeVisible();
+  await panel(page).getByText('Display', { exact: true }).click();
+  await expect(panel(page).getByRole('radio', { name: /Facing/ })).toBeDisabled();
+  // Large text: the panel scrolls as a whole, so Start stays reachable.
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await panel(page).getByRole('button', { name: 'Start duel' }).scrollIntoViewIfNeeded();
+  await expect(panel(page).getByRole('button', { name: 'Start duel' })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await expect(panel(page).getByRole('button', { name: 'Start duel' })).toBeEnabled();
 });
 
 test('European Capitals selection loads its own first question', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/play');
   await page.getByRole('button', { name: 'European Capitals Geography' }).click();
-  await page.getByRole('button', { name: 'Start duel' }).click();
+  await panel(page).getByRole('button', { name: 'Start duel' }).click();
   await expect(page).toHaveURL(/quiz=european-capitals/);
   await page.keyboard.down('ShiftLeft');
   await page.waitForTimeout(550);

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectLocale } from '../../src/core/locale.js';
-import { resetSettings, sanitizeSettings } from '../../src/core/settings.js';
+import { DEFAULT_SETTINGS, resetSettings, sanitizeSettings } from '../../src/core/settings.js';
+import { eligibleQuestions, resultDuration } from '../../src/core/game/rules.js';
 import { parseRoute } from '../../src/core/routes.js';
 import { mapKey } from '../../src/core/keymap.js';
 import { moveHighlight } from '../../src/core/highlight.js';
@@ -22,9 +23,13 @@ test('language: explicit choice, then first translated preference, then English'
 });
 
 test('settings: invalid stored values are dropped and reset keeps the language', () => {
-  assert.deepEqual(sanitizeSettings({ theme: 'neon', language: 'de', extra: 1 }, available), { theme: 'system', language: null });
-  assert.deepEqual(sanitizeSettings(null, available), { theme: 'system', language: null });
-  assert.deepEqual(resetSettings({ theme: 'dark', language: 'en' }), { theme: 'system', language: 'en' });
+  const defaults = sanitizeSettings(null, available);
+  assert.deepEqual(defaults, DEFAULT_SETTINGS);
+  assert.deepEqual(sanitizeSettings({ theme: 'neon', language: 'de', extra: 1, rounds: 0, questionTime: 7, answers: 3, pauses: 11 }, available), defaults);
+  // The fast limit never exceeds the question time, and names are cut to 16 characters.
+  const { fastLimit, name1 } = sanitizeSettings({ questionTime: 5, fastLimit: 20, name1: 'x'.repeat(30) }, available);
+  assert.deepEqual([fastLimit, name1.length], [5, 16]);
+  assert.deepEqual(resetSettings({ theme: 'dark', language: 'en', rounds: 20 }), { ...DEFAULT_SETTINGS, language: 'en' });
 });
 
 test('routes: unknown hashes go to Play', () => {
@@ -331,4 +336,15 @@ test('a slow first correct answer records First rather than Fast', () => {
   assert.equal(match.get().players[1].points, 2);
   assert.equal(match.get().players[1].fast, false);
   assert.equal(match.get().players[1].first, true);
+});
+
+test('difficulty limits the questions, and automatic result time follows the explanation (GAME-005, GAME-053)', () => {
+  const questions = [{ difficulty: 1 }, { difficulty: 2 }, { difficulty: 2 }];
+  assert.equal(eligibleQuestions(questions, 'mixed').length, 3);
+  assert.equal(eligibleQuestions(questions, 2).length, 2);
+  assert.equal(eligibleQuestions(questions, 3).length, 0);
+  assert.equal(resultDuration('auto', 'x'.repeat(60)), 4000);
+  assert.equal(resultDuration('auto', 'x'.repeat(100)), 6000);
+  assert.equal(resultDuration('auto', 'x'.repeat(500)), 10000);
+  assert.equal(resultDuration(5, 'x'.repeat(500)), 5000);
 });

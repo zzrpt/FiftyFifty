@@ -92,7 +92,7 @@ A pause never freezes a visible question, so nobody gains thinking time.
 
 | ID | P | Requirement |
 |---|---|---|
-| GAME-060 | M | Either player can request a pause with one tap on the pause control or one press of the pause key (D-037). The pause starts when the current round ends; during a result screen it starts at once. Until then both players see that a pause comes next, and the same action cancels it. It is not offered when no round follows. Further requests while one is pending never use extra allowance. |
+| GAME-060 | M | Either player can pause by holding the pause control or the pause key for 500 ms (D-041). The pause starts at once: an unresolved round is dropped without points and play resumes at the next round. It is not offered when no round follows. |
 | GAME-061 | M | Pauses come from one shared allowance, used when the pause starts. When none are left, the control is disabled and says so. |
 | GAME-062 | M | The pause screen is a calm, sleep-like state showing scores, the round and pauses left, and no question. Resume needs Ready from both, then the countdown. |
 | GAME-063 | M | Leave match is requested like a pause (without using the allowance), takes effect after the round and asks for confirmation. The system Back action does the same. |
@@ -126,8 +126,8 @@ Entered only when scores are level after the last round.
 | GAME-090 | M | Only correctness and order count. There are no points. |
 | GAME-091 | M | A new question is used. If none is left, an earlier one is reused, preferring the least recently asked and never the immediately previous one when there is a choice. |
 | GAME-092 | M | A wrong answer never wins. The other player keeps the remaining time. |
-| GAME-093 | M | The first correct commit wins. The winner is declared only after the 200 ms window has closed or both have committed. |
-| GAME-094 | M | Two correct commits 200 ms apart or less: the same question is repeated with reshuffled answers, after Ready and countdown. |
+| GAME-093 | M | The first correct commit wins (D-048). |
+| GAME-094 | M | Two correct commits with the same response time: the same question is repeated with reshuffled answers, after Ready and countdown. |
 | GAME-095 | M | No correct answer: a new question follows. |
 | GAME-096 | M | After 3 undecided sudden-death attempts the match ends in a tie. Voided attempts do not count. A winner is never invented. |
 | GAME-097 | M | Pause requests apply after the current attempt. Interruptions void the attempt. |

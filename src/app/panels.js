@@ -1,6 +1,6 @@
 /**
  * Panels live in history state, so Back closes the panel before changing screen (SCR-002).
- * @param {Record<string, () => {title: string, closeLabel: string, content: unknown}>} definitions
+ * @param {Record<string, (data: any) => {title: string, closeLabel: string, content: unknown, footer?: unknown}>} definitions
  * @param {(options: {onRequestClose: () => void}) => {open: Function, render: Function, close: Function}} createSheet
  */
 export function createPanels(definitions, createSheet) {
@@ -10,6 +10,8 @@ export function createPanels(definitions, createSheet) {
     if (history.state?.panel) history.back();
   };
 
+  const draw = () => current.sheet.render(definitions[current.name](current.data));
+
   const sync = () => {
     const name = history.state?.panel;
     if (current && current.name !== name) {
@@ -18,8 +20,8 @@ export function createPanels(definitions, createSheet) {
     }
     if (!current && Object.hasOwn(definitions, name ?? '')) {
       const sheet = createSheet({ onRequestClose: close });
-      current = { name, sheet };
-      sheet.render(definitions[name]());
+      current = { name, sheet, data: history.state.data };
+      draw();
       sheet.open();
     }
   };
@@ -28,13 +30,14 @@ export function createPanels(definitions, createSheet) {
 
   return {
     close,
-    open(name) {
+    /** `data` must be cloneable: it is kept in history, so it survives a reload. */
+    open(name, data) {
       if (history.state?.panel === name) return;
-      history.pushState({ panel: name }, '');
+      history.pushState({ panel: name, data }, '');
       sync();
     },
     refresh() {
-      if (current) current.sheet.render(definitions[current.name]());
+      if (current) draw();
     },
     sync,
   };

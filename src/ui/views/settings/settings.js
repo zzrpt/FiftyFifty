@@ -1,13 +1,15 @@
 import { h } from '../../dom.js';
 import { button } from '../../components/button.js';
 import { segmented } from '../../components/segmented.js';
+import { toggleField } from '../../components/field.js';
 import { THEMES } from '../../../core/settings.js';
 
 // Each language is named in itself, so these are not translated.
 const LANGUAGE_NAMES = { en: 'English', hu: 'Magyar' };
 
-export function settingsContent({ t, i18n, settings }) {
-  const { theme } = settings.get();
+export function settingsContent({ t, i18n, settings, environment }) {
+  const { theme, fullscreen } = settings.get();
+  const canFullscreen = environment().apis.fullscreen;
   return [
     segmented({
       legend: t('settings.language'),
@@ -22,6 +24,14 @@ export function settingsContent({ t, i18n, settings }) {
       value: theme,
       options: THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) })),
       onChange: (value) => settings.update({ theme: value }),
+    }),
+    toggleField({
+      label: t('settings.fullscreen'),
+      name: 'settings-fullscreen',
+      checked: canFullscreen && fullscreen,
+      disabled: !canFullscreen,
+      note: canFullscreen ? undefined : t('settings.fullscreenUnavailable'),
+      onChange: (value) => settings.update({ fullscreen: value }),
     }),
     h('div', { class: 'stack' },
       button({ label: t('settings.reset'), onClick: () => settings.reset(), focusKey: 'reset' }),

@@ -4,7 +4,7 @@ import { scoreRound } from '../scoring.js';
 const freshPlayer = () => ({ highlight: null, choice: null, responseMs: null, ready: false, continued: false });
 
 /** Create a match from a validated quiz, using the supplied random source for selection. */
-export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, answersShown = 4, random = Math.random }) {
+export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, answersShown = 4, pauses = 3, random = Math.random }) {
   if (!quiz?.questions?.length) throw new Error('Cannot start a match without a quiz');
   const roundCount = Math.min(rounds, quiz.questions.length, 100);
   function shuffle(items) {
@@ -33,7 +33,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     round: 1,
     rounds: roundCount,
     scores: { 1: 0, 2: 0 },
-    pausesLeft: 3,
+    pausesLeft: pauses,
     pausePending: false,
     resumeAfterPause: false,
     skippedRound: false,

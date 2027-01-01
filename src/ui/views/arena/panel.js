@@ -19,6 +19,9 @@ const CONFETTI = 18;
 
 const isFigure = (text, kind) => Boolean(text) && text.length <= FIGURE_LENGTH[kind];
 
+/** The entered name, or "Player 1" and "Player 2". */
+export const playerName = (t, state, player) => state.names?.[player]?.trim() || t('player.name', { number: player });
+
 const image = ({ src, alt }, lang) => h('span', { class: 'panel__image' }, h('img', { src, alt, lang, draggable: 'false' }));
 
 function questionScreen({ t, state, player, keyboard }) {
@@ -110,7 +113,7 @@ function resultScreen({ t, number, state, player, keyboard, dispatch }) {
         h('div', { class: 'panel__card' },
           outcome === 'incorrect' && answer(choice, 'wrong', t('arena.yourAnswer')),
           answer(correctId, outcome === 'none' ? 'neutral' : 'right', t('arena.correctAnswer')),
-          h('p', { class: 'panel__explanation', lang: state.question?.language ?? SAMPLE_LANG }, state.question?.explanation ?? SAMPLES[state.sample].explanation))),
+          state.explanations !== false && h('p', { class: 'panel__explanation', lang: state.question?.language ?? SAMPLE_LANG }, state.question?.explanation ?? SAMPLES[state.sample].explanation))),
       next,
     ],
     run(left, total, running) {
@@ -148,7 +151,7 @@ function readyScreen({ t, state, player, keyboard, dispatch }) {
     ]
     : [
       logo('word'),
-      h('h2', { class: 'panel__title' }, t('player.name', { number: player })),
+      h('h2', { class: 'panel__title' }, playerName(t, state, player)),
       pad?.element,
       h('p', {}, keyboard ? t('arena.guide.keys', { key }) : t('arena.guide.touch')),
     ];
@@ -236,7 +239,7 @@ export function playerPanel(config) {
     screen.content);
 
   return {
-    element: h('section', { class: `panel panel--${player}`, 'aria-label': t('player.name', { number: player }) }, body),
+    element: h('section', { class: `panel panel--${player}`, 'aria-label': playerName(t, state, player) }, body),
     body,
     screen,
     update: () => screen.update(config.current().players[player]),

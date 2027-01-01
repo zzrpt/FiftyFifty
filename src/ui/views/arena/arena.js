@@ -7,12 +7,17 @@ import { CONTINUE_GUARD_MS, REVEAL_MS, URGENT_SECONDS } from '../../../core/timi
 import { attachKeyboard } from '../../../input/keyboard.js';
 import { attachTaps } from '../../../input/taps.js';
 import { SETUPS } from './demo.js';
-import { playerPanel } from './panel.js';
+import { playerName, playerPanel } from './panel.js';
 import { strip } from './strip.js';
 import { SAMPLES } from './samples.js';
 
 const FONTS = ['900 1rem Unbounded', '500 1rem Rubik', '400 1rem Rubik'];
-const DURATION = { countdown: 3000, question: 15000, sudden: 15000, result: 10000 };
+const durationOf = (state) => ({
+  countdown: 3000,
+  question: state.questionTimeMs ?? 15000,
+  sudden: state.questionTimeMs ?? 15000,
+  result: state.resultMs ?? 10000,
+})[state.screen];
 const STOPPED_AT = { countdown: 3000, question: 11000, sudden: 11000, result: 6000 };
 
 // Type steps down first, then answers rearrange (LAY-006). Last resorts, in this order:
@@ -98,7 +103,7 @@ export function arenaView(context) {
       h('div', { class: 'arena__duo' }, duo.element),
     );
 
-    if (keyboard && (state.screen in DURATION || panels[1].screen.key)) {
+    if (keyboard && (durationOf(state) || panels[1].screen.key)) {
       detach.push(attachKeyboard(window, ({ player, action, phase, at }) => {
         const down = phase === 'down';
         if (action === 'pause') {
@@ -152,7 +157,7 @@ export function arenaView(context) {
       },
       fit: () => fitAll(both.map((panel) => panel.body), candidates(panels[1].screen.columns), applyFit, readable) !== null,
       startClock() {
-        const total = DURATION[state.screen];
+        const total = durationOf(state);
         if (!total) return;
         if (state.screen === 'result' && state.round >= state.rounds) return;
         const running = state.timers === 'running';
@@ -208,7 +213,7 @@ export function arenaView(context) {
       const messages = [1, 2].map((player) => {
         const message = panels[player].screen.message
           ?? (next.players[player].choice !== null && t('answer.locked'));
-        return message && t('arena.announce', { player: t('player.name', { number: player }), message });
+        return message && t('arena.announce', { player: playerName(t, next, player), message });
       }).filter(Boolean).join('. ');
       if (live.textContent !== messages) live.textContent = messages;
     }

@@ -13,7 +13,7 @@
 | AC-09 | 6-answer question, answers shown 4 | Same 4 for both, correct one included | GAME-012 |
 | AC-10 | 6 eligible questions, 10 rounds requested | Told before start; 6 rounds | GAME-002 |
 | AC-11 | 300 questions, 20 rounds | 20 distinct questions | GAME-010 |
-| AC-12 | Pause requested during a question | Round finishes and scores, then pause; one pause used | GAME-060 |
+| AC-12 | Pause held during a question | Round is dropped without points; one pause used; resumes at the next round | GAME-060 |
 | AC-13 | Second pause with allowance 1 | Disabled with explanation | GAME-061 |
 | AC-14 | App hidden mid-question, one player already committed | Round voided, new question, no pause used | GAME-070 |
 | AC-15 | Window shrunk below minimum mid-question, then restored | Explanation, then Ready; round voided | GAME-072, LAY-007 |
@@ -21,7 +21,7 @@
 | AC-17 | Reload during a match | Warning where supported; match is gone | GAME-073 |
 | AC-18 | One player taps Continue | Waits; both needed to skip | GAME-054 |
 | AC-19 | Level scores; first sudden-death commit is wrong | Opponent keeps the remaining time; no winner yet | GAME-092 |
-| AC-20 | Both correct within 200 ms in sudden death, events arriving in either order | Same question repeats reshuffled | GAME-093, GAME-094 |
+| AC-20 | Both correct with equal times in sudden death | Same question repeats reshuffled | GAME-093, GAME-094 |
 | AC-21 | Third undecided sudden-death attempt | Match ends in a tie | GAME-096 |
 | AC-22 | First `W` / `↑` with four answers | Top answer highlighted, nothing committed | INP-010 |
 | AC-23 | Each of four answers by keyboard | One direction and one commit each | INP-010 |
@@ -52,7 +52,7 @@
 | AC-48 | Offline after first visit | App and built-in quiz play | PLT-020 |
 | AC-49 | New version deployed during a match | No interruption; announced afterwards | PLT-022 |
 | AC-50 | Served from a project subpath | All files load, including offline | PLT-002 |
-| AC-51 | Pause control or key released after 0.5 s | No pause requested | GAME-060 |
+| AC-51 | Pause control or key released before 0.5 s | No pause | GAME-060 |
 | AC-52 | Image answers with different shapes | Shown whole in equal boxes | LAY-011 |
 | AC-53 | Mixed difficulty | Questions from all levels can appear | GAME-005 |
 | AC-54 | First visit with a Hungarian browser | Interface is Hungarian | L10N-001 |
