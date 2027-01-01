@@ -14,6 +14,8 @@ Requires Node 22 or later.
 npm start        # http://localhost:8080/FiftyFifty/ and the same on your local network
 ```
 
+Use this server rather than VS Code Live Server: Live Server injects its reload script into SVG files, which the quiz image validator rejects. If a quiz reports that its images could not be loaded there, run `npm start` and open the address above instead.
+
 Opening `index.html` as a file does not work. Devices on the local network use plain HTTP, where Service Workers are unavailable; use the published site to try those.
 
 ## Test
