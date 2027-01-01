@@ -1,0 +1,72 @@
+// Sample content for the prototype, as future quizzes would provide it. Replaced by real quizzes in release 0.3.
+
+const flag = (stripes, vertical) => {
+  const rects = stripes.map((color, i) => (vertical
+    ? `<rect x="${i * 30}" width="30" height="60" fill="${color}"/>`
+    : `<rect y="${i * 20}" width="90" height="20" fill="${color}"/>`)).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="900" height="600">${rects}<rect x=".5" y=".5" width="89" height="59" fill="none" stroke="#7b818d"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
+const HUNGARY = flag(['#ce2939', '#ffffff', '#477050'], false);
+
+/** The first answer is the correct one; the order shown differs per player. */
+export const SAMPLES = Object.freeze({
+  short: {
+    prompt: { text: 'Which planet is closest to the Sun?' },
+    answers: [{ text: 'Mercury' }, { text: 'Venus' }, { text: 'Mars' }, { text: 'Earth' }],
+    explanation: 'Mercury orbits the Sun in 88 days.',
+  },
+  // At the recommended text lengths: question 120, answer 40, explanation 180 characters.
+  long: {
+    prompt: { text: 'Which of these countries has the River Congo as a natural border along a large part of its frontier with its neighbour?' },
+    answers: [
+      { text: 'The Democratic Republic of the Congo' },
+      { text: 'The United Republic of Tanzania (1964)' },
+      { text: 'Saint Vincent and the Grenadines' },
+      { text: 'The Plurinational State of Bolivia' },
+    ],
+    explanation: 'The River Congo separates the Democratic Republic of the Congo from the Republic of the Congo. Their capitals, Kinshasa and Brazzaville, face each other across the water.',
+  },
+  // At the warning limits: question 180, answer 60, explanation 300 characters.
+  extreme: {
+    prompt: { text: 'In the history of scientific measurement, which of the following descriptions most accurately explains how the metre has been officially defined since the international decision of 1983?' },
+    answers: [
+      { text: 'The distance light travels in a tiny fraction of one second' },
+      { text: 'The length of a platinum bar kept in a vault close to Paris' },
+      { text: 'One ten-millionth of the way from the equator to the pole' },
+      { text: 'The length of a pendulum that swings once in every second' },
+    ],
+    explanation: 'The metre is the distance light travels in a vacuum in 1/299,792,458 of a second. Earlier definitions used the size of the Earth, then a metal bar, then the wavelength of krypton light. Tying it to the speed of light means that any well-equipped laboratory can reproduce it without a physical object.',
+  },
+  six: {
+    prompt: { text: 'Which of these is a prime number?' },
+    answers: [{ text: '97' }, { text: '91' }, { text: '87' }, { text: '93' }, { text: '51' }, { text: '57' }],
+    explanation: '97 can only be divided by 1 and itself.',
+  },
+  image: {
+    prompt: { text: 'Whose flag is this?', image: { src: HUNGARY, alt: 'Horizontal stripes: red, white, green' } },
+    answers: [{ text: 'Hungary' }, { text: 'Italy' }, { text: 'Bulgaria' }, { text: 'Iran' }],
+    explanation: 'The Hungarian tricolour runs red, white and green from top to bottom.',
+  },
+  imageAnswers: {
+    prompt: { text: 'Which is the flag of Hungary?' },
+    answers: [
+      { image: { src: HUNGARY, alt: 'Horizontal stripes: red, white, green' } },
+      { image: { src: flag(['#008c45', '#f4f5f0', '#cd212a'], true), alt: 'Vertical stripes: green, white, red' } },
+      { image: { src: flag(['#ffffff', '#00966e', '#d62612'], false), alt: 'Horizontal stripes: white, green, red' } },
+      { image: { src: flag(['#ae1c28', '#ffffff', '#21468b'], false), alt: 'Horizontal stripes: red, white, blue' } },
+    ],
+    explanation: 'The Hungarian tricolour runs red, white and green from top to bottom.',
+  },
+});
+
+export const SAMPLE_LANG = 'en';
+export const CORRECT_ID = '0';
+
+/** Answers with an ID, in this player's own fixed order (GAME-014). */
+export function answersFor(name, player) {
+  const answers = SAMPLES[name].answers.map((answer, i) => ({ ...answer, id: String(i) }));
+  const shift = player === 1 ? 2 : 1;
+  return [...answers.slice(shift), ...answers.slice(0, shift)];
+}

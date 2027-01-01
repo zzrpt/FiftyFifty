@@ -23,6 +23,7 @@ export function createI18n(dictionaries, initial) {
 
   return {
     t,
+    number: (value) => new Intl.NumberFormat(intlLocale()).format(value),
     get locale() { return locale; },
     /** Value for the `lang` attribute. */
     get lang() { return locale === 'qps' ? 'en-XA' : locale; },

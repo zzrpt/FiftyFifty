@@ -14,7 +14,7 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  box-shadow: 0 var(--edge) 0 var(--button-edge, var(--color-border-strong));
 }
 
 a.button { color: var(--color-text); }
@@ -25,10 +25,16 @@ a.button { color: var(--color-text); }
   .button--quiet:hover { background: var(--color-surface-sunken); }
 }
 
-.button:active { transform: scale(0.97); }
+/* A press is immediate in both directions: no transition to wait for. */
+.button:active:not(:disabled, [aria-disabled="true"]),
+.button[data-pressed] {
+  transform: translateY(var(--edge));
+  box-shadow: none;
+}
 
 .button--primary,
 a.button--primary {
+  --button-edge: var(--color-action-edge);
   background: var(--color-action);
   border-color: transparent;
   color: var(--color-on-action);
@@ -37,6 +43,7 @@ a.button--primary {
 .button--quiet {
   border-color: transparent;
   background: transparent;
+  box-shadow: none;
 }
 
 .button--icon { padding: var(--space-2); }
@@ -53,11 +60,11 @@ a.button--primary {
   border-style: dashed;
   background: var(--color-surface-sunken);
   color: var(--color-text-muted);
-  transform: none;
+  box-shadow: none;
 }
 
 .button[aria-busy="true"] { cursor: progress; }
-.button[aria-busy="true"] .icon { animation: spin 0.9s linear infinite; }
+.button[aria-busy="true"] .icon { animation: spin var(--duration-spin) linear infinite; }
 
 @keyframes spin { to { transform: rotate(1turn); } }
 

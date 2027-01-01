@@ -23,6 +23,13 @@ const pairs = [
   ...['text', 'text-muted'].flatMap((fg) => surfaces.map((bg) => [fg, bg, 4.5])),
   ...['action', 'correct', 'incorrect', 'warning'].flatMap((fg) => ['bg', 'surface'].map((bg) => [fg, bg, 4.5])),
   ...['action-surface', 'correct-surface', 'incorrect-surface'].flatMap((bg) => [['text', bg, 4.5], ['text-muted', bg, 4.5]]),
+  ...['player-1', 'player-2'].flatMap((player) => [
+    ...['text', 'text-muted', 'correct', 'incorrect', 'warning'].map((fg) => [fg, `${player}-surface`, 4.5]),
+    ['on-player', player, 4.5],
+    [player, `${player}-surface`, 3],
+    ['border-strong', `${player}-surface`, 3],
+  ]),
+  ['bg', 'warning', 4.5],
   ['on-action', 'action', 4.5],
   ['on-action', 'action-hover', 4.5],
   ['correct', 'correct-surface', 3],

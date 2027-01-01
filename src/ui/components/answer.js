@@ -1,24 +1,27 @@
 import { h } from '../dom.js';
 import { icon } from './icon.js';
 
-// Each state has a mark or note besides colour (UX-031).
-const MARKS = { selected: 'lock', locked: 'lock', correct: 'check', incorrect: 'cross' };
-const NOTES = { highlighted: 'answer.highlighted', locked: 'answer.locked', correct: 'answer.correct', incorrect: 'answer.incorrect' };
+// Results carry a mark and a hidden word besides colour (UX-031).
+const MARKS = { correct: 'check', incorrect: 'cross' };
 
 /**
- * @param {{text: string, state?: 'default'|'highlighted'|'pressed'|'selected'|'locked'|'disabled'|'correct'|'incorrect',
- *   t: (key: string) => string, onClick?: () => void}} config
+ * One answer tile. `locked` is the same on every tile, whichever was chosen, so it reveals nothing (GAME-028).
+ * @param {{text?: string, image?: {src: string, alt: string}, lang?: string, keyLabel?: string, id?: string,
+ *   state?: 'default'|'highlighted'|'pressed'|'locked'|'correct'|'incorrect', t: (key: string) => string}} config
  */
-export function answerButton({ text, state = 'default', t, onClick }) {
-  const inactive = ['locked', 'disabled', 'correct', 'incorrect'].includes(state);
-  return h('button', {
-    type: 'button',
-    class: 'answer',
-    'data-state': state,
-    disabled: inactive,
-    onclick: onClick,
-  },
-  h('span', { class: 'answer__text' }, text),
-  h('span', { class: 'answer__note' }, NOTES[state] ? t(NOTES[state]) : ''),
-  MARKS[state] ? icon(MARKS[state], 'answer__mark') : h('span', { class: 'answer__mark' }));
+export function answerButton({ text, image, lang, keyLabel, id, state = 'default', t }) {
+  const element = h('button', { type: 'button', class: 'answer', 'data-answer': id, 'data-state': state },
+    image && h('span', { class: 'answer__image' }, h('img', { src: image.src, alt: text ? '' : image.alt, lang, draggable: 'false' })),
+    text && h('span', { class: 'answer__text', lang }, text),
+    keyLabel && h('kbd', { class: 'answer__key', 'aria-hidden': 'true' }, keyLabel),
+    MARKS[state] && icon(MARKS[state], 'answer__mark'),
+    MARKS[state] && h('span', { class: 'visually-hidden' }, t(`answer.${state}`)));
+  setAnswerState(element, state);
+  return element;
+}
+
+/** Live change between states that need no extra content: default, highlighted and locked. */
+export function setAnswerState(element, state) {
+  element.dataset.state = state;
+  element.disabled = ['locked', 'correct', 'incorrect'].includes(state);
 }

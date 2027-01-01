@@ -44,7 +44,7 @@
 @media (min-width: 40rem) and (min-height: 30rem) {
   .sheet {
     inset: 0;
-    width: min(30rem, calc(100% - var(--space-6)));
+    width: min(var(--dialog-width), calc(100% - var(--space-6)));
     height: fit-content;
     max-height: calc(100dvh - var(--space-7));
     margin: auto;

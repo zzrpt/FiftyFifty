@@ -8,13 +8,15 @@ const DESTINATIONS = [['play', 'play'], ['studio', 'studio']];
 
 /**
  * Header, destinations and the current view. Rebuilt on route or language change.
- * @returns {{element: HTMLElement, destroy: () => void, main: HTMLElement}}
+ * @returns {{element: HTMLElement, mounted: () => void, destroy: () => void, main: HTMLElement}}
  */
-export function createShell(context, { route, view, appNeeds }) {
+export function createShell(context, { route, view, appNeeds, bare = false }) {
   const { t, environment, openPanel } = context;
   const check = evaluate(appNeeds, environment());
   const content = check.ok ? view(context) : { element: fallbackNotice({ t, missing: check.missing }) };
-  const main = h('main', { class: 'app__main', tabindex: '-1' }, content.element);
+  const main = h('main', { class: bare ? undefined : 'app__main', tabindex: '-1' }, content.element);
+  const lifecycle = { main, mounted: () => content.mounted?.(), destroy: () => content.destroy?.() };
+  if (bare) return { element: main, ...lifecycle };
   const logo = new URL('../../../../assets/icons/favicon.svg', import.meta.url).href;
 
   const element = h('div', { class: 'app' },
@@ -34,5 +36,5 @@ export function createShell(context, { route, view, appNeeds }) {
     })),
     main);
 
-  return { element, main, destroy: () => content.destroy?.() };
+  return { element, ...lifecycle };
 }

@@ -7,7 +7,7 @@ import { mascot, MASCOT_POSES } from '../../components/mascot.js';
 import { evaluate } from '../../../core/requirements.js';
 import { labSection } from './section.js';
 
-const STATES = ['default', 'highlighted', 'pressed', 'selected', 'locked', 'disabled', 'correct', 'incorrect'];
+const STATES = ['default', 'highlighted', 'pressed', 'locked', 'correct', 'incorrect'];
 
 export function componentsSection({ t, environment, openPanel }) {
   // A deliberately impossible need, to show the fallback as a real device would.

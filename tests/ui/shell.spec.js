@@ -1,17 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { failOnProblems } from './helpers.js';
 
-// Any failed request, console error or CSP violation fails the test.
-test.beforeEach(({ page }) => {
-  page.problems = [];
-  page.on('console', (message) => { if (message.type() === 'error') page.problems.push(message.text()); });
-  page.on('pageerror', (error) => page.problems.push(error.message));
-  page.on('requestfailed', (request) => {
-    // A reload cancels requests still in flight, such as the favicon.
-    if (request.failure().errorText !== 'net::ERR_ABORTED') page.problems.push(`failed: ${request.url()}`);
-  });
-  page.on('response', (response) => { if (response.status() >= 400) page.problems.push(`${response.status()}: ${response.url()}`); });
-});
-test.afterEach(({ page }) => expect(page.problems).toEqual([]));
+failOnProblems(test);
 
 const settingsButton = (page) => page.locator('[data-focus-key="settings"]');
 const panel = (page) => page.getByRole('dialog');
@@ -52,6 +42,14 @@ test('Back closes the panel before leaving the screen, and focus returns (SCR-00
   await expect(settingsButton(page)).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/#\/play$/);
+});
+
+test('the brand stays visible at every width', async ({ page }) => {
+  for (const width of [320, 720, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('./');
+    await expect(page.locator('.app__brand span')).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('keyboard: the panel opens, takes arrow keys and closes with Escape', async ({ page }) => {
@@ -133,7 +131,7 @@ test('the Service Worker installs under the subpath', async ({ page }) => {
   await page.goto('./#/lab');
   await page.getByRole('button', { name: 'Install' }).click();
   await expect(page.getByText('Status: active')).toBeVisible();
-  await expect(page.getByText('Version: 0.1.0')).toBeVisible();
+  await expect(page.getByText('Version: 0.2.0')).toBeVisible();
   await page.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('Status: not installed')).toBeVisible();
 });

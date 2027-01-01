@@ -62,6 +62,6 @@
 .segmented__option input:checked + .segmented__label .icon { visibility: visible; }
 
 .segmented__option input:focus-visible + .segmented__label {
-  outline: 3px solid var(--color-action);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-action);
+  outline-offset: var(--focus-offset);
 }

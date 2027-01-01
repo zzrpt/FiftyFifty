@@ -34,7 +34,7 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
   text-decoration: none;
 }
 
-.app__brand img { width: 2rem; height: 2rem; }
+.app__brand img { width: var(--brand-mark); height: var(--brand-mark); }
 
 /* With large text there is no room for the name beside the mark; it stays readable to assistive technology. */
 @container (max-width: 9rem) {
@@ -107,6 +107,9 @@ html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(-
     grid-template-rows: auto 1fr;
     grid-template-areas: "brand nav settings" "main main main";
   }
+
+  /* Inline-size containment would collapse this content-sized column to nothing. */
+  .app__brand { container-type: normal; }
 
   .app__nav {
     position: sticky;

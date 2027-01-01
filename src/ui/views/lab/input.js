@@ -1,22 +1,24 @@
 import { h } from '../../dom.js';
 import { button } from '../../components/button.js';
+import { keycap, keypad } from '../../components/keypad.js';
 import { playerBadge } from '../../components/player-badge.js';
 import { attachKeyboard } from '../../../input/keyboard.js';
 import { trackPointers } from '../../../input/pointers.js';
 import { labSection } from './section.js';
 
 const PADS = [
-  { player: 1, title: 'lab.keys.left', keys: { up: 'W', left: 'A', right: 'D', down: 'S', commit: 'Shift' } },
-  { player: 2, title: 'lab.keys.right', keys: { up: '↑', left: '←', right: '→', down: '↓', commit: 'Enter' } },
+  { player: 1, title: 'lab.keys.left' },
+  { player: 2, title: 'lab.keys.right' },
 ];
 
 function keyboardTester({ t }) {
-  const caps = new Map();
-  const cap = (player, action, label) => {
-    const element = h('span', { class: `keycap keycap--${action}` }, label);
-    caps.set(`${player}-${action}`, element);
-    return element;
-  };
+  const pause = keycap('pause', `${t('lab.keys.pause')}: Space / P`);
+  const caps = new Map([['null-pause', pause]]);
+  const pads = PADS.map(({ player, title }) => {
+    const pad = keypad(player);
+    for (const [action, cap] of Object.entries(pad.caps)) caps.set(`${player}-${action}`, cap);
+    return h('div', { class: 'lab__frame keypad' }, playerBadge(player, t(title)), pad.element);
+  });
   const held = h('span', {});
   const most = h('span', {});
   const last = h('span', {});
@@ -67,10 +69,8 @@ function keyboardTester({ t }) {
     h('p', {}, t('lab.keys.help')),
     h('div', { class: 'row' }, toggle),
     running,
-    h('div', { class: 'lab__pads' }, PADS.map(({ player, title, keys }) => h('div', { class: 'lab__frame keypad' },
-      playerBadge(player, t(title)),
-      h('div', { class: 'keypad__keys', 'aria-hidden': 'true' }, Object.entries(keys).map(([action, label]) => cap(player, action, label)))))),
-    h('div', { class: 'row keypad__summary' }, cap(null, 'pause', `${t('lab.keys.pause')}: Space / P`), held, most, last));
+    h('div', { class: 'lab__pads' }, pads),
+    h('div', { class: 'row keypad__summary' }, pause, held, most, last));
   report();
 
   return { element, destroy: () => setRunning(false) };

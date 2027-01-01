@@ -1,0 +1,221 @@
+/* The match fills the screen and never scrolls (LAY-005). */
+.arena {
+  /* Opposite insets are evened out, so both panels have the same usable size (LAY-004). */
+  --inset-block: max(var(--safe-top), var(--safe-bottom));
+  --inset-inline: max(var(--safe-left), var(--safe-right));
+  position: fixed;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Facing: the device lies flat, so player 2's half is turned towards them. */
+.arena[data-setup="facing"] { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); }
+.arena[data-setup="facing"] .panel--2 { transform: rotate(180deg); }
+.arena[data-setup="facing"] .panel { padding-block-end: calc(var(--space-3) + var(--inset-block)); padding-inline: calc(var(--space-3) + var(--inset-inline)); }
+
+.arena[data-setup^="side"] {
+  grid-template: "strip strip" auto "one two" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+}
+.arena[data-setup^="side"] .panel--1 { grid-area: one; }
+.arena[data-setup^="side"] .panel--2 { grid-area: two; }
+.arena[data-setup^="side"] .panel { padding-block-end: calc(var(--space-4) + var(--safe-bottom)); padding-inline: calc(var(--space-4) + var(--inset-inline)); }
+
+.arena__fallback {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+/* Neutral strip between or above the panels */
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: calc(var(--space-3) + var(--inset-inline));
+}
+
+.strip__actions { display: flex; gap: var(--space-2); }
+.strip__label { font-size: var(--text-s); font-weight: var(--weight-medium); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.strip__label--1 { text-align: end; }
+.strip__label--2 { transform: rotate(180deg); text-align: end; }
+.strip__reserved { visibility: hidden; }
+
+.arena[data-setup^="side"] .strip { grid-area: strip; padding-block-start: var(--safe-top); }
+.arena[data-setup^="side"] .strip__label--2 { visibility: hidden; }
+.arena[data-setup^="side"] .strip__label--1 { order: -1; }
+.arena[data-setup^="side"] .strip__label--2 { order: 1; }
+
+/* Panel: identical for both players except the accent */
+.panel {
+  --accent: var(--color-player-1);
+  container: panel / size;
+  min-width: 0;
+  min-height: 0;
+  padding-block-start: var(--space-3);
+  background: var(--color-player-1-surface);
+}
+
+.panel--2 { --accent: var(--color-player-2); background: var(--color-player-2-surface); }
+
+.panel__body {
+  --type-question: var(--duel-1);
+  --type-answer: var(--duel-1);
+  --type-note: var(--duel-1);
+  display: grid;
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  overflow: hidden;
+  /* Keeps focus rings and raised edges inside the measured box. */
+  padding: var(--focus-width) var(--focus-width) calc(var(--edge) + var(--focus-width));
+}
+
+.panel__body[data-step="6"] { --type-question: var(--duel-6); --type-answer: var(--duel-4); --type-note: var(--duel-3); }
+.panel__body[data-step="5"] { --type-question: var(--duel-5); --type-answer: var(--duel-3); --type-note: var(--duel-2); }
+.panel__body[data-step="4"] { --type-question: var(--duel-4); --type-answer: var(--duel-3); }
+.panel__body[data-step="3"] { --type-question: var(--duel-3); --type-answer: var(--duel-2); }
+.panel__body[data-step="0"] { --type-answer: var(--text-s); }
+.panel__body[data-step="2"] { --type-question: var(--duel-2); --type-answer: var(--duel-1); }
+
+.panel__hud { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; min-height: var(--space-6); }
+
+/* Questions */
+.panel__body:is([data-screen="question"], [data-screen="sudden"]) { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+
+.panel__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.panel__question {
+  width: 100%;
+  max-width: var(--duel-measure);
+  font-size: var(--type-question);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+.panel__image { position: relative; flex: 1; width: 100%; min-height: var(--question-image-height); }
+.panel__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+.panel__answers { position: relative; width: 100%; max-width: var(--answers-width); margin-inline: auto; }
+.panel__body .answer { font-size: var(--type-answer); overflow-wrap: normal; }
+.panel__body[data-break] :is(.answer, .panel__question) { overflow-wrap: anywhere; }
+
+.answers { display: grid; gap: var(--space-3); grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel__body[data-columns="1"] .answers[data-layout="grid"] { grid-template-columns: minmax(0, 1fr); }
+
+/* Top, left, right, bottom: four equal tiles, as the direction keys lie (INP-010, INP-011). */
+.answers[data-layout="diamond"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.answers[data-layout="diamond"] .answer { grid-column: span 2; }
+.answers[data-layout="diamond"] .answer:is(:first-child, :last-child) { grid-column: 2 / span 2; }
+
+/* Covers the answers without moving them (GAME-028). */
+.panel__lock,
+.panel__hint {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-cover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--color-on-player);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  pointer-events: none;
+  animation: appear var(--duration-fast) var(--ease-out);
+}
+
+.panel__hint { background: var(--color-text); color: var(--color-bg); }
+
+@keyframes appear { from { opacity: 0; } }
+
+/* Result */
+.panel__body[data-screen="result"] { grid-template-rows: auto auto auto minmax(calc(2 * var(--text-s) * var(--leading-tight)), 1fr) auto; }
+.panel__outcome { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); }
+.panel__verdict { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-question); }
+.panel__verdict .icon { width: 1em; height: 1em; stroke-width: 3; }
+.panel__outcome[data-outcome="correct"] .panel__verdict { color: var(--color-correct); }
+.panel__outcome[data-outcome="incorrect"] .panel__verdict { color: var(--color-incorrect); }
+.panel__points { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-variant-numeric: tabular-nums; }
+.panel__points .muted,
+.panel__caption { font-size: var(--text-s); }
+.panel__body[data-brief] .panel__points .muted { display: none; }
+.panel__points strong { font-size: var(--type-answer); }
+.panel__reveals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
+.panel__reveal { display: grid; grid-template-rows: auto 1fr; gap: var(--space-1); min-width: 0; }
+.panel__explanation { overflow-y: auto; max-width: var(--reading-width); font-size: var(--type-note); touch-action: pan-y; }
+
+/* Ready, countdown, pause and final */
+.panel__body:is([data-screen="ready"], [data-screen="countdown"], [data-screen="pause"], [data-screen="interrupted"], [data-screen="final"], [data-screen="tie"]) {
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+}
+.panel__center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; }
+.panel__center > p { max-width: var(--duel-measure); font-size: var(--type-note); hyphens: manual; }
+.panel__title { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-question); }
+.panel__title .icon { width: var(--icon-size-l); height: var(--icon-size-l); color: var(--accent); }
+.panel__center > .panel__total { font-size: var(--duel-6); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+.panel__center > .panel__count { font-size: var(--duel-display); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.panel__hold { min-height: calc(var(--control-height) + var(--space-3)); width: 100%; max-width: var(--dialog-width); margin-inline: auto; }
+.panel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.panel__center .mascot { width: var(--mascot-width-s); }
+
+/* Phones: every row counts. */
+@media (max-height: 45rem) {
+  .arena[data-setup="facing"] .panel { padding-block: var(--space-2) calc(var(--space-2) + var(--inset-block)); }
+}
+
+/* Least important first when a panel is small. */
+@container panel (max-height: 26rem) { .panel__center .mascot { display: none; } }
+@container panel (min-height: 36rem) { .panel__center .mascot { width: var(--mascot-width); } }
+@container panel (max-height: 20rem) {
+  .panel__body { gap: var(--space-2); }
+  .answers { gap: var(--space-2); }
+  .panel__body .answer { gap: var(--space-1); padding-block: var(--space-1); }
+  .panel__body .answer__mark { width: 1em; height: 1em; }
+  .panel__explanation,
+  .panel__center > p:not(.panel__total, .panel__count) { font-size: var(--text-s); line-height: var(--leading-tight); }
+  .panel__center { gap: var(--space-2); }
+  /* Verdict and score share a row. */
+  .panel__body:is([data-screen="final"], [data-screen="tie"]) .panel__center { flex-flow: row wrap; align-content: center; }
+  .panel__center > .panel__title { flex: 0 1 auto; }
+  .panel__total ~ .muted { flex-basis: 100%; max-width: none; }
+  /* The verdict above and the marks on the tiles already say which is which. */
+  .panel__caption { position: absolute; clip-path: inset(50%); }
+}
+@container panel (max-width: 24rem) { .score-chip__name, .timer__label { display: none; } }
+/* Short and wide: the image moves beside its question. */
+@container panel (min-aspect-ratio: 5 / 4) {
+  .panel__stage:has(.panel__image) { flex-direction: row; }
+  .panel__stage:has(.panel__image) > * { flex: 1; align-self: center; }
+  .panel__stage .panel__image { align-self: stretch; }
+}

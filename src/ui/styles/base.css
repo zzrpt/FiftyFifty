@@ -28,8 +28,8 @@ img, svg { max-width: 100%; }
 [hidden] { display: none !important; }
 
 :focus-visible {
-  outline: 3px solid var(--color-action);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--color-action);
+  outline-offset: var(--focus-offset);
 }
 
 [tabindex="-1"]:focus { outline: none; }

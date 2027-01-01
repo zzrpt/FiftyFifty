@@ -11,7 +11,7 @@
 
 .fallback ul { padding-inline-start: var(--space-5); }
 
-.mascot { display: block; width: min(100%, 10rem); height: auto; }
+.mascot { display: block; width: min(100%, var(--mascot-width)); height: auto; }
 
 .empty-state {
   align-items: center;
@@ -23,5 +23,5 @@
 
 @media (max-height: 30rem) {
   .empty-state { gap: var(--space-2); padding-block: 0; }
-  .empty-state .mascot { width: 6rem; }
+  .empty-state .mascot { width: var(--mascot-width-s); }
 }

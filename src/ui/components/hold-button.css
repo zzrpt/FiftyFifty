@@ -1,0 +1,19 @@
+.hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold > :not(.hold__fill, .visually-hidden) { position: relative; }
+
+.hold__fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.25;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
