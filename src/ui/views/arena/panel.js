@@ -65,12 +65,14 @@ function questionScreen({ t, state, player, keyboard }) {
 }
 
 function resultScreen({ t, number, state, player, keyboard, dispatch }) {
-  const { choice, points } = state.players[player];
+  const { choice, points, correct, fast, first } = state.players[player];
   const answers = state.question ? answersForQuestion(state.question, player) : answersFor(state.sample, player);
   const correctId = state.question?.correctAnswerId ?? CORRECT_ID;
   const outcome = choice === null ? 'none' : choice === correctId ? 'correct' : 'incorrect';
   const pointsText = points ? t('arena.points', { count: points }) : t('arena.noPoints');
-  const earned = { 0: [], 2: ['correct', 'fast'], 3: ['correct', 'fast', 'first'] }[points];
+  const earned = correct === undefined
+    ? { 0: [], 1: ['correct'], 2: ['correct', 'fast'], 3: ['correct', 'fast', 'first'] }[points]
+    : [correct && 'correct', fast && 'fast', first && 'first'].filter(Boolean);
   const isFinal = state.round >= state.rounds;
   const answer = (id, kind, label) => {
     const { text, image: picture } = answers.find((item) => item.id === id);
@@ -182,7 +184,7 @@ function countdownScreen({ t, number: format }) {
   };
 }
 
-function finalScreen({ t, number, state, player, dispatch, leave }) {
+function finalScreen({ t, number, state, player, dispatch, chooseQuiz }) {
   const [mine, theirs] = player === 1 ? [state.scores[1], state.scores[2]] : [state.scores[2], state.scores[1]];
   const outcome = mine === theirs ? 'tie' : mine > theirs ? 'win' : 'lose';
   return {
@@ -195,8 +197,8 @@ function finalScreen({ t, number, state, player, dispatch, leave }) {
         h('p', { class: 'panel__total' }, number(mine)),
         h('p', {}, t(`arena.${outcome}Body`))),
       h('div', { class: 'panel__actions' },
-        button({ label: t('arena.rematch'), variant: 'primary', onClick: () => dispatch({ type: 'configure', screen: 'ready' }) }),
-        button({ label: t('arena.another'), variant: 'quiet', onClick: leave })),
+        button({ label: t('arena.rematch'), variant: 'primary', onClick: () => dispatch({ type: 'rematch' }) }),
+        button({ label: t('arena.another'), variant: 'quiet', onClick: chooseQuiz })),
     ],
     update() {},
   };
@@ -216,7 +218,7 @@ const SCREENS = {
 
 /**
  * One player's half of the match. Both players use this same component; only the layout around it differs.
- * @param {{t: Function, state: object, player: 1|2, dispatch: Function, leave: () => void, number: (value: number) => string}} config
+ * @param {{t: Function, state: object, player: 1|2, dispatch: Function, chooseQuiz: () => void, number: (value: number) => string}} config
  */
 export function playerPanel(config) {
   const { t, state, player, number } = config;

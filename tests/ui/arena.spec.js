@@ -168,6 +168,78 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
 });
 
+test('real match: slow answers, final, rematch and choosing another quiz (GAME-040, GAME-081)', async ({ page }) => {
+  await page.route('**/quizzes/index.json', (route) => route.fulfill({
+    json: [{ id: 'fixture', path: 'fixture/quiz.md' }],
+  }));
+  await page.route('**/quizzes/fixture/quiz.md', (route) => route.fulfill({
+    contentType: 'text/markdown',
+    body: `# Fixture
+format: fiftyfifty/1
+id: fixture
+language: en
+category: science
+
+---
+
+## Q1
+difficulty: 1
+
+What is correct?
+
+- [x] Right
+- [ ] Wrong one
+- [ ] Wrong two
+- [ ] Wrong three
+
+> The first answer is correct.`,
+  }));
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
+
+  const ready = async () => {
+    await expect(panel(page, 1).getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+    await page.keyboard.press('ShiftLeft', { delay: 600 });
+    await expect(panel(page, 1).getByText('Ready. Waiting for the other player')).toBeVisible();
+    await page.keyboard.press('Enter', { delay: 600 });
+    await expect(page.locator('.panel__body[data-screen="question"]')).toHaveCount(2, { timeout: 5000 });
+    await expect(page.locator('.arena[data-live]')).toBeVisible({ timeout: 5000 });
+  };
+  const finish = async () => {
+    await page.waitForTimeout(650);
+    await page.keyboard.press('ShiftLeft');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.panel__body[data-screen="tie"]')).toHaveCount(2);
+  };
+
+  await ready();
+  await page.waitForTimeout(3200);
+  await page.keyboard.press('KeyD');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ShiftLeft');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Correct!' })).toHaveCount(2);
+  await expect(page.locator('.panel__points strong')).toHaveText(['+1 point', '+1 point']);
+  await expect(page.locator('.panel__earned')).toHaveText(['Correct', 'Correct']);
+  await finish();
+
+  await panel(page, 1).getByRole('button', { name: 'Rematch' }).click();
+  await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Player 2' })).toBeVisible();
+  await ready();
+  await page.keyboard.press('KeyW');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ShiftLeft');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
+  await expect(page.locator('.panel__score')).toHaveText(['0', '0']);
+  await finish();
+  await panel(page, 1).getByRole('button', { name: 'Choose another quiz' }).click();
+  await expect(page).toHaveURL(/#\/play$/);
+  await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
+  await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(2);
+});
+
 test('the lab opens a chosen screen, and Back returns to it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/lab');

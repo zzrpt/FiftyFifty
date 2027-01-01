@@ -73,7 +73,8 @@ export function arenaView(context) {
       if (action.type === 'continue' && performance.now() - shownAt < CONTINUE_GUARD_MS) return;
       arena.dispatch(action);
     };
-    const shared = { t, number, state, dispatch, leave, current: arena.get };
+    const chooseQuiz = () => { location.hash = state.question ? '#/play' : '#/lab'; };
+    const shared = { t, number, state, dispatch, leave, chooseQuiz, current: arena.get };
     const panels = { 1: playerPanel({ ...shared, player: 1 }), 2: playerPanel({ ...shared, player: 2 }) };
     const both = Object.values(panels);
     const bar = strip({ ...shared, onStatus: (text) => both.forEach((panel) => panel.setStatus(text)) });
@@ -98,7 +99,7 @@ export function arenaView(context) {
     );
 
     if (keyboard && (state.screen in DURATION || panels[1].screen.key)) {
-      detach.push(attachKeyboard(window, ({ player, action, phase }) => {
+      detach.push(attachKeyboard(window, ({ player, action, phase, at }) => {
         const down = phase === 'down';
         if (action === 'pause') {
           if (down) bar.startPauseHold();
@@ -111,7 +112,7 @@ export function arenaView(context) {
         else if (down && state.screen === 'result') dispatch({ type: 'continue', player });
         else if (down && screen.highlighted) {
           const { highlight, choice } = arena.get().players[player];
-          if (highlight !== null) dispatch({ type: 'commit', player, answerId: screen.highlighted(highlight) });
+          if (highlight !== null) dispatch({ type: 'commit', player, answerId: screen.highlighted(highlight), at, shownAt: arena.shownAt() + REVEAL_MS });
           else if (choice === null) screen.hint(t('arena.hint.direction'));
         }
       }, () => !dialogOpen() && !document.activeElement?.matches('.strip .button:focus-visible:not([tabindex])')));
@@ -120,7 +121,7 @@ export function arenaView(context) {
     detach.push(attachTaps(bar.element, '.button', { onTap: (target) => target.click() }));
     for (const player of [1, 2]) {
       const { element, screen } = panels[player];
-      const commit = (tile) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer, shownAt: arena.shownAt(), at: performance.now() });
+      const commit = (tile, at = performance.now()) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer, shownAt: arena.shownAt() + REVEAL_MS, at });
       const explainMouse = (target) => {
         if (!screen.highlighted || !target.closest('.answer') || arena.get().players[player].choice !== null) return;
         screen.hint(t(keyboard ? 'arena.hint.keys' : 'arena.hint.mouse'));
@@ -130,7 +131,7 @@ export function arenaView(context) {
         continue;
       }
       detach.push(attachTaps(element, '.answer, .button:not(.hold)', {
-        onTap: (target) => (target.matches('.answer') ? commit(target) : target.click()),
+        onTap: (target, at) => (target.matches('.answer') ? commit(target, at) : target.click()),
         onMouse: explainMouse,
         enabled: () => inputOpen,
       }));

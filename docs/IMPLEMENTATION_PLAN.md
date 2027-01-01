@@ -7,8 +7,8 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 | Release | Name | You can try | Status |
 |---|---|---|---|
 | 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Published; to try on devices |
-| 0.2 | Arena prototype | All duel layouts with sample questions | Built; waiting for device tests and approval of the look |
-| 0.3 | First duel | A complete match with built-in quizzes | |
+| 0.2 | Arena prototype | All duel layouts with sample questions | Look approved; device tests pending |
+| 0.3 | First duel | A complete match with built-in quizzes | In progress |
 | 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | |
 | 0.5 | Feel | Motion, sound, mascot | |
 | 0.6 | Catalog | Finding and launching quizzes, full content | |
@@ -231,3 +231,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-01 | 0.3 polish | Unified shell, Play, settings sheets and empty states with the Two Halves duel palette, fonts and control shapes | Minimum-size UI and core suites pass | No UX audit run |
 | 2027-01-01 | 0.3 polish | Removed the split player background from application screens; kept shared duel typography, palette accents and control shapes | Minimum-size and text-fit tests pass | No UX audit run |
 | 2027-01-01 | Publishing fix | Published built-in quiz Markdown was removed by the app artifact collector | 18 core tests pass; simulated published app retains both quiz Markdown files | GitHub Pages build must rerun |
+| 2027-01-01 | 0.3 match flow | Real-match rematch resets scores and readiness, reshuffles questions, and preserves quiz and setup; final-screen quiz selection returns to Play. Fixed answer timing and scoring breakdowns (GAME-040–043, GAME-081) | Core scoring/rematch tests and real-match browser flow, including one-point results, rematch and lab navigation; publishing run passed and live quiz file returned HTTP 200 | Image support, independent answer shuffling and other 0.3 acceptance work remain |

@@ -164,3 +164,67 @@ test('timeout: an unanswered player is not marked as having answered correctly',
   assert.equal(match.get().players[1].points, 0);
   assert.equal(match.get().players[2].points, 0);
 });
+
+test('a rematch resets scores and readiness while keeping the quiz and settings (GAME-081)', () => {
+  const quiz = {
+    questions: ['Q1', 'Q2'].map((id) => ({
+      id, answers: [{ id: 'right' }, { id: 'wrong' }], correctAnswerId: 'right',
+    })),
+  };
+  const randomValues = [0.9, 0];
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1, random: () => randomValues.shift() });
+  match.dispatch({ type: 'rematch' });
+  assert.equal(match.get().screen, 'ready');
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 1000 });
+  match.dispatch({ type: 'commit', player: 2, answerId: 'wrong', shownAt: 0, at: 1200 });
+  assert.deepEqual(match.get().scores, { 1: 3, 2: 0 });
+  match.dispatch({ type: 'continue', player: 1 });
+  match.dispatch({ type: 'continue', player: 2 });
+  assert.equal(match.get().screen, 'final');
+  const finalStage = match.get().stage;
+  match.dispatch({ type: 'rematch' });
+  assert.equal(match.get().screen, 'ready');
+  assert.equal(match.get().stage, finalStage + 1);
+  assert.equal(match.get().setup, 'sideKeyboard');
+  assert.equal(match.get().question.id, 'Q2');
+  assert.equal(match.get().rounds, 1);
+  assert.deepEqual(match.get().scores, { 1: 0, 2: 0 });
+  assert.equal(match.get().pausesLeft, 3);
+  assert.equal(match.get().players[1].ready, false);
+  assert.equal(match.get().players[2].ready, false);
+});
+
+test('round results retain the actual scoring breakdown for slow correct answers', () => {
+  const quiz = {
+    questions: [{ id: 'Q1', answers: [{ id: 'right' }], correctAnswerId: 'right' }],
+  };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 4000 });
+  match.dispatch({ type: 'commit', player: 2, answerId: 'right', shownAt: 0, at: 4100 });
+  for (const player of [1, 2]) {
+    const result = match.get().players[player];
+    assert.equal(result.points, 1);
+    assert.equal(result.correct, true);
+    assert.equal(result.fast, false);
+    assert.equal(result.first, false);
+  }
+});
+
+test('a slow first correct answer records First rather than Fast', () => {
+  const quiz = { questions: [{ id: 'Q1', answers: [{ id: 'right' }], correctAnswerId: 'right' }] };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 4000 });
+  match.dispatch({ type: 'commit', player: 2, answerId: 'right', shownAt: 0, at: 5000 });
+  assert.equal(match.get().players[1].points, 2);
+  assert.equal(match.get().players[1].fast, false);
+  assert.equal(match.get().players[1].first, true);
+});

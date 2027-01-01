@@ -85,6 +85,7 @@ export function reduceDemo(state, action) {
   switch (action.type) {
     case 'reset': return configure(defaults(action.setup), action.params);
     case 'configure': return configure(state, action);
+    case 'rematch': return ['final', 'tie'].includes(state.screen) ? show(state, 'ready') : state;
     case 'ready': {
       if (!['ready', 'pause', 'interrupted'].includes(state.screen) || state.players[player].ready) return state;
       const next = change(state, player, { ready: true });

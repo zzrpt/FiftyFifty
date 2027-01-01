@@ -3,15 +3,19 @@ import { scoreRound } from '../scoring.js';
 
 const freshPlayer = () => ({ highlight: null, choice: null, responseMs: null, ready: false, continued: false });
 
-export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, shuffle, random = Math.random }) {
+export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, random = Math.random }) {
   if (!quiz?.questions?.length) throw new Error('Cannot start a match without a quiz');
   const roundCount = Math.min(rounds, quiz.questions.length, 100);
-  const pool = [...quiz.questions];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  function shuffledQuestions() {
+    const questions = [...quiz.questions];
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+    return questions;
   }
-  let state = {
+  let pool = shuffledQuestions();
+  const initialState = () => ({
     setup,
     screen: 'ready',
     stage: 0,
@@ -25,7 +29,8 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     questionIndex: 0,
     question: pool[0],
     players: { 1: freshPlayer(), 2: freshPlayer() },
-  };
+  });
+  let state = initialState();
   const enter = (screen, patch = {}) => ({ ...state, ...patch, screen, stage: state.stage + 1, players: patch.players ?? { 1: freshPlayer(), 2: freshPlayer() } });
 
   function commit(state, action) {
@@ -48,8 +53,8 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
       2: current.players[2].choice === null ? null : { answerId: current.players[2].choice, responseMs: current.players[2].responseMs ?? questionTimeMs },
     }, fastLimitMs);
     const players = {
-      1: { ...freshPlayer(), choice: current.players[1].choice, responseMs: current.players[1].responseMs, points: result[1].points },
-      2: { ...freshPlayer(), choice: current.players[2].choice, responseMs: current.players[2].responseMs, points: result[2].points },
+      1: { ...freshPlayer(), choice: current.players[1].choice, responseMs: current.players[1].responseMs, ...result[1] },
+      2: { ...freshPlayer(), choice: current.players[2].choice, responseMs: current.players[2].responseMs, ...result[2] },
     };
     return enter.call(null, 'result', {
       players,
@@ -87,6 +92,11 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     dispatch(action) {
       let next = state;
       switch (action.type) {
+        case 'rematch':
+          if (!['final', 'tie'].includes(state.screen)) break;
+          pool = shuffledQuestions();
+          next = { ...initialState(), stage: state.stage + 1 };
+          break;
         case 'ready':
           if (!['ready', 'pause', 'interrupted'].includes(state.screen)) break;
           next = { ...state, players: { ...state.players, [action.player]: { ...state.players[action.player], ready: true } } };

@@ -27,6 +27,8 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 - [ ] Try `#/lab` on phone, tablet and desktop (keyboard and multi-touch, Service Worker trial); tag `v0.1.0`
 - [ ] Try `#/arena` on phone, tablet and desktop; tag `v0.2.0` (look approved for release 0.3 by D-040)
 - [ ] Complete and verify release 0.3
+  - [ ] Complete image parsing, validation and preloading; ship a built-in quiz with images (CNT-014, CNT-015, CNT-020–022, CNT-024, GAME-024)
+  - [ ] Independently shuffle each player's answers and complete the remaining match and launch acceptance scenarios (GAME-012–014)
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.5
 
 ## Open points

@@ -170,6 +170,7 @@ function start() {
         arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
       }
     } else {
+      arena = createDemo(defaultSetup());
       arena.dispatch({ type: 'reset', setup: defaultSetup(), params });
     }
   }
