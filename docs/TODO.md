@@ -23,8 +23,8 @@ Decisions are in [DECISIONS.md](DECISIONS.md). Each phase ends with a review bef
 Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 - [x] Build release 0.1
-- [ ] In GitHub: Settings → Pages → Source → GitHub Actions (needed to publish 0.1)
-- [ ] Push, then try `#/lab` on phone, tablet and desktop (keyboard and multi-touch, Service Worker trial); tag `v0.1.0`
+- [x] Set Pages source to GitHub Actions and publish 0.1: <https://zzrpt.github.io/FiftyFifty/>
+- [ ] Try `#/lab` on phone, tablet and desktop (keyboard and multi-touch, Service Worker trial); tag `v0.1.0`
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.5
 
 ## Open points
