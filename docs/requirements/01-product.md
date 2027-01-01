@@ -11,7 +11,7 @@ A fast, fair and good-looking quiz duel for two people sharing one device. Open,
 | PRD-001 | **Open, choose, duel.** Defaults are good enough to start at once. Everything else is optional and collapsed. |
 | PRD-002 | **Fair by construction.** Same question, same choices, same clock, same effort to answer. Answer positions are shuffled per player. |
 | PRD-003 | **Mobile first**, with layouts designed for how each device is held and shared. |
-| PRD-004 | **Calm interface, dramatic moments.** Emphasis is reserved for reveal, scoring and victory. |
+| PRD-004 | **Calm reading, dramatic moments.** It looks and feels like a game. While a question is read nothing competes with it; countdown, lock, scoring and victory are played up. |
 | PRD-005 | **Never a dead end.** Anything unavailable is explained, with a next step. |
 | PRD-006 | **The user owns the content.** Quizzes stay on the device and can always be exported. |
 | PRD-007 | **One content model.** Form editor, Markdown, CSV and built-ins produce the same validated data. |

@@ -5,7 +5,7 @@ description: Visual design framework, tokens, components, states, motion and ant
 
 # Design system
 
-Calm interface, dramatic moments. The question and the answers are the product; chrome recedes.
+It is a game, not an application (D-032). One idea explains every screen: two halves of one whole. Reading stays calm; countdown, lock, verdict and victory are played up.
 
 ## Tokens
 
@@ -13,23 +13,25 @@ Calm interface, dramatic moments. The question and the answers are the product; 
 - Two layers: primitives, then semantic roles (`--color-surface`, `--color-action`, `--color-correct`). Themes only remap roles.
 - A new colour role uses `light-dark(var(--a), var(--b))` and gets its pairs in `tests/core/contrast.test.js`.
 - Spacing: 4/8 px scale. Type: a small fluid scale with `clamp()` in `rem`. Question text is at least 16 px.
-- Prefer a system font stack. A self-hosted, openly licensed font needs a recorded decision.
+- Fonts: Unbounded and Rubik in the match (D-034), system fonts elsewhere. Another font needs a recorded decision. Measure text only after the fonts have loaded.
 
 ## Components
 
 - Define every relevant state before building: default, hover, focus-visible, pressed, selected, highlighted, locked, disabled, loading, correct, incorrect. Show each in the lab.
-- Look first in `src/ui/components/`: `button`, `hold-button`, `answer`, `timer`, `keypad`, `player-badge` (and score chip), `segmented`, `sheet`, `fallback`, `mascot`, `icon`.
+- Look first in `src/ui/components/`: `button`, `hold-button`, `answer`, `timer`, `keypad`, `player-badge` (and score chip), `creature`, `logo`, `segmented`, `sheet`, `fallback`, `mascot`, `icon`.
 - Controls in one row share one height. Touch targets are at least 44 px.
 - One primary action per view.
 - One inline SVG icon set with a single stroke weight.
 - Both players are visually equal. Colour never carries meaning alone; add icon, text or shape.
 
-## Tactile and calm (D-029)
+## Two Halves
 
-- A raised control has a solid bottom edge (`--edge`). A press moves it down by that edge, at once and without a transition. Flat means it cannot be pressed: results, disabled, quiet buttons.
-- A player's colour is the panel tint, the score chip and `--accent` (highlight, timer, lock). It never means right or wrong.
-- Indigo is the action colour outside player highlights.
-- Numbers that change use `tabular-nums` and reserve their width.
+- Player 1 is amber with an orange half, player 2 is violet. Each fills its half edge to edge: no cards, no borders around panels. Text and solid shapes are `--color-duel-text` and `--color-duel-solid`. A player's colour never means right or wrong.
+- Tiles and buttons are thick, soft shapes (`--radius-pebble-*`, `--edge-duel`). A press goes down at once with a squash; only the release springs. Flat means it cannot be pressed.
+- Display type (`--font-display`) is for names, numbers, verdicts and short figures. Questions and answers use `--font-game`.
+- The creature (`components/creature.js`) is the clock and the emotion. Add a mood there, never a second character. Its halves are masked at the border: squash, stretch and slide are fine, rotation is not.
+- Before adding an effect, ask what it says. Strong effects only for countdown, verdict and win.
+- The app shell and lab still use the older neutral style until they are redesigned.
 
 ## Duel contract
 
@@ -48,7 +50,7 @@ Decorative gradients and glows, glassmorphism, emoji as icons, cards inside card
 
 ## Motion
 
-Only for reveal, commit, scoring and victory; animate `transform` and `opacity`. Honour `prefers-reduced-motion`. Motion never delays input or favours a player. Progress that carries meaning (timer, hold) stays with reduced motion.
+For reveal, countdown, press, commit, scoring and victory; animate `transform` and `opacity`, with the `--spring` and `--boing` easings. The reveal ends within `REVEAL_MS`, before input opens. Honour `prefers-reduced-motion`. Motion never delays input or favours a player. Progress that carries meaning (timer, hold) stays with reduced motion.
 
 ## Done when
 

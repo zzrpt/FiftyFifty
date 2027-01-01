@@ -58,13 +58,13 @@ A sheet on phones and a dialog on larger screens, opened over the catalog.
 
 | ID | P | Requirement |
 |---|---|---|
-| UX-001 | M | Premium, restrained and contemporary: no decorative glows or gradients and no generic AI-generated styling. |
+| UX-001 | M | A game, not an application: playful, bold and tactile, with one idea behind everything (two halves of one whole, D-032). Flat colour and solid shapes; no decorative glows or gradients and no generic AI-generated styling. Reading a question stays calm. |
 | UX-002 | M | Light and dark themes for every screen. The system setting is the default; the user's choice is remembered. |
 | UX-003 | M | All styling comes from shared design tokens and reusable components. Spacing follows an 8 px scale with 4 px steps. |
 | UX-004 | M | A brand mark, one primary action colour, distinct semantic colours, and a consistent identity (label and shape) for each player that cannot be confused with correct or incorrect. |
 | UX-005 | M | Every control has designed default, hover, focus, pressed, selected, disabled and, where relevant, loading, locked, correct and incorrect states. |
 | UX-006 | M | Nothing shifts when state changes. |
-| UX-007 | M | System fonts, or a self-hosted open-licensed font by recorded decision, and one local icon set. No emoji as icons. |
+| UX-007 | M | The match uses two self-hosted open-licensed fonts, Unbounded for display and figures and Rubik for reading (D-034); other screens use system fonts until they are redesigned. One local icon set. No emoji as icons. |
 | UX-008 | M | Each view has one primary action. Essential content is visible, contextual appears when relevant, advanced is collapsed. |
 | UX-009 | M | Icon-only buttons are used only for universally understood symbols and have accessible names. |
 
@@ -72,14 +72,14 @@ A sheet on phones and a dialog on larger screens, opened over the catalog.
 
 | ID | P | Requirement |
 |---|---|---|
-| UX-010 | M | Motion is used for reveal, commit, scoring, transitions and victory. It animates only transform and opacity, runs at 60 fps and never delays input. |
-| UX-011 | M | The reveal is a restrained gate-opening transition. It completes before the clock starts, takes at most 300 ms and is identical for both players. |
+| UX-010 | M | Motion is used for reveal, countdown, press, commit, scoring, transitions and victory. It animates only transform and opacity (the clock ring is the one exception), runs at 60 fps and never delays input. |
+| UX-011 | M | The reveal is one short pop, identical for both players. It takes at most 300 ms and completes before the clock starts and input opens. |
 | UX-012 | M | With reduced motion, movement is replaced by simple fades or none. |
 | UX-013 | M | Sound cues for countdown, reveal, lock, result, sudden death and victory, created locally. No music. Lock cues do not identify the player's choice. |
 | UX-014 | M | Every state is understandable without sound. A blocked or failed audio start never blocks the game. |
 | UX-015 | S | Short vibration on commit and result where supported, with a setting. |
 | UX-016 | M | The screen stays awake during a match where supported. |
-| UX-017 | S | A mascot appears on pause, final result, empty and fallback screens, never on a live question or round result. It is decorative, never the only carrier of information, and never mocks a player. |
+| UX-017 | S | The FiftyFifty creature is present in the whole match: half of it belongs to each player, and the clock runs around it (D-033). On a live question it only blinks, looks where a keyboard player points, looks tense in the last 3 seconds and covers its eyes once its player has locked. It is never the only carrier of information and never mocks a player. Its halves never rotate and never show their cut edge. |
 | UX-018 | M | All artwork, the mascot included, reads clearly in both themes and blends with the interface: transparent background, no baked-in panel or halo, and a palette that sits well with the design tokens. |
 
 ## Fullscreen

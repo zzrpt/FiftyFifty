@@ -16,7 +16,7 @@
 | LAY-004 | M | Both panels are the same size, with the same structure, type size and answer target sizes. |
 | LAY-005 | M | The match screen never scrolls. Questions and answers are never clipped or truncated. |
 | LAY-006 | M | Fit is decided from the available width and height and the actual question. Type steps down to the readable minimum (16 CSS px for questions, 14 for answers, *initial*, D-031), then answers rearrange (grid or single column for touch). |
-| LAY-007 | M | Below the minimum playable size, a fallback says why, what to do and what still works, already before Start. Browsing and Studio work from 320 CSS px width; the playable minimum is 360 × 620 px for Facing, 900 × 560 px for Side by side touch and 800 × 480 px for Side by side keyboard (*initial*, D-030). |
+| LAY-007 | M | Below the minimum playable size, a fallback says why, what to do and what still works, already before Start. Browsing and Studio work from 320 CSS px width; the playable minimum is 360 × 620 px for Facing, 900 × 560 px for Side by side touch and 800 × 520 px for Side by side keyboard (*initial*, D-030). |
 | LAY-008 | S | In a match, the screen orientation is locked where the browser allows it. Elsewhere a tilted or flat phone must not break or restart the layout; if auto-rotation occurs, each player keeps their own side. |
 | LAY-009 | M | Layouts respect safe areas, browser toolbars and short landscape screens. |
 | LAY-010 | M | Shared controls in facing play (pause, round, timer) are mirrored or neutral, so neither player is favoured. |

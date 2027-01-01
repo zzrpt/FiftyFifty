@@ -15,7 +15,7 @@ Read `.github/skills/design-system`, `responsive-input`, `i18n-layout` and `devi
 - English, Hungarian, pseudo-locale; light and dark; reduced motion.
 - Below each declared minimum: a correct fallback message, also when the change happens mid-match.
 - 200% text size.
-- Clipping, overflow, misalignment, layout shift, unequal player panels, a lock that reveals the choice, focus, contrast, console errors.
+- Clipping, overflow, misalignment, layout shift, unequal player panels, a lock that reveals the choice, a visible cut edge on the creature, focus, contrast, console errors.
 
 Check behaviour against the requirement files in `docs/requirements/` that cover the screen.
 
