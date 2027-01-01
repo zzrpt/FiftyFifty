@@ -35,11 +35,9 @@ for (const language of ['en', 'hu', 'qps']) {
         await page.evaluate(() => localStorage.setItem('fiftyfifty:prefs', JSON.stringify({ language: 'hu' })));
         await page.reload();
       }
-      // The longest sample is at the warning limit and may need more room than the minimum.
-      const samples = SAMPLE_NAMES.filter((name) => name !== 'extreme');
       const states = [
         ...SCREENS.filter((screen) => !['question', 'result'].includes(screen)).map((screen) => [screen, 'short']),
-        ...samples.flatMap((sample) => [['question', sample], ['result', sample]]),
+        ...SAMPLE_NAMES.flatMap((sample) => [['question', sample], ['result', sample]]),
       ];
       for (const [screen, sample] of states) {
         await page.evaluate((hash) => { location.hash = hash; }, `#/arena?setup=${setup}&screen=${screen}&sample=${sample}&timers=stopped`);

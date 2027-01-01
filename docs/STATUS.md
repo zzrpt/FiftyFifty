@@ -19,8 +19,6 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 5. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
 6. Start 0.3.
 
-Open question: questions at the warning limit (180 characters, answers 60) do not fit most phones (O-003). Lower the limit, or skip such questions on small screens?
-
 ## What has been done
 
 | Step | Result |

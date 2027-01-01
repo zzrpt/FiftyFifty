@@ -109,8 +109,8 @@ Text thresholds are *initial* and checked against real layouts.
 
 | Text | Recommended | Warn above |
 |---|---|---|
-| Question | 120 | 180 characters |
-| Answer | 40 | 60 |
+| Question | 100 | 120 characters |
+| Answer | 40 | 50 |
 | Explanation | 180 | 300 |
 
 | ID | P | Requirement |

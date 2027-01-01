@@ -17,7 +17,7 @@ export const SAMPLES = Object.freeze({
     answers: [{ text: 'Mercury' }, { text: 'Venus' }, { text: 'Mars' }, { text: 'Earth' }],
     explanation: 'Mercury orbits the Sun in 88 days.',
   },
-  // At the recommended text lengths: question 120, answer 40, explanation 180 characters.
+  // Long but within limits: answers 40, explanation 180 characters.
   long: {
     prompt: { text: 'Which of these countries has the River Congo as a natural border along a large part of its frontier with its neighbour?' },
     answers: [
@@ -28,14 +28,14 @@ export const SAMPLES = Object.freeze({
     ],
     explanation: 'The River Congo separates the Democratic Republic of the Congo from the Republic of the Congo. Their capitals, Kinshasa and Brazzaville, face each other across the water.',
   },
-  // At the warning limits: question 180, answer 60, explanation 300 characters.
+  // At the warning limits: question 120, answer 50, explanation 300 characters.
   extreme: {
-    prompt: { text: 'In the history of scientific measurement, which of the following descriptions most accurately explains how the metre has been officially defined since the international decision of 1983?' },
+    prompt: { text: 'Which of these descriptions best explains how the metre has been officially defined since the decision of 1983?' },
     answers: [
-      { text: 'The distance light travels in a tiny fraction of one second' },
-      { text: 'The length of a platinum bar kept in a vault close to Paris' },
-      { text: 'One ten-millionth of the way from the equator to the pole' },
-      { text: 'The length of a pendulum that swings once in every second' },
+      { text: 'The distance light travels in a fraction of second' },
+      { text: 'The length of a platinum bar kept close to Paris' },
+      { text: 'A ten-millionth of the way from equator to pole' },
+      { text: 'The length of a pendulum that swings each second' },
     ],
     explanation: 'The metre is the distance light travels in a vacuum in 1/299,792,458 of a second. Earlier definitions used the size of the Earth, then a metal bar, then the wavelength of krypton light. Tying it to the speed of light means that any well-equipped laboratory can reproduce it without a physical object.',
   },

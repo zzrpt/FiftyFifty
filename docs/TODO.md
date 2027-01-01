@@ -33,7 +33,7 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 | ID | Topic |
 |---|---|
 | O-001 | Player versus computer for solo play: difficulty, response timing, UI, scoring. Architecture must allow it from the start. |
-| O-003 | Minimum playable width and height per layout (D-006, D-023), and the diamond with long answers in a narrow panel. Measured and set in release 0.2 (D-030); confirm on devices. Open: questions at the warning limit (180/60 characters) do not fit most phones, so either lower the limit or leave them out there. |
+| O-003 | Minimum playable width and height per layout (D-006, D-023), and the diamond with long answers in a narrow panel. Measured and set in release 0.2 (D-030, D-039); confirm on devices. |
 | O-007 | Keyboard limits: some keyboards drop simultaneous keys, and Windows may offer Sticky Keys after repeated Shift presses. Test on hardware. |
 | O-008 | Built-in quiz content: final list and question writing (CNT-050–052). |
 | O-009 | Validate early: Service Worker install and update on GitHub Pages; ZIP and CSV handling without libraries; text thresholds and Ready hold on real devices. |
