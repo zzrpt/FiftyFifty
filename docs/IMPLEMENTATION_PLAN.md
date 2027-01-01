@@ -8,8 +8,8 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 |---|---|---|---|
 | 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Published; to try on devices |
 | 0.2 | Arena prototype | All duel layouts with sample questions | Look approved; device tests pending |
-| 0.3 | First duel | A complete match with built-in quizzes | In progress |
-| 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | |
+| 0.3 | First duel | A complete match with built-in quizzes | Published; open gaps moved into 0.4 (D-049) |
+| 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | In progress: launch panel done, awaits review |
 | 0.5 | Feel | Motion, sound, mascot | |
 | 0.6 | Catalog | Finding and launching quizzes, full content | |
 | 0.7 | Math Duel | Generated arithmetic and conversions | |
@@ -83,7 +83,7 @@ ready → countdown → question → result → question … → final
 ```
 
 - One explicit state machine holds all rules. Views only render state and send intents.
-- Timers are deadlines on a monotonic clock. Input time is the event timestamp.
+- Timers are deadlines on a monotonic clock. Input is timed with the same clock when the app handles it (D-051).
 - Both panels are one component, rendered in the same frame.
 - Touch, keyboard and any future computer player or second window only produce intents (PRD-010).
 
@@ -147,6 +147,15 @@ Requirements: CNT-001–003, 010–018, 020–022, 024, 053; GAME-010, 012–014
 Acceptance: AC-01–09, 11, 18, 22–31, 33–37, 52, 59, 60, 62.
 
 ### 0.4 Full match rules
+
+Order (D-049), including the gaps left from 0.3:
+
+1. Launch panel with all match settings and player names. **Done, awaits review.**
+2. Interruptions and leaving, with the fullscreen way back, wake lock and orientation lock.
+3. Sudden death (D-048).
+4. Round review and statistics; prefer unseen questions.
+
+Then the remaining 0.3 and 0.4 acceptance scenarios and parser validation.
 
 - Shared pause, leave, interruptions, sudden death, round review and statistics.
 - All match settings with summaries, player names, persistence of settings.
