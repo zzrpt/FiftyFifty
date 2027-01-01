@@ -1,40 +1,23 @@
-.timer__readout {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-l);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-.timer__label { font-size: var(--text-s); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.timer { display: inline-flex; align-items: center; gap: var(--space-1); line-height: 1; }
+.timer__label { font-size: var(--text-s); }
 
 /* Room for two digits is reserved, so 10 to 9 moves nothing. */
 .timer__seconds {
-  min-width: calc(2ch + 2 * var(--space-2));
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-s);
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 0.3em;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
-.timer__readout[data-urgent] .timer__seconds { background: var(--color-warning); color: var(--color-bg); }
-
-.timer__bar {
-  display: block;
-  flex: 1;
-  height: var(--timer-height);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
+.timer[data-urgent] .timer__seconds {
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
+  animation: heartbeat var(--duration-beat) infinite;
 }
 
-.timer__fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent, var(--color-action));
-  transform-origin: 0 50%;
-}
-
-.timer__bar[data-urgent] .timer__fill { background: var(--color-warning); }
+@keyframes heartbeat { 0%, 45%, 100% { transform: scale(1); } 12% { transform: scale(1.25); } 26% { transform: scale(1.04); } }

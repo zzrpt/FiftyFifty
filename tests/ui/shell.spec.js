@@ -48,7 +48,7 @@ test('the brand stays visible at every width', async ({ page }) => {
   for (const width of [320, 720, 1440]) {
     await page.setViewportSize({ width, height: 700 });
     await page.goto('./');
-    await expect(page.locator('.app__brand span')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.app__brand svg:visible')).toBeInViewport({ ratio: 1 });
   }
 });
 

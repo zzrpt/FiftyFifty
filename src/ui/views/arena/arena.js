@@ -1,27 +1,37 @@
 import { h } from '../../dom.js';
 import { fitAll, isTooTall, isTooWide } from '../../fit.js';
 import { button } from '../../components/button.js';
+import { creature } from '../../components/creature.js';
 import { fallbackNotice } from '../../components/fallback.js';
 import { evaluate } from '../../../core/requirements.js';
-import { CONTINUE_GUARD_MS } from '../../../core/timing.js';
+import { CONTINUE_GUARD_MS, REVEAL_MS, URGENT_SECONDS } from '../../../core/timing.js';
 import { attachKeyboard } from '../../../input/keyboard.js';
 import { attachTaps } from '../../../input/taps.js';
 import { SETUPS } from './demo.js';
 import { playerPanel } from './panel.js';
 import { strip } from './strip.js';
+import { SAMPLES } from './samples.js';
 
+const FONTS = ['900 1rem Unbounded', '600 1rem Rubik'];
 const DURATION = { countdown: 3000, question: 15000, sudden: 15000, result: 10000 };
 const STOPPED_AT = { countdown: 3000, question: 11000, sudden: 11000, result: 6000 };
 
 // Type steps down first, then answers rearrange (LAY-006). Last resorts, in this order:
 // the explanation scrolls, the point breakdown or key picture is left out, and words break anywhere.
-const ARRANGEMENTS = [2, 1].flatMap((columns) => [6, 5, 4, 3, 2, 1, 0].map((step) => ({ step, columns })));
-const CANDIDATES = [
-  ...ARRANGEMENTS,
-  ...ARRANGEMENTS.map((candidate) => ({ ...candidate, scrolls: true })),
-  { step: 0, columns: 2, scrolls: true, brief: true },
-  ...[2, 1].map((columns) => ({ step: 0, columns, scrolls: true, brief: true, breakWords: true })),
-];
+function candidates(columnChoices = [2]) {
+  const arrangements = columnChoices.flatMap((columns) => [7, 6, 5, 4, 3, 2, 1, 0].map((step) => ({ step, columns })));
+  return [
+    ...arrangements,
+    ...arrangements.map((candidate) => ({ ...candidate, scrolls: true })),
+    { step: 0, columns: columnChoices[0], scrolls: true, brief: true },
+    ...columnChoices.map((columns) => ({ step: 0, columns, scrolls: true, brief: true, breakWords: true })),
+  ];
+}
+
+// Where a highlighted answer lies, for the creature to look at: a diamond, or a grid with two columns.
+const DIAMOND = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+const answerCount = (state) => SAMPLES[state.sample].answers.length;
+const gaze = (position, count) => (position === null ? [0, 0.4] : count === 4 ? DIAMOND[position] : [position % 2 ? 1 : -1, 1]);
 
 function readable(body, { scrolls = false }) {
   const explanation = body.querySelector('.panel__explanation');
@@ -50,6 +60,7 @@ export function arenaView(context) {
   function buildFallback(missing) {
     const works = SETUPS.filter((setup) => setup !== arena.get().setup && needsOf(setup).ok)
       .map((setup) => ({ label: t(`arena.setup.${setup}`), href: `#/arena?setup=${setup}` }));
+    surface.removeAttribute('data-live');
     surface.replaceChildren(h('div', { class: 'arena__fallback' },
       fallbackNotice({ t, missing, works: [...works, { label: t('nav.lab'), href: '#/lab' }] }),
       button({ label: t('arena.controls'), iconName: 'settings', focusKey: 'arena-controls', onClick: openControls })));
@@ -62,6 +73,8 @@ export function arenaView(context) {
     const shownAt = performance.now();
     const dispatch = (action) => {
       if (scene !== self) return;
+      // Input made before the reveal has finished is ignored (GAME-026).
+      if (['move', 'commit'].includes(action.type) && !inputOpen) return;
       if (action.type === 'continue' && performance.now() - shownAt < CONTINUE_GUARD_MS) return;
       arena.dispatch(action);
     };
@@ -69,11 +82,25 @@ export function arenaView(context) {
     const bar = strip(shared);
     const panels = { 1: playerPanel({ ...shared, player: 1 }), 2: playerPanel({ ...shared, player: 2 }) };
     const both = Object.values(panels);
+    const duo = creature(state.setup === 'facing' ? 'stacked' : 'beside');
+    const isQuestion = ['question', 'sudden'].includes(state.screen);
     const detach = [];
     let tick = 0;
+    let opening = 0;
+    let inputOpen = !isQuestion;
+    let urgent = false;
 
     // Both panels and the strip enter the page in the same frame (GAME-025).
-    surface.replaceChildren(panels[2].element, bar.element, panels[1].element);
+    const leader = state.scores[1] === state.scores[2] ? '' : state.scores[1] > state.scores[2] ? 1 : 2;
+    const scorer = state.players[1].points === state.players[2].points ? '' : state.players[1].points > state.players[2].points ? 1 : 2;
+    surface.dataset.screen = state.screen;
+    surface.dataset.push = { result: scorer, final: leader }[state.screen] ?? '';
+    surface.removeAttribute('data-live');
+    surface.replaceChildren(
+      h('div', { class: 'arena__field', 'aria-hidden': 'true' }),
+      panels[2].element, bar.element, panels[1].element,
+      h('div', { class: 'arena__duo' }, duo.element),
+    );
 
     if (keyboard && (state.screen in DURATION || panels[1].screen.key)) {
       detach.push(attachKeyboard(window, ({ player, action, phase }) => {
@@ -120,34 +147,61 @@ export function arenaView(context) {
       stage: state.stage,
       update(next) {
         both.forEach((panel) => panel.update());
+        setMoods(next);
         bar.update(next);
         announce(next);
       },
-      fit: () => fitAll(both.map((panel) => panel.body), CANDIDATES, applyFit, readable) !== null,
+      fit: () => fitAll(both.map((panel) => panel.body), candidates(panels[1].screen.columns), applyFit, readable) !== null,
       startClock() {
         const total = DURATION[state.screen];
         if (!total) return;
         const running = state.timers === 'running';
-        const deadline = running ? arena.deadline(total) : 0;
-        const left = running ? Math.max(0, deadline - performance.now()) : STOPPED_AT[state.screen];
-        both.forEach((panel) => {
-          panel.run(left, running);
-          panel.tick(left);
-        });
-        if (!running) return;
-        tick = setInterval(() => {
-          const remaining = deadline - performance.now();
-          if (remaining <= 0) dispatch({ type: 'elapsed', stage: state.stage });
-          else both.forEach((panel) => panel.tick(remaining));
-        }, 50);
+        const opensAt = arena.shownAt() + (isQuestion ? REVEAL_MS : 0);
+        const show = (left) => both.forEach((panel) => panel.tick(left));
+        const open = () => {
+          inputOpen = true;
+          surface.setAttribute('data-live', '');
+          const deadline = opensAt + total;
+          const left = running ? Math.max(0, deadline - performance.now()) : STOPPED_AT[state.screen];
+          if (state.screen !== 'countdown') duo.clock(left, total, running);
+          const count = () => {
+            const remaining = running ? deadline - performance.now() : left;
+            if (remaining <= 0) {
+              dispatch({ type: 'elapsed', stage: state.stage });
+              return;
+            }
+            show(remaining);
+            if (isQuestion && !urgent && remaining <= URGENT_SECONDS * 1000) {
+              urgent = true;
+              setMoods(arena.get());
+            }
+          };
+          count();
+          if (running) tick = setInterval(count, 50);
+        };
+        show(running ? total : STOPPED_AT[state.screen]);
+        const wait = opensAt - performance.now();
+        if (wait > 0) opening = setTimeout(open, wait);
+        else open();
       },
       destroy() {
         clearInterval(tick);
+        clearTimeout(opening);
         detach.forEach((stop) => stop());
         both.forEach((panel) => panel.destroy());
         bar.destroy();
       },
     };
+
+    function setMoods(next) {
+      for (const player of [1, 2]) {
+        const { choice, highlight, ready } = next.players[player];
+        const { mood = 'calm', columns } = panels[player].screen;
+        const locked = isQuestion && choice !== null;
+        duo.mood(player, locked ? 'locked' : ready ? 'happy' : urgent ? 'tense' : mood);
+        if (columns) duo.look(player, ...gaze(locked ? null : highlight, answerCount(next)));
+      }
+    }
 
     function announce(next) {
       const messages = [1, 2].map((player) => {
@@ -189,7 +243,13 @@ export function arenaView(context) {
   return {
     element: h('div', {}, surface, live),
     /** Fitting needs real sizes, so the first scene waits until the view is in the page. */
-    mounted: mount,
+    mounted() {
+      mount();
+      // The game fonts may arrive after the first measurement.
+      Promise.all(FONTS.map((font) => document.fonts.load(font, 'Aő1'))).then(() => {
+        if (scene && !scene.fallback && !scene.fit()) mount();
+      }, () => {});
+    },
     destroy() {
       unwatch();
       unsubscribe();

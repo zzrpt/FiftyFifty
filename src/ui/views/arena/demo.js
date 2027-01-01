@@ -126,7 +126,7 @@ export function reduceDemo(state, action) {
 export function createDemo(setup) {
   let state = defaults(setup);
   const listeners = new Set();
-  let clock = { stage: null, deadline: 0 };
+  let entered = { stage: null, at: 0 };
   return {
     get: () => state,
     dispatch(action) {
@@ -135,10 +135,10 @@ export function createDemo(setup) {
       state = next;
       listeners.forEach((listener) => listener(state));
     },
-    /** One deadline per stage, so redrawing it, for example in another language, gives no extra time. */
-    deadline(total) {
-      if (clock.stage !== state.stage) clock = { stage: state.stage, deadline: performance.now() + total };
-      return clock.deadline;
+    /** When this stage was first shown. Redrawing it, for example in another language, gives no extra time. */
+    shownAt() {
+      if (entered.stage !== state.stage) entered = { stage: state.stage, at: performance.now() };
+      return entered.at;
     },
     subscribe(listener) {
       listeners.add(listener);

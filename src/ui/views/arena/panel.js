@@ -5,13 +5,18 @@ import { scoreChip } from '../../components/player-badge.js';
 import { holdButton } from '../../components/hold-button.js';
 import { icon } from '../../components/icon.js';
 import { keyLabel, keypad } from '../../components/keypad.js';
-import { mascot } from '../../components/mascot.js';
+import { logo } from '../../components/logo.js';
 import { timer } from '../../components/timer.js';
 import { READY_HOLD_MS } from '../../../core/timing.js';
 import { CORRECT_ID, SAMPLES, SAMPLE_LANG, answersFor } from './samples.js';
 
 const DIRECTIONS = ['up', 'left', 'right', 'down'];
-const TIMED = { question: 15000, sudden: 15000, result: 10000 };
+const TIMED = ['question', 'sudden', 'result'];
+// Up to this length an answer or question is shown as a large figure, as in Math Duel.
+const FIGURE_LENGTH = { answer: 4, question: 12 };
+const CONFETTI = 18;
+
+const isFigure = (text, kind) => Boolean(text) && text.length <= FIGURE_LENGTH[kind];
 
 const image = ({ src, alt }, lang) => h('span', { class: 'panel__image' }, h('img', { src, alt, lang, draggable: 'false' }));
 
@@ -19,8 +24,9 @@ function questionScreen({ t, state, player, keyboard }) {
   const { prompt } = SAMPLES[state.sample];
   const answers = answersFor(state.sample, player);
   const diamond = keyboard && answers.length === 4;
+  const figure = answers.every(({ text }) => isFigure(text, 'answer'));
   const tiles = answers.map((answer, i) => answerButton({
-    ...answer, lang: SAMPLE_LANG, t, keyLabel: diamond ? keyLabel(player, DIRECTIONS[i]) : undefined,
+    ...answer, lang: SAMPLE_LANG, t, figure, keyLabel: diamond ? keyLabel(player, DIRECTIONS[i]) : undefined,
   }));
   // The match keyboard has its own highlight, so tiles must not take browser focus (INP-022).
   if (keyboard) tiles.forEach((tile) => tile.setAttribute('tabindex', '-1'));
@@ -29,12 +35,14 @@ function questionScreen({ t, state, player, keyboard }) {
   let hintTimer = 0;
 
   return {
+    // Three short answers fit in a row; the keyboard grid always has two columns (INP-012).
+    columns: figure && answers.length > 4 && !keyboard ? [3, 2] : [2, 1],
     content: [
       h('div', { class: 'panel__stage' },
         prompt.image && image(prompt.image, SAMPLE_LANG),
-        h('h2', { class: 'panel__question', lang: SAMPLE_LANG }, prompt.text)),
+        h('h2', { class: 'panel__question', lang: SAMPLE_LANG, 'data-figure': isFigure(prompt.text, 'question') }, prompt.text)),
       h('div', { class: 'panel__answers' },
-        h('div', { class: 'answers', 'data-layout': diamond ? 'diamond' : 'grid' }, tiles), lock, hint),
+        h('div', { class: 'answers', 'data-layout': diamond ? 'diamond' : 'grid', 'data-count': answers.length }, tiles), lock, hint),
     ],
     update({ highlight, choice }) {
       const locked = choice !== null;
@@ -61,22 +69,23 @@ function resultScreen({ t, state, player, keyboard, dispatch }) {
   const pointsText = points ? t('arena.points', { count: points }) : t('arena.noPoints');
   const earned = { 0: [], 2: ['correct', 'fast'], 3: ['correct', 'fast', 'first'] }[points];
   const tile = (id, answerState, label) => h('div', { class: 'panel__reveal' },
-    h('p', { class: 'panel__caption muted' }, label),
-    answerButton({ ...find(id), lang: SAMPLE_LANG, state: answerState, t }));
+    h('p', { class: 'panel__caption' }, label),
+    answerButton({ ...find(id), figure: isFigure(find(id).text, 'answer'), lang: SAMPLE_LANG, state: answerState, t }));
   const label = keyboard ? t('arena.continueKey', { key: keyLabel(player, 'commit') }) : t('arena.continue');
   const next = button({ label, onClick: () => dispatch({ type: 'continue', player }) });
   if (keyboard) next.setAttribute('tabindex', '-1');
 
   return {
-    message: `${t(outcome === 'none' ? 'arena.noAnswer' : `answer.${outcome}`)}, ${pointsText}`,
+    message: `${t(`arena.verdict.${outcome}`)} ${pointsText}`,
+    mood: outcome === 'correct' ? 'happy' : 'oh',
     content: [
       h('div', { class: 'panel__outcome', 'data-outcome': outcome },
         h('h2', { class: 'panel__verdict' },
-          icon({ none: 'minus', correct: 'check', incorrect: 'cross' }[outcome]),
-          h('span', {}, t(outcome === 'none' ? 'arena.noAnswer' : `answer.${outcome}`))),
+          h('span', { class: 'panel__badge' }, icon({ none: 'minus', correct: 'check', incorrect: 'cross' }[outcome])),
+          h('span', {}, t(`arena.verdict.${outcome}`))),
         h('p', { class: 'panel__points' },
           h('strong', {}, pointsText),
-          h('span', { class: 'muted' }, earned.map((name) => t(`arena.point.${name}`)).join(' · ')))),
+          h('span', { class: 'panel__earned' }, earned.map((name) => h('span', { class: 'panel__point' }, t(`arena.point.${name}`)))))),
       h('div', { class: 'panel__reveals' },
         outcome === 'incorrect' && tile(choice, 'incorrect', t('arena.yourAnswer')),
         tile(CORRECT_ID, 'correct', t('arena.correctAnswer'))),
@@ -106,18 +115,19 @@ function readyScreen({ t, state, player, keyboard, dispatch }) {
 
   const body = paused
     ? [
-      mascot('sleep'),
       h('h2', { class: 'panel__title' }, t('arena.paused')),
       state.screen === 'interrupted' && h('p', {}, t('arena.interrupted')),
-      h('p', { class: 'muted' }, t('arena.pausesLeft', { count: state.pausesLeft })),
+      h('p', {}, t('arena.pausesLeft', { count: state.pausesLeft })),
     ]
     : [
+      logo('word'),
       h('h2', { class: 'panel__title' }, t('player.name', { number: player })),
       pad?.element,
       h('p', {}, keyboard ? t('arena.guide.keys', { key }) : t('arena.guide.touch')),
     ];
 
   return {
+    mood: paused ? 'sleep' : 'calm',
     content: [h('div', { class: 'panel__center' }, body), hold.element],
     update({ ready }) { if (ready) hold.setDone(t('arena.readyWaiting')); },
     key(action, down) {
@@ -130,11 +140,18 @@ function readyScreen({ t, state, player, keyboard, dispatch }) {
 
 function countdownScreen({ t, number: format }) {
   const number = h('p', { class: 'panel__count' });
-  const tick = (left) => { number.textContent = format(Math.max(1, Math.ceil(left / 1000))); };
+  let shown = null;
+  const tick = (left) => {
+    const value = Math.max(1, Math.ceil(left / 1000));
+    if (value === shown) return;
+    shown = value;
+    // A new element, so every number lands with its own beat.
+    number.replaceChildren(h('span', {}, format(value)));
+  };
   // Filled at once: the fit is measured before the clock starts.
   tick(3000);
   return {
-    content: [h('div', { class: 'panel__center' }, h('h2', { class: 'panel__title' }, t('arena.getReady')), number)],
+    content: [h('div', { class: 'panel__center' }, h('h2', { class: 'visually-hidden' }, t('arena.getReady')), number)],
     tick,
     update() {},
   };
@@ -145,12 +162,13 @@ function finalScreen({ t, number, state, player, dispatch, leave }) {
   const outcome = mine === theirs ? 'tie' : mine > theirs ? 'win' : 'lose';
   return {
     message: t(`arena.${outcome}`),
+    mood: outcome === 'lose' ? 'calm' : 'cheer',
     content: [
+      outcome !== 'lose' && h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: CONFETTI }, () => h('i'))),
       h('div', { class: 'panel__center' },
-        mascot(outcome === 'lose' ? 'sad' : 'celebrate'),
-        h('h2', { class: 'panel__title' }, icon({ tie: 'equal', win: 'trophy', lose: `player-${player}` }[outcome]), h('span', {}, t(`arena.${outcome}`))),
+        h('h2', { class: 'panel__title' }, outcome !== 'lose' && icon({ tie: 'equal', win: 'trophy' }[outcome]), h('span', {}, t(`arena.${outcome}`))),
         h('p', { class: 'panel__total' }, number(mine)),
-        h('p', { class: 'muted' }, t(`arena.${outcome}Body`))),
+        h('p', {}, t(`arena.${outcome}Body`))),
       h('div', { class: 'panel__actions' },
         button({ label: t('arena.rematch'), variant: 'primary', onClick: () => dispatch({ type: 'configure', screen: 'ready' }) }),
         button({ label: t('arena.another'), variant: 'quiet', onClick: leave })),
@@ -178,14 +196,12 @@ const SCREENS = {
 export function playerPanel(config) {
   const { t, state, player, number } = config;
   const screen = SCREENS[state.screen]({ ...config, keyboard: state.setup === 'sideKeyboard' });
-  const total = TIMED[state.screen];
-  const clock = total && timer({ total, label: state.screen === 'result' ? t('arena.next') : undefined, format: number });
+  const clock = TIMED.includes(state.screen) && timer({ label: state.screen === 'result' ? t('arena.next') : undefined, format: number });
   const score = state.scores[player];
   const body = h('div', { class: 'panel__body', 'data-screen': state.screen },
     h('div', { class: 'panel__hud' },
       scoreChip(player, { name: t('player.name', { number: player }), score: number(score), scoreLabel: t('arena.score', { count: score }) }),
-      clock?.bar,
-      clock?.readout),
+      clock && clock.element),
     screen.content);
 
   return {
@@ -193,7 +209,6 @@ export function playerPanel(config) {
     body,
     screen,
     update: () => screen.update(config.current().players[player]),
-    run: (left, running) => clock?.run(left, running),
     tick: (left) => (clock ? clock.set(left) : screen.tick?.(left)),
     destroy: () => screen.destroy?.(),
   };

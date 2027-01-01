@@ -1,0 +1,4 @@
+.logo { display: block; height: var(--brand-height); width: auto; max-width: none; flex: none; }
+.logo--mark { height: calc(var(--brand-height) * 0.6); }
+.logo__half-1 { fill: var(--color-brand-1); }
+.logo__half-2 { fill: var(--color-brand-2); }

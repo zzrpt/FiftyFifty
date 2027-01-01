@@ -1,6 +1,7 @@
-/* Borders keep their width in every state, so nothing shifts. A player panel sets --accent. */
+/* A soft, thick tile. A player panel sets --tile and --tile-edge. Borders keep their width, so nothing shifts. */
 .answer {
-  --answer-edge: var(--color-border-strong);
+  --answer-border: transparent;
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -8,17 +9,28 @@
   min-width: 0;
   min-height: var(--tile-height);
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width-strong) solid var(--answer-edge);
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
-  box-shadow: 0 var(--edge) 0 var(--answer-edge);
+  border: var(--focus-width) solid var(--answer-border);
+  border-radius: var(--radius-pebble-1);
+  background: var(--tile, var(--color-surface));
+  background-clip: border-box;
+  box-shadow: 0 var(--edge-duel) 0 var(--tile-edge, var(--color-border-strong));
   font-size: var(--text-l);
   text-align: start;
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-medium) var(--spring);
 }
 
-.answer__text { flex: 1; min-width: 0; line-height: var(--leading-tight); font-weight: var(--weight-medium); hyphens: auto; }
+.answer:nth-child(2n) { border-radius: var(--radius-pebble-2); }
+
+.answer__text { flex: 1 1 auto; min-width: 0; text-align: center; line-height: var(--leading-tight); font-weight: 600; hyphens: auto; }
+
+/* Numbers and other very short answers become large keys. */
+.answer[data-figure] { justify-content: center; }
+.answer[data-figure] .answer__text { flex: none; font-family: var(--font-display); font-size: 1.5em; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.answer[data-figure] .answer__key { position: absolute; inset-inline-end: var(--space-3); }
+/* Balances the mark or key on the other side, and gives way first when the text needs the room. */
+.answer:has(.answer__key, .answer__mark)::before { content: ""; flex: 0 1000 1.5em; }
+.answer[data-figure]::before { display: none; }
 .answer__mark { stroke-width: 3; }
 
 /* The image is always whole, in a box of the same size on every tile (LAY-011). */
@@ -31,52 +43,43 @@
   padding: 0 var(--space-1);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-s);
-  color: var(--color-text-muted);
+  color: inherit;
   font: inherit;
   font-size: var(--text-s);
   text-align: center;
 }
 
 @media (hover: hover) {
-  .answer[data-state="default"]:hover { background: var(--color-surface-sunken); }
+  .answer[data-state="default"]:hover { transform: translateY(-2px); }
 }
 
+/* Down at once; only the way back up springs, and it never blocks the next tap. */
 .answer:active:not(:disabled),
 .answer[data-pressed],
 .answer[data-state="pressed"] {
-  transform: translateY(var(--edge));
+  transform: translateY(var(--edge-duel)) scale(1.03, 0.92);
   box-shadow: none;
-  background: var(--color-surface-sunken);
+  transition: none;
 }
 
 .answer[data-state="highlighted"] {
-  --answer-edge: var(--accent, var(--color-action));
-  box-shadow: 0 0 0 var(--border-width-strong) var(--answer-edge), 0 var(--edge) 0 var(--border-width-strong) var(--answer-edge);
+  --answer-border: var(--color-duel-solid);
+  transform: translateY(calc(var(--edge) * -1));
 }
 
 .answer[data-state="highlighted"] .answer__key {
-  border-color: var(--answer-edge);
-  background: var(--answer-edge);
-  color: var(--color-surface);
+  border-color: var(--color-duel-solid);
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
 }
 
-.answer[data-state="locked"] { opacity: 0.35; }
-
-.answer[data-state="correct"] {
-  --answer-edge: var(--color-correct);
-  background: var(--color-correct-surface);
-}
-
-.answer[data-state="incorrect"] {
-  --answer-edge: var(--color-incorrect);
-  border-style: dashed;
-  background: var(--color-incorrect-surface);
-}
+.answer[data-state="locked"] { opacity: 0.4; transform: scale(0.94); }
 
 /* A result is information, not a control, so it lies flat. */
-.answer[data-state="correct"],
-.answer[data-state="incorrect"] { box-shadow: none; }
+.answer:is([data-state="correct"], [data-state="incorrect"]) { box-shadow: none; color: var(--color-text); }
+.answer[data-state="correct"] { --answer-border: var(--color-correct); background: var(--color-correct-surface); }
+.answer[data-state="incorrect"] { --answer-border: var(--color-incorrect); border-style: dashed; background: var(--color-incorrect-surface); }
 .answer[data-state="correct"] .answer__mark { color: var(--color-correct); }
 .answer[data-state="incorrect"] .answer__mark { color: var(--color-incorrect); }
 
-.answer:disabled { cursor: default; color: inherit; }
+.answer:disabled { cursor: default; }

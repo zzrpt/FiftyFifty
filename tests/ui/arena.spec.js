@@ -5,7 +5,11 @@ import { failOnProblems } from './helpers.js';
 
 failOnProblems(test);
 
-const open = (page, params) => page.goto(`./#/arena?${new URLSearchParams({ timers: 'stopped', ...params })}`);
+const open = async (page, params) => {
+  await page.goto(`./#/arena?${new URLSearchParams({ timers: 'stopped', ...params })}`);
+  // Questions accept input only after their reveal (UX-011).
+  if (params.screen === 'question') await page.locator('.arena[data-live], .arena__fallback').first().waitFor();
+};
 const panel = (page, player) => page.locator(`.panel--${player}`);
 const answer = (page, player, text) => panel(page, player).getByRole('button', { name: text });
 
@@ -21,6 +25,8 @@ const pointer = (locator, type, pointerId, offset = [0, 0]) => locator.evaluate(
 for (const language of ['en', 'hu', 'qps']) {
   for (const setup of SETUPS) {
     test(`${setup} in ${language}: every screen fits at the minimum size, equal for both players (LAY-004–007)`, async ({ page }) => {
+      // Animations would change what is measured.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       const { minWidth, minHeight } = FEATURES[setup];
       await page.setViewportSize({ width: Math.max(minWidth, 360), height: minHeight });
       await page.goto('./#/lab');
@@ -45,7 +51,7 @@ for (const language of ['en', 'hu', 'qps']) {
           const clipped = [...document.querySelectorAll('.panel__body, .strip, .button')]
             .filter((box) => box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)
             .map((box) => box.className);
-          const small = [...document.querySelectorAll('.arena button')].filter((box) => box.offsetHeight < 44 || box.offsetWidth < 44).length;
+          const small = [...document.querySelectorAll('.arena button:not([hidden])')].filter((box) => box.offsetHeight < 44 || box.offsetWidth < 44).length;
           return { sizes, type, clipped, small };
         });
         expect(found.clipped, `${screen}, ${sample}`).toEqual([]);
@@ -88,7 +94,7 @@ test('touch: both players press at once, sliding off cancels, and a lock hides t
   await expect(theirs).toHaveAttribute('data-pressed', '');
   expect(await theirs.boundingBox()).toEqual(before);
   await pointer(theirs, 'pointerup', 2);
-  await expect(panel(page, 2).getByRole('heading', { name: 'Incorrect' })).toBeVisible();
+  await expect(panel(page, 2).getByRole('heading', { name: 'Not quite' })).toBeVisible();
 });
 
 test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 020–023, GAME-056)', async ({ page }) => {
@@ -105,7 +111,7 @@ test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 02
   await page.keyboard.press('ShiftLeft');
   await expect(panel(page, 1).getByText('Answer locked')).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Correct' })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Correct!' })).toHaveCount(2);
 
   // A press right after the answer must not skip the result.
   await page.keyboard.press('Enter');
@@ -114,7 +120,7 @@ test('keyboard: diamond, hint, simultaneous locks, guarded continue (INP-010, 02
   await page.keyboard.press('Enter');
   await expect(panel(page, 2).getByText('Waiting for the other player')).toBeVisible();
   await page.keyboard.press('ShiftLeft');
-  await expect(page.getByText('Round 4 of 6').last()).toBeVisible();
+  await expect(page.getByText('Round 4 of 9').first()).toBeVisible();
 });
 
 test('a match runs from Ready to the first result, and a requested pause follows it', async ({ page }) => {
@@ -129,9 +135,10 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 4000 });
 
   await page.keyboard.press('Space', { delay: 1100 });
-  await expect(page.getByText('Pause after this round').last()).toBeVisible();
+  await expect(page.getByText('Pause after this round').first()).toBeVisible();
+  await page.locator('.arena[data-live]').waitFor();
   for (const key of ['KeyW', 'ArrowUp', 'ShiftLeft', 'Enter']) await page.keyboard.press(key);
-  await expect(page.getByRole('heading', { name: 'Incorrect' })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
   await page.waitForTimeout(650);
   for (const key of ['ShiftLeft', 'Enter']) await page.keyboard.press(key);
   await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
@@ -166,7 +173,7 @@ test('touch: overlapping Continue taps from both players count (INP-002, GAME-05
   await pointer(buttons[0], 'pointerup', 1);
   await expect(panel(page, 1).getByText('Waiting for the other player')).toBeVisible();
   await pointer(buttons[1], 'pointerup', 2);
-  await expect(page.getByText('Round 4 of 6').last()).toBeVisible();
+  await expect(page.getByText('Round 4 of 9').first()).toBeVisible();
 });
 
 test('redrawing keeps the clock, and losing the minimum size voids the round (GAME-029, 070)', async ({ page }) => {

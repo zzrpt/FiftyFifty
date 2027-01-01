@@ -3,6 +3,18 @@
   /* Opposite insets are evened out, so both panels have the same usable size (LAY-004). */
   --inset-block: max(var(--safe-top), var(--safe-bottom));
   --inset-inline: max(var(--safe-left), var(--safe-right));
+  --strip: var(--touch-target);
+  /* The creature grows with the height left above the smallest playable screen. */
+  --creature: clamp(6rem, calc(6rem + (100dvh - var(--smallest)) * 0.3), min(32vw, 16rem));
+  --push: calc(var(--creature) * 0.34);
+
+  /* Inside the match the shared colours are the duel's. */
+  --color-text-muted: var(--color-duel-text);
+  --color-action: var(--color-duel-solid);
+  --color-on-action: var(--color-on-duel-solid);
+  --color-action-hover: var(--color-duel-solid);
+  --color-action-progress: var(--color-duel-progress);
+
   position: fixed;
   inset: 0;
   display: grid;
@@ -10,24 +22,64 @@
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--color-bg);
+  background: var(--color-player-2-surface);
+  color: var(--color-duel-text);
+  font-family: var(--font-game);
+  font-weight: 600;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* Facing: the device lies flat, so player 2's half is turned towards them. */
-.arena[data-setup="facing"] { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); }
-.arena[data-setup="facing"] .panel--2 { transform: rotate(180deg); }
-.arena[data-setup="facing"] .panel { padding-block-end: calc(var(--space-3) + var(--inset-block)); padding-inline: calc(var(--space-3) + var(--inset-inline)); }
+.arena > * { z-index: 0; }
 
+/* Player 1's field lies over player 2's, so moving it moves the border without touching either panel. */
+.arena__field { position: absolute; background: var(--color-player-1-surface); }
+.arena__duo { position: absolute; z-index: var(--z-cover); width: var(--creature); height: var(--creature); pointer-events: none; }
+
+/* Facing: the device lies flat, so player 2's half is turned towards them. */
+.arena[data-setup="facing"] { --smallest: 38.75rem; --toward-1: 0 1; grid-template-rows: minmax(0, 1fr) var(--strip) minmax(0, 1fr); }
+.arena[data-setup="facing"] .arena__field { inset: 50% 0 calc(var(--push) * -2); }
+.arena[data-setup="facing"] .arena__duo { inset: 0; margin: auto; }
+.arena[data-setup="facing"] .panel--2 { transform: rotate(180deg); }
+.arena[data-setup="facing"] .panel { --reach: calc((var(--creature) - var(--strip)) / 2); padding: 0 calc(var(--space-3) + var(--inset-inline)) calc(var(--space-2) + var(--inset-block)); }
+.arena[data-setup="facing"] .strip { align-self: center; }
+
+/* Side by side: the border stands upright and the creature sits at its top, between the scores. */
 .arena[data-setup^="side"] {
-  grid-template: "strip strip" auto "one two" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  --smallest: 32.5rem;
+  grid-template: "strip strip" calc(var(--strip) + var(--space-2) + var(--safe-top)) "one two" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
 }
+.arena[data-setup^="side"] .arena__field { inset: 0 50% 0 calc(var(--push) * -2); }
+.arena[data-setup^="side"] .arena__duo { inset: calc(var(--safe-top) + var(--space-1)) 0 auto; margin-inline: auto; }
+.arena[data-setup^="side"] .panel { --reach: calc(var(--creature) - var(--strip) - var(--space-1)); padding: 0 calc(var(--space-4) + var(--inset-inline)) calc(var(--space-3) + var(--safe-bottom)); }
 .arena[data-setup^="side"] .panel--1 { grid-area: one; }
 .arena[data-setup^="side"] .panel--2 { grid-area: two; }
-.arena[data-setup^="side"] .panel { padding-block-end: calc(var(--space-4) + var(--safe-bottom)); padding-inline: calc(var(--space-4) + var(--inset-inline)); }
+.arena[data-setup^="side"] .strip { grid-area: strip; align-self: end; }
+.arena[data-setup^="side"] .strip__label--2 { display: none; }
+/* Mirrored, so both clocks sit next to the creature. */
+.arena[data-setup^="side"] .panel--1 .panel__hud { padding-inline-end: calc(var(--creature) / 2); }
+.arena[data-setup^="side"] .panel--2 .panel__hud { flex-direction: row-reverse; padding-inline-start: calc(var(--creature) / 2); }
+.arena[data-setup^="side"] .panel--2 .score-chip { flex-direction: row-reverse; }
+.arena[data-setup^="side"] .panel--2 .score-chip__score { text-align: end; }
+
+/* Whoever scores shoves the border; it settles back, so the halves are equal again for the next question. */
+.arena:is([data-push="1"], [data-push="2"]) :is(.arena__field, .arena__duo) { animation: shove var(--duration-moment) var(--ease-out); }
+.arena[data-setup="facing"][data-push="1"] { --shove: 0, calc(var(--push) * -1); }
+.arena[data-setup="facing"][data-push="2"] { --shove: 0, var(--push); }
+.arena[data-setup^="side"][data-push="1"] { --shove: var(--push), 0; }
+.arena[data-setup^="side"][data-push="2"] { --shove: calc(var(--push) * -1), 0; }
+@keyframes shove { 0%, 100% { transform: translate(0, 0); } 22%, 62% { transform: translate(var(--shove)); } }
+
+.arena[data-screen="ready"] .creature__body { animation: emerge var(--duration-moment) var(--spring) backwards; }
+.arena[data-setup="facing"][data-screen="ready"] .creature__half--1 { --from: 0, -170px; }
+.arena[data-setup="facing"][data-screen="ready"] .creature__half--2 { --from: 0, 170px; }
+.arena[data-setup^="side"][data-screen="ready"] .creature__half--1 { --from: 170px, 0; }
+.arena[data-setup^="side"][data-screen="ready"] .creature__half--2 { --from: -170px, 0; }
+@keyframes emerge { from { transform: translate(var(--from)); } }
+.arena[data-screen="countdown"] .creature__body { animation: hop var(--duration-beat) infinite; }
+@keyframes hop { 0%, 100% { transform: scale(1.14, 0.84); } 35% { transform: scale(0.94, 1.14); } 70% { transform: scale(1.03, 0.98); } }
 
 .arena__fallback {
   grid-column: 1 / -1;
@@ -38,40 +90,49 @@
   gap: var(--space-4);
   padding: var(--space-4);
   overflow-y: auto;
+  background: var(--color-bg);
   touch-action: pan-y;
 }
 
-/* Neutral strip between or above the panels */
+/* Neutral strip: two tabs that straddle the border. */
 .strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding-inline: calc(var(--space-3) + var(--inset-inline));
+  justify-content: space-between;
+  gap: calc(var(--creature) + var(--space-3));
+  padding-inline: calc(var(--space-2) + var(--inset-inline));
 }
 
-.strip__actions { display: flex; gap: var(--space-2); }
-.strip__label { font-size: var(--text-s); font-weight: var(--weight-medium); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
-.strip__label--1 { text-align: end; }
-.strip__label--2 { transform: rotate(180deg); text-align: end; }
-.strip__reserved { visibility: hidden; }
+.strip__tab {
+  --control-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--strip);
+  border-radius: var(--radius-pill);
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
+}
 
-.arena[data-setup^="side"] .strip { grid-area: strip; padding-block-start: var(--safe-top); }
-.arena[data-setup^="side"] .strip__label--2 { visibility: hidden; }
-.arena[data-setup^="side"] .strip__label--1 { order: -1; }
-.arena[data-setup^="side"] .strip__label--2 { order: 1; }
+.strip__label { min-width: 0; padding-inline: var(--space-2) var(--space-3); font-size: var(--text-xs); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+.strip__label:first-child, .button[hidden] + .strip__label { padding-inline: var(--space-4) var(--space-3); }
+.strip__label--2 { transform: rotate(180deg); }
+.strip .button { border: 0; border-radius: var(--radius-pill); }
+.strip .button:focus-visible { outline-color: var(--color-duel-solid); }
+.strip .button[data-blocked] { background: none; color: inherit; opacity: 0.5; }
 
-/* Panel: identical for both players except the accent */
+/* Panel: identical for both players except the colours */
 .panel {
-  --accent: var(--color-player-1);
+  --tile: var(--color-player-1-tile);
+  --tile-edge: var(--color-player-1-edge);
+  position: relative;
+  isolation: isolate;
   container: panel / size;
   min-width: 0;
   min-height: 0;
-  padding-block-start: var(--space-3);
-  background: var(--color-player-1-surface);
 }
 
-.panel--2 { --accent: var(--color-player-2); background: var(--color-player-2-surface); }
+.panel--2 { --tile: var(--color-player-2-tile); --tile-edge: var(--color-player-2-edge); }
 
 .panel__body {
   --type-question: var(--duel-1);
@@ -83,10 +144,11 @@
   gap: var(--space-3);
   height: 100%;
   overflow: hidden;
-  /* Keeps focus rings and raised edges inside the measured box. */
-  padding: var(--focus-width) var(--focus-width) calc(var(--edge) + var(--focus-width));
+  /* Keeps focus rings and thick edges inside the measured box. */
+  padding: 0 var(--space-1) calc(var(--edge-duel) + var(--space-1));
 }
 
+.panel__body[data-step="7"] { --type-question: var(--duel-7); --type-answer: var(--duel-5); --type-note: var(--duel-4); }
 .panel__body[data-step="6"] { --type-question: var(--duel-6); --type-answer: var(--duel-4); --type-note: var(--duel-3); }
 .panel__body[data-step="5"] { --type-question: var(--duel-5); --type-answer: var(--duel-3); --type-note: var(--duel-2); }
 .panel__body[data-step="4"] { --type-question: var(--duel-4); --type-answer: var(--duel-3); }
@@ -94,7 +156,7 @@
 .panel__body[data-step="0"] { --type-answer: var(--text-s); }
 .panel__body[data-step="2"] { --type-question: var(--duel-2); --type-answer: var(--duel-1); }
 
-.panel__hud { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; min-height: var(--space-6); }
+.panel__hud { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; height: max(2.5rem, var(--reach)); }
 
 /* Questions */
 .panel__body:is([data-screen="question"], [data-screen="sudden"]) { grid-template-rows: auto minmax(min-content, 1fr) auto; }
@@ -112,10 +174,13 @@
   width: 100%;
   max-width: var(--duel-measure);
   font-size: var(--type-question);
+  font-weight: 600;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: normal;
 }
+
+.panel__question[data-figure] { font-family: var(--font-display); font-size: calc(var(--type-question) * 1.3); font-weight: 900; }
 
 .panel__image { position: relative; flex: 1; width: 100%; min-height: var(--question-image-height); }
 .panel__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -124,13 +189,20 @@
 .panel__body .answer { font-size: var(--type-answer); overflow-wrap: normal; }
 .panel__body[data-break] :is(.answer, .panel__question) { overflow-wrap: anywhere; }
 
-.answers { display: grid; gap: var(--space-3); grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.panel__body[data-columns="1"] .answers[data-layout="grid"] { grid-template-columns: minmax(0, 1fr); }
-
+/* Twelve tracks, so that an incomplete last row can be centred. */
+.answers { --span: 6; display: grid; gap: calc(var(--space-2) + var(--edge)) var(--space-3); grid-auto-rows: 1fr; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.answers .answer { grid-column: span var(--span); }
+.panel__body[data-columns="1"] .answers[data-layout="grid"] { --span: 12; }
+.panel__body[data-columns="3"] .answers { --span: 4; }
+.panel__body[data-columns="2"] .answers[data-count="5"] .answer:last-child { grid-column: 4 / span 6; }
+.panel__body[data-columns="3"] .answers[data-count="5"] .answer:nth-child(4) { grid-column: 3 / span 4; }
+.panel__body[data-columns="3"] .answers[data-count="5"] .answer:nth-child(5) { grid-column: 7 / span 4; }
 /* Top, left, right, bottom: four equal tiles, as the direction keys lie (INP-010, INP-011). */
-.answers[data-layout="diamond"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.answers[data-layout="diamond"] .answer { grid-column: span 2; }
-.answers[data-layout="diamond"] .answer:is(:first-child, :last-child) { grid-column: 2 / span 2; }
+.answers[data-layout="diamond"] .answer:is(:first-child, :last-child) { grid-column: 4 / span 6; }
+
+/* The reveal ends before input opens (UX-011) and is identical for both players. */
+:is([data-screen="question"], [data-screen="sudden"]) :is(.panel__stage, .answers .answer) { animation: pop var(--duration-reveal) var(--spring) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } }
 
 /* Covers the answers without moving them (GAME-028). */
 .panel__lock,
@@ -145,35 +217,39 @@
   width: fit-content;
   height: fit-content;
   margin: auto;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--color-on-player);
-  font-weight: var(--weight-bold);
+  background: var(--color-duel-solid);
+  color: var(--color-on-duel-solid);
+  font-size: var(--text-l);
+  line-height: var(--leading-tight);
   text-align: center;
   pointer-events: none;
-  animation: appear var(--duration-fast) var(--ease-out);
+  animation: pop var(--duration-medium) var(--spring);
 }
 
-.panel__hint { background: var(--color-text); color: var(--color-bg); }
-
-@keyframes appear { from { opacity: 0; } }
-
-/* Result */
+/* Result: the verdict lands first and large, then the details follow. */
 .panel__body[data-screen="result"] { grid-template-rows: auto auto auto minmax(calc(2 * var(--text-s) * var(--leading-tight)), 1fr) auto; }
-.panel__outcome { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); }
-.panel__verdict { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-question); }
-.panel__verdict .icon { width: 1em; height: 1em; stroke-width: 3; }
-.panel__outcome[data-outcome="correct"] .panel__verdict { color: var(--color-correct); }
-.panel__outcome[data-outcome="incorrect"] .panel__verdict { color: var(--color-incorrect); }
-.panel__points { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-variant-numeric: tabular-nums; }
-.panel__points .muted,
+.panel__outcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.panel__verdict { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--type-question); font-weight: 900; transform-origin: 0 0; animation: land var(--duration-moment) var(--spring) backwards; }
+@keyframes land { from { opacity: 0; transform: scale(0.2); } 30%, 60% { opacity: 1; transform: translateY(1.5rem) scale(1.25); } }
+.panel__badge { display: inline-grid; place-items: center; flex: none; width: 1.3em; height: 1.3em; border-radius: var(--radius-pill); background: var(--color-duel-solid); color: var(--color-on-duel-solid); }
+.panel__badge .icon { width: 0.9em; height: 0.9em; stroke-width: 4; }
+.panel__points { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-variant-numeric: tabular-nums; }
+.panel__points strong { font-size: var(--type-answer); font-weight: 600; }
+.panel__earned { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.panel__point { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--tile); font-size: var(--text-xs); line-height: var(--leading-tight); animation: pop var(--duration-hop) var(--boing) backwards; }
+.panel__point:nth-child(1) { animation-delay: calc(var(--duration-beat) * 0.9); }
+.panel__point:nth-child(2) { animation-delay: calc(var(--duration-beat) * 1.05); }
+.panel__point:nth-child(3) { animation-delay: calc(var(--duration-beat) * 1.2); }
 .panel__caption { font-size: var(--text-s); }
-.panel__body[data-brief] :is(.panel__points .muted, .keypad__keys, .mascot) { display: none; }
-.panel__points strong { font-size: var(--type-answer); }
 .panel__reveals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
 .panel__reveal { display: grid; grid-template-rows: auto 1fr; gap: var(--space-1); min-width: 0; }
 .panel__explanation { overflow-y: auto; max-width: var(--reading-width); font-size: var(--type-note); touch-action: pan-y; }
+.panel__body[data-screen="result"] :is(.panel__points, .panel__reveals, .panel__explanation) { animation: rise var(--duration-hop) calc(var(--duration-moment) * 0.6) var(--ease-out) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+.panel__body[data-brief] .panel__verdict { font-family: var(--font-game); }
+.panel__body[data-brief] :is(.panel__earned, .keypad__keys, .logo) { display: none; }
 
 /* Ready, countdown, pause and final */
 .panel__body:is([data-screen="ready"], [data-screen="countdown"], [data-screen="pause"], [data-screen="interrupted"], [data-screen="final"], [data-screen="tie"]) {
@@ -181,41 +257,74 @@
 }
 .panel__center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; }
 .panel__center > p { max-width: var(--duel-measure); font-size: var(--type-note); hyphens: manual; }
-.panel__title { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-question); }
-.panel__title .icon { width: var(--icon-size-l); height: var(--icon-size-l); color: var(--accent); }
-.panel__center > .panel__total { font-size: var(--duel-6); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums; }
-.panel__center > .panel__count { font-size: var(--duel-display); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
-.panel__hold { min-height: calc(var(--control-height) + var(--space-3)); width: 100%; max-width: var(--dialog-width); margin-inline: auto; }
-.panel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.panel__center .mascot { width: var(--mascot-width-s); }
-
-/* Phones: every row counts. */
-@media (max-height: 45rem) {
-  .arena[data-setup="facing"] .panel { padding-block: var(--space-2) calc(var(--space-2) + var(--inset-block)); }
+.panel__center .logo { height: calc(var(--brand-height) * 1.6); --color-brand-1: var(--color-duel-solid); --color-brand-2: var(--color-duel-solid); }
+.panel__title { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--type-question); font-weight: 900; }
+.panel__title .icon { width: 1em; height: 1em; stroke-width: 2.5; }
+.panel__center > .panel__total { font-family: var(--font-display); font-size: var(--duel-7); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.panel__center > .panel__count { max-width: none; font-family: var(--font-display); font-size: var(--duel-display); font-weight: 900; line-height: 1; }
+.panel__count span { display: inline-block; animation: beat var(--duration-beat) both; }
+@keyframes beat {
+  0% { opacity: 0; transform: scale(0.2); }
+  18% { opacity: 1; transform: scale(1.25, 0.84); }
+  30% { transform: scale(0.94, 1.1); }
+  42%, 82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
 }
 
+:is([data-screen="final"], [data-screen="tie"]) .panel__center > * { animation: pop var(--duration-moment) var(--boing) backwards; }
+
+/* Buttons share the tiles' body. */
+.panel .button { border: 0; border-radius: var(--radius-pill); padding-inline: var(--space-5); background: var(--tile); font-weight: 600; box-shadow: 0 var(--edge-duel) 0 var(--tile-edge); }
+.panel .button--primary { background: var(--color-action); color: var(--color-on-action); font-size: var(--text-l); }
+.panel .button--quiet { background: none; box-shadow: none; }
+.panel .button:is([data-pressed], :active):not(:disabled, [aria-disabled="true"]) { transform: translateY(var(--edge-duel)) scale(1.02, 0.94); box-shadow: none; }
+.panel .button:is(:disabled, [aria-disabled="true"]) { box-shadow: none; background: var(--tile); color: var(--color-duel-text); transform: translateY(var(--edge-duel)); }
+.panel__hold { min-height: calc(var(--control-height) + var(--space-3)); width: 100%; max-width: var(--dialog-width); margin-inline: auto; }
+.panel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.panel .keycap { border: 0; background: var(--tile); box-shadow: 0 var(--edge) 0 var(--tile-edge); }
+.panel .keycap[data-active] { background: var(--color-duel-solid); color: var(--color-on-duel-solid); box-shadow: none; transform: translateY(var(--edge)); }
+
+/* Half circles, like the players. */
+.confetti { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: 0; left: calc(var(--n) * 1%); width: var(--space-5); height: var(--space-3); border-radius: var(--space-5) var(--space-5) 0 0; background: var(--color-player-1); animation: rain calc(var(--duration-idle) * 0.8) linear infinite backwards; }
+.confetti i:nth-child(3n) { background: var(--color-player-2); }
+.confetti i:nth-child(3n + 1) { background: var(--tile); }
+.confetti i:nth-child(6n + 1) { --n: 6; animation-delay: 0ms; }
+.confetti i:nth-child(6n + 2) { --n: 24; animation-delay: 700ms; }
+.confetti i:nth-child(6n + 3) { --n: 43; animation-delay: 300ms; }
+.confetti i:nth-child(6n + 4) { --n: 60; animation-delay: 1100ms; }
+.confetti i:nth-child(6n + 5) { --n: 77; animation-delay: 500ms; }
+.confetti i:nth-child(6n) { --n: 92; animation-delay: 900ms; }
+.confetti i:nth-child(n + 7) { margin-left: 5%; animation-duration: var(--duration-idle); }
+.confetti i:nth-child(n + 13) { margin-left: -4%; animation-duration: calc(var(--duration-idle) * 1.2); }
+@keyframes rain { 0% { opacity: 0; transform: translateY(-2rem) rotate(0); } 8%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(100cqh) rotate(1.5turn); } }
+
 /* Least important first when a panel is small. */
-@container panel (max-height: 26rem) { .panel__center .mascot { display: none; } }
-@container panel (min-height: 36rem) { .panel__center .mascot { width: var(--mascot-width); } }
+@container panel (max-height: 26rem) { .panel__center .logo { display: none; } }
 @container panel (max-height: 20rem) {
-  .panel__body { gap: var(--space-2); }
-  .answers { gap: var(--space-2); }
-  .panel__body .answer { gap: var(--space-1); padding-block: var(--space-1); }
+  .panel__body { --control-height: var(--touch-target); gap: var(--space-2); }
+  .panel__body .answer { gap: var(--space-1); padding: var(--space-1) var(--space-2); }
   .panel__body .answer__mark { width: 1em; height: 1em; }
   .panel__explanation,
   .panel__center > p:not(.panel__total, .panel__count) { font-size: var(--text-s); line-height: var(--leading-tight); }
   .panel__center { gap: var(--space-2); }
   /* Verdict and score share a row. */
   .panel__body:is([data-screen="final"], [data-screen="tie"]) .panel__center { flex-flow: row wrap; align-content: center; }
-  .panel__center > .panel__title { flex: 0 1 auto; }
-  .panel__total ~ .muted { flex-basis: 100%; max-width: none; }
+  .panel__center > .panel__total { font-size: var(--duel-5); }
+  .panel__total ~ p { flex-basis: 100%; max-width: none; }
   /* The verdict above and the marks on the tiles already say which is which. */
   .panel__caption { position: absolute; clip-path: inset(50%); }
 }
-@container panel (max-width: 24rem) { .score-chip__name, .timer__label { display: none; } }
+@container panel (min-width: 30rem) { .panel__hud :is(.score-chip__score, .timer__seconds) { font-size: var(--duel-5); } }
+@container panel (max-width: 30rem) { .score-chip__name, .timer__label { display: none; } }
 /* Short and wide: the image moves beside its question. */
 @container panel (min-aspect-ratio: 5 / 4) {
   .panel__stage:has(.panel__image) { flex-direction: row; }
   .panel__stage:has(.panel__image) > * { flex: 1; align-self: center; }
   .panel__stage .panel__image { align-self: stretch; }
+}
+
+/* Movement goes, meaning stays: the clock ring and hold progress are script-driven and keep running (UX-012). */
+@media (prefers-reduced-motion: reduce) {
+  .arena *, .arena *::before, .arena *::after { animation: none !important; transition: none !important; }
 }

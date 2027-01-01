@@ -26,7 +26,7 @@ export function strip({ t, state, dispatch, openControls, leave }) {
       noticeTimer = setTimeout(() => setLabels(labelText(latest)), 2000);
     },
   });
-  pause.element.classList.toggle('strip__reserved', !offered);
+  pause.element.hidden = !offered;
 
   const setLabels = (text) => { for (const label of labels) label.textContent = text; };
   const labelText = ({ screen, round, rounds, pausePending }) => {
@@ -35,16 +35,20 @@ export function strip({ t, state, dispatch, openControls, leave }) {
     if (['final', 'tie'].includes(screen)) return t('arena.final');
     return t('arena.round', { round, rounds });
   };
-  const actions = h('div', { class: 'strip__actions' },
-    paused ? button({ label: t('arena.leave'), iconName: 'close', iconOnly: true, variant: 'quiet', onClick: leave }) : pause.element,
-    button({ label: t('arena.controls'), iconName: 'settings', iconOnly: true, variant: 'quiet', focusKey: 'arena-controls', onClick: openControls }));
+  const controls = button({ label: t('arena.controls'), iconName: 'settings', iconOnly: true, variant: 'quiet', focusKey: 'arena-controls', onClick: openControls });
+  const first = paused
+    ? button({ label: t('arena.leave'), iconName: 'close', iconOnly: true, variant: 'quiet', onClick: leave })
+    : pause.element;
   // While Enter and Space are match keys, a focused button could not be pressed, so it is not a focus stop.
   if (keyboard && !paused && !['final', 'tie'].includes(state.screen)) {
-    for (const control of actions.children) control.setAttribute('tabindex', '-1');
+    for (const control of [first, controls]) control.setAttribute('tabindex', '-1');
   }
 
   return {
-    element: h('div', { class: 'strip' }, labels[1], actions, labels[0]),
+    // Turned by 180 degrees the strip looks the same: button and round on each player's left.
+    element: h('div', { class: 'strip' },
+      h('div', { class: 'strip__tab' }, first, labels[0]),
+      h('div', { class: 'strip__tab' }, labels[1], controls)),
     pause,
     update(next) {
       latest = next;

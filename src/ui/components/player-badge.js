@@ -10,7 +10,7 @@ export function playerBadge(number, label) {
 export function scoreChip(number, { name, score, scoreLabel }) {
   return h('span', { class: `score-chip score-chip--${number}` },
     icon(`player-${number}`),
-    h('span', { class: 'score-chip__name' }, name),
-    score !== undefined && h('span', { class: 'visually-hidden' }, scoreLabel),
-    score !== undefined && h('span', { class: 'score-chip__score', 'aria-hidden': 'true' }, score));
+    h('span', { class: 'visually-hidden' }, scoreLabel),
+    h('span', { class: 'score-chip__score', 'aria-hidden': 'true' }, score),
+    h('span', { class: 'score-chip__name' }, name));
 }

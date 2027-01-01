@@ -1,4 +1,9 @@
 /* The only place for raw values. Primitives first, then semantic roles. Themes remap roles only. */
+@font-face { font-family: Unbounded; font-weight: 900; font-display: swap; src: url(../../../assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Unbounded; font-weight: 900; font-display: swap; src: url(../../../assets/fonts/unbounded-latin-ext-900-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: Rubik; font-weight: 600; font-display: swap; src: url(../../../assets/fonts/rubik-latin-600-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Rubik; font-weight: 600; font-display: swap; src: url(../../../assets/fonts/rubik-latin-ext-600-normal.woff2); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+
 :root {
   /* Primitives */
   --white: #ffffff;
@@ -31,14 +36,23 @@
   --red-950: #3a1a1f;
   --amber-800: #855400;
   --amber-300: #f0c05a;
-  --cyan-700: #0b6584;
-  --cyan-300: #6cc9e8;
-  --cyan-50: #e0eff5;
-  --cyan-950: #10262f;
-  --plum-700: #8b3a86;
-  --plum-300: #e59ce0;
-  --plum-50: #f5e6f3;
-  --plum-950: #2c192c;
+  --grape-900: #1d1038;
+  --cream: #fffaf0;
+  --amber-950: #352105;
+  --amber-900: #201302;
+  --amber-700: #63410d;
+  --amber-500: #d98e00;
+  --amber-400: #ffc53d;
+  --amber-100: #ffe9b8;
+  --orange-600: #ee5316;
+  --orange-400: #ff8547;
+  --violet-950: #1f133d;
+  --violet-900: #10082a;
+  --violet-800: #412a80;
+  --violet-600: #5b2fe0;
+  --violet-400: #8d6bff;
+  --violet-300: #a797ff;
+  --violet-100: #e0d9ff;
 
   /* Colour roles */
   color-scheme: light dark;
@@ -60,11 +74,24 @@
   --color-incorrect: light-dark(var(--red-700), var(--red-300));
   --color-incorrect-surface: light-dark(var(--red-50), var(--red-950));
   --color-warning: light-dark(var(--amber-800), var(--amber-300));
-  --color-player-1: light-dark(var(--cyan-700), var(--cyan-300));
-  --color-player-1-surface: light-dark(var(--cyan-50), var(--cyan-950));
-  --color-player-2: light-dark(var(--plum-700), var(--plum-300));
-  --color-player-2-surface: light-dark(var(--plum-50), var(--plum-950));
-  --color-on-player: light-dark(var(--white), var(--slate-900));
+
+  /* Duel. Each player owns a field, its tiles and a creature; text and solid shapes are shared. */
+  --color-player-1: light-dark(var(--orange-600), var(--orange-400));
+  --color-player-1-surface: light-dark(var(--amber-400), var(--amber-950));
+  --color-player-1-tile: light-dark(var(--cream), var(--amber-700));
+  --color-player-1-edge: light-dark(var(--amber-500), var(--amber-900));
+  --color-player-1-limb: light-dark(var(--amber-100), var(--amber-100));
+  --color-player-2: light-dark(var(--violet-600), var(--violet-400));
+  --color-player-2-surface: light-dark(var(--violet-300), var(--violet-950));
+  --color-player-2-tile: light-dark(var(--cream), var(--violet-800));
+  --color-player-2-edge: light-dark(var(--violet-600), var(--violet-900));
+  --color-player-2-limb: light-dark(var(--violet-100), var(--violet-100));
+  --color-duel-text: light-dark(var(--grape-900), var(--cream));
+  --color-duel-solid: light-dark(var(--grape-900), var(--cream));
+  --color-on-duel-solid: light-dark(var(--cream), var(--grape-900));
+  --color-duel-progress: light-dark(var(--violet-600), var(--amber-400));
+  --color-brand-1: light-dark(var(--violet-600), var(--violet-300));
+  --color-brand-2: light-dark(var(--amber-500), var(--amber-400));
   --color-scrim: rgb(8 10 16 / 0.55);
 
   /* Space */
@@ -79,6 +106,9 @@
   /* Type */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: Unbounded, var(--font-sans);
+  --font-game: Rubik, var(--font-sans);
+  --text-xs: 0.75rem;
   --text-s: 0.875rem;
   --text-m: 1rem;
   --text-l: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
@@ -90,7 +120,8 @@
   --duel-4: 1.625rem;
   --duel-5: 2rem;
   --duel-6: 2.5rem;
-  --duel-display: clamp(4rem, 40cqmin, 12rem);
+  --duel-7: 3.25rem;
+  --duel-display: clamp(6rem, 52cqmin, 20rem);
   --duel-measure: 34ch;
   --leading-tight: 1.25;
   --leading-body: 1.5;
@@ -102,20 +133,24 @@
   --radius-m: 0.75rem;
   --radius-l: 1.25rem;
   --radius-pill: 999px;
+  /* Hand-made corners: no two neighbours are alike. */
+  --radius-pebble-1: 1.5rem 1.75rem 1.375rem 1.875rem;
+  --radius-pebble-2: 1.875rem 1.375rem 1.75rem 1.5rem;
   --border-width: 1px;
   --border-width-strong: 2px;
   --control-height: 3rem;
+  --touch-target: 2.75rem;
   --icon-size: 1.25rem;
   --icon-size-l: 2rem;
   --focus-width: 3px;
   --focus-offset: 2px;
+  --edge-duel: 0.4375rem;
   --edge: 0.25rem; /* Depth of a raised control: its bottom edge, and how far a press travels. */
-  --tile-height: clamp(3rem, 13cqh, 7rem);
+  --tile-height: clamp(3rem, 14cqh, 7.5rem);
   --answer-image-height: clamp(3rem, 16cqh, 9rem);
   --question-image-height: 4rem;
   --key-width: 4rem;
-  --timer-height: 0.5rem;
-  --brand-mark: 2rem;
+  --brand-height: 2.75rem;
   --mascot-width: 10rem;
   --mascot-width-s: 6rem;
   --dialog-width: 30rem;
@@ -130,6 +165,14 @@
   --duration-fast: 120ms; /* Also the answer lock, which must finish within 150 ms (GAME-028). */
   --duration-medium: 220ms;
   --duration-spin: 900ms;
+  --duration-reveal: 280ms; /* Ends before input opens: REVEAL_MS in core/timing.js. */
+  --duration-hop: 560ms;
+  --duration-beat: 1000ms; /* One countdown number, and one urgent second. */
+  --duration-moment: 1100ms; /* Verdict and push. */
+  --duration-idle: 3600ms;
+  /* Springs: a small overshoot for arrivals, a big one for big moments. */
+  --spring: linear(0, 0.36 9%, 0.9 21%, 1.1 30%, 1.13 35%, 1.07 46%, 0.99 60%, 0.985 68%, 1);
+  --boing: linear(0, 0.5 7%, 1.2 17%, 1.3 21%, 1.15 29%, 0.92 39%, 0.9 43%, 1.03 56%, 1.04 61%, 0.99 76%, 1);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Safe areas */

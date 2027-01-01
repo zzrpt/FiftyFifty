@@ -4,6 +4,6 @@ export const FEATURES = Object.freeze({
   app: { minWidth: 320 },
   facing: { minWidth: 360, minHeight: 620 },
   sideTouch: { minWidth: 900, minHeight: 560 },
-  sideKeyboard: { minWidth: 800, minHeight: 480 },
+  sideKeyboard: { minWidth: 800, minHeight: 520 },
   offline: { apis: ['serviceWorker'] },
 });

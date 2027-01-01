@@ -39,10 +39,25 @@ export const SAMPLES = Object.freeze({
     ],
     explanation: 'The metre is the distance light travels in a vacuum in 1/299,792,458 of a second. Earlier definitions used the size of the Earth, then a metal bar, then the wavelength of krypton light. Tying it to the speed of light means that any well-equipped laboratory can reproduce it without a physical object.',
   },
+  math: {
+    prompt: { text: '9 − 4 = ?' },
+    answers: [{ text: '5' }, { text: '4' }, { text: '6' }, { text: '13' }],
+    explanation: '4 + 5 = 9',
+  },
+  mathSix: {
+    prompt: { text: '7 × 8 = ?' },
+    answers: [{ text: '56' }, { text: '54' }, { text: '48' }, { text: '63' }, { text: '64' }, { text: '58' }],
+    explanation: '7 × 8 = 56. Remember it as 5, 6, 7, 8.',
+  },
+  five: {
+    prompt: { text: 'How many legs does a spider have?' },
+    answers: [{ text: '8' }, { text: '6' }, { text: '10' }, { text: '4' }, { text: '12' }],
+    explanation: 'Spiders are arachnids, and arachnids have eight legs. Insects have six.',
+  },
   six: {
-    prompt: { text: 'Which of these is a prime number?' },
-    answers: [{ text: '97' }, { text: '91' }, { text: '87' }, { text: '93' }, { text: '51' }, { text: '57' }],
-    explanation: '97 can only be divided by 1 and itself.',
+    prompt: { text: 'Which city is the capital of Australia?' },
+    answers: [{ text: 'Canberra' }, { text: 'Sydney' }, { text: 'Melbourne' }, { text: 'Brisbane' }, { text: 'Alice Springs' }, { text: 'Adelaide' }],
+    explanation: 'Canberra was built as a compromise between Sydney and Melbourne.',
   },
   image: {
     prompt: { text: 'Whose flag is this?', image: { src: HUNGARY, alt: 'Horizontal stripes: red, white, green' } },

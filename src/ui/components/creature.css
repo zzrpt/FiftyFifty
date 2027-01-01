@@ -1,0 +1,43 @@
+.creature { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.creature__half { --skin: var(--color-player-1); --limb: var(--color-player-1-limb); }
+.creature__half--2 { --skin: var(--color-player-2); --limb: var(--color-player-2-limb); }
+
+.creature__skin { fill: var(--skin); }
+.creature__eye { fill: var(--white); }
+.creature__pupil { fill: var(--grape-900); }
+.creature__mouth, .creature__lids { display: none; fill: none; stroke: var(--grape-900); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.creature__mouth--happy, .creature__mouth--oh { fill: var(--grape-900); }
+.creature__hand { fill: var(--limb); transition: transform var(--duration-medium) var(--spring); }
+.creature__pupils { transform: translate(var(--look-x, 0), var(--look-y, 2px)); transition: transform var(--duration-medium) var(--spring); }
+.creature__eyes { transform-origin: 0 -8px; animation: blink var(--duration-idle) infinite; }
+.creature__half--2 .creature__eyes { animation-delay: calc(var(--duration-idle) * -0.4); }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+
+.creature__arc { fill: none; stroke: var(--color-duel-solid); stroke-width: 8; stroke-linecap: round; visibility: hidden; }
+.creature[data-clock] .creature__arc { visibility: visible; }
+
+/* Moods */
+.creature__body:is([data-mood="calm"], [data-mood="locked"]) .creature__mouth--calm,
+.creature__body[data-mood="sleep"] .creature__mouth--calm,
+.creature__body[data-mood="tense"] .creature__mouth--tense,
+.creature__body:is([data-mood="happy"], [data-mood="cheer"]) .creature__mouth--happy,
+.creature__body[data-mood="oh"] .creature__mouth--oh { display: inline; }
+.creature__body[data-mood="sleep"] .creature__eyes { display: none; }
+.creature__body[data-mood="sleep"] .creature__lids { display: inline; }
+
+/* Locked: no peeking. Both players' creatures do the same, whatever was chosen. */
+.creature--stacked [data-mood="locked"] .creature__hand--start { transform: translate(42px, -28px); }
+.creature--stacked [data-mood="locked"] .creature__hand--end { transform: translate(-42px, -28px); }
+.creature--beside [data-mood="locked"] .creature__hand--start { transform: translate(3px, -70px); }
+.creature--beside [data-mood="locked"] .creature__hand--end { transform: translate(-3px, -70px); }
+
+/* Every squash is centred on the border, where the mask hides the cut. */
+.creature__body { transform-origin: 0 0; }
+.creature__body[data-mood="locked"] { animation: gulp var(--duration-hop) var(--boing); }
+.creature__body[data-mood="cheer"] { animation: cheer var(--duration-hop) ease-in-out infinite; }
+.creature__body[data-mood="happy"] { animation: cheer var(--duration-hop) ease-in-out 2; }
+.creature__body[data-mood="sleep"] { animation: breathe var(--duration-idle) ease-in-out infinite; }
+@keyframes gulp { 30% { transform: scale(1.14, 0.84); } }
+@keyframes cheer { 0%, 100% { transform: scale(1.1, 0.9); } 45% { transform: scale(0.95, 1.2); } }
+@keyframes breathe { 50% { transform: scale(1.04, 0.95); } }
