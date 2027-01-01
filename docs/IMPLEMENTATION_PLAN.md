@@ -6,7 +6,7 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 
 | Release | Name | You can try | Status |
 |---|---|---|---|
-| 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Next |
+| 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Built; to publish and try on devices |
 | 0.2 | Arena prototype | All duel layouts with sample questions | |
 | 0.3 | First duel | A complete match with built-in quizzes | |
 | 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | |
@@ -218,3 +218,4 @@ One row per finished step: what shipped, what was verified, what moved.
 
 | Date | Release | Done | Verified | Deviations |
 |---|---|---|---|---|
+| 2027-01-01 | 0.1 | Skeleton, tokens and themes, components, EN/HU/pseudo, navigation, Settings, fallback and capability registry, UI lab, publish workflow | Core and contrast tests; UI tests in Chrome (AC-54–56, subpath, `file://`, 320 px, 200% text); one `ux-auditor` run, its three defects fixed | Not yet published or tried on real devices, Safari or Firefox; O-007 and the Service Worker part of O-009 stay open until then |

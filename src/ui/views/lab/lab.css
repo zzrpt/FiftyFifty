@@ -1,0 +1,116 @@
+.lab { gap: var(--space-6); }
+
+.lab__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-block-start: var(--space-5);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.lab__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.lab__frame {
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.lab__sample[data-width="320"] { width: min(320px, 100%); }
+.lab__sample[data-width="390"] { width: min(390px, 100%); }
+
+.lab__poses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: end;
+  justify-items: center;
+}
+
+.lab__pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.keypad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.keypad__keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 4rem));
+  justify-content: center;
+  width: 100%;
+  grid-template-areas: ". up ." "left down right" "commit commit commit";
+  gap: var(--space-2);
+}
+
+.keycap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--space-1);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  font-weight: var(--weight-medium);
+}
+
+.keycap--up { grid-area: up; }
+.keycap--left { grid-area: left; }
+.keycap--down { grid-area: down; }
+.keycap--right { grid-area: right; }
+.keycap--commit { grid-area: commit; }
+
+.keycap[data-active] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.keypad__summary { align-items: center; }
+
+.touchpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 12rem;
+  border-style: solid;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touchpad[data-active] {
+  border-color: var(--color-action);
+  background: var(--color-action-surface);
+}
+
+.lab__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+
+.safe-probe {
+  position: fixed;
+  visibility: hidden;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}

@@ -1,0 +1,116 @@
+/* The only place for raw values. Primitives first, then semantic roles. Themes remap roles only. */
+:root {
+  /* Primitives */
+  --white: #ffffff;
+  --sand-50: #f5f5f1;
+  --sand-100: #ecece6;
+  --sand-300: #d6d7cf;
+  --slate-400: #7b818d;
+  --slate-500: #6d768a;
+  --slate-600: #505767;
+  --slate-300: #a9b0c0;
+  --slate-700: #2e3544;
+  --slate-800: #1a1f29;
+  --slate-900: #12151d;
+  --slate-950: #0c0f15;
+  --ink: #1a1d26;
+  --mist: #eceef3;
+  --indigo-700: #3443b8;
+  --indigo-800: #283490;
+  --indigo-300: #a3b0ff;
+  --indigo-200: #c0c9ff;
+  --indigo-50: #e9ebfb;
+  --indigo-950: #222950;
+  --green-700: #1d6b3a;
+  --green-300: #72d39a;
+  --green-50: #e2f2e6;
+  --green-950: #142e1f;
+  --red-700: #b0262f;
+  --red-300: #ff9ea4;
+  --red-50: #fbe7e8;
+  --red-950: #3a1a1f;
+  --amber-800: #855400;
+  --amber-300: #f0c05a;
+  --cyan-700: #0b6584;
+  --cyan-300: #6cc9e8;
+  --plum-700: #8b3a86;
+  --plum-300: #e59ce0;
+
+  /* Colour roles */
+  color-scheme: light dark;
+  --color-bg: light-dark(var(--sand-50), var(--slate-900));
+  --color-surface: light-dark(var(--white), var(--slate-800));
+  --color-surface-sunken: light-dark(var(--sand-100), var(--slate-950));
+  --color-text: light-dark(var(--ink), var(--mist));
+  --color-text-muted: light-dark(var(--slate-600), var(--slate-300));
+  --color-border: light-dark(var(--sand-300), var(--slate-700));
+  --color-border-strong: light-dark(var(--slate-400), var(--slate-500));
+  --color-action: light-dark(var(--indigo-700), var(--indigo-300));
+  --color-action-hover: light-dark(var(--indigo-800), var(--indigo-200));
+  --color-action-surface: light-dark(var(--indigo-50), var(--indigo-950));
+  --color-on-action: light-dark(var(--white), var(--slate-900));
+  --color-correct: light-dark(var(--green-700), var(--green-300));
+  --color-correct-surface: light-dark(var(--green-50), var(--green-950));
+  --color-incorrect: light-dark(var(--red-700), var(--red-300));
+  --color-incorrect-surface: light-dark(var(--red-50), var(--red-950));
+  --color-warning: light-dark(var(--amber-800), var(--amber-300));
+  --color-player-1: light-dark(var(--cyan-700), var(--cyan-300));
+  --color-player-2: light-dark(var(--plum-700), var(--plum-300));
+  --color-scrim: rgb(8 10 16 / 0.55);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2.125rem);
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+  --weight-medium: 500;
+  --weight-bold: 650;
+
+  /* Shape and size */
+  --radius-s: 0.5rem;
+  --radius-m: 0.75rem;
+  --radius-l: 1.25rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --control-height: 3rem;
+  --icon-size: 1.25rem;
+  --content-width: 72rem;
+  --reading-width: 40rem;
+  --shadow-raised: 0 0.5rem 2rem rgb(8 10 16 / 0.18);
+
+  /* Layers and motion */
+  --z-bar: 10;
+  --duration-fast: 120ms;
+  --duration-medium: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-medium: 0ms;
+  }
+}

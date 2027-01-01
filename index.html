@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A local duel quiz for two players on one device.">
+  <title>FiftyFifty</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/ui/styles/tokens.css">
+  <link rel="stylesheet" href="src/ui/styles/base.css">
+  <link rel="stylesheet" href="src/ui/components/button.css">
+  <link rel="stylesheet" href="src/ui/components/segmented.css">
+  <link rel="stylesheet" href="src/ui/components/answer.css">
+  <link rel="stylesheet" href="src/ui/components/player-badge.css">
+  <link rel="stylesheet" href="src/ui/components/sheet.css">
+  <link rel="stylesheet" href="src/ui/components/fallback.css">
+  <link rel="stylesheet" href="src/ui/views/shell/shell.css">
+  <link rel="stylesheet" href="src/ui/views/lab/lab.css">
+  <script src="src/boot.js"></script>
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="boot-failure" class="boot-failure" role="alert" hidden>
+    <div data-reason="file" data-lang="en" lang="en" hidden>
+      <h1>FiftyFifty cannot run from a file</h1>
+      <p>Open it from a web address instead: the published site, or a local server such as <code>npm start</code>.</p>
+    </div>
+    <div data-reason="file" data-lang="hu" lang="hu" hidden>
+      <h1>A FiftyFifty nem futtatható fájlból</h1>
+      <p>Nyisd meg webcímről: a közzétett oldalról vagy egy helyi szerverről, például <code>npm start</code>.</p>
+    </div>
+    <div data-reason="browser" data-lang="en" lang="en" hidden>
+      <h1>This browser is too old for FiftyFifty</h1>
+      <p>Update it, or use a current version of Chrome, Edge, Firefox or Safari.</p>
+    </div>
+    <div data-reason="browser" data-lang="hu" lang="hu" hidden>
+      <h1>Ez a böngésző túl régi a FiftyFifty futtatásához</h1>
+      <p>Frissítsd, vagy használd a Chrome, Edge, Firefox vagy Safari aktuális verzióját.</p>
+    </div>
+    <div data-reason="load" data-lang="en" lang="en" hidden>
+      <h1>FiftyFifty could not start</h1>
+      <p>Check your connection and reload the page.</p>
+    </div>
+    <div data-reason="load" data-lang="hu" lang="hu" hidden>
+      <h1>A FiftyFifty nem tudott elindulni</h1>
+      <p>Ellenőrizd a kapcsolatot, és töltsd újra az oldalt.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="boot-failure">
+      <div lang="en">
+        <h1>FiftyFifty needs JavaScript</h1>
+        <p>Turn JavaScript on for this site and reload.</p>
+      </div>
+      <div lang="hu">
+        <h1>A FiftyFifty JavaScriptet igényel</h1>
+        <p>Engedélyezd a JavaScriptet ezen az oldalon, és töltsd újra.</p>
+      </div>
+    </div>
+  </noscript>
+</body>
+</html>

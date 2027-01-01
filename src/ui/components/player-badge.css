@@ -1,0 +1,11 @@
+.player-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: var(--weight-bold);
+}
+
+.player-badge .icon { fill: currentColor; }
+.player-badge--1 .icon { color: var(--color-player-1); }
+.player-badge--2 .icon { color: var(--color-player-2); }

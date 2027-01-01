@@ -1,0 +1,123 @@
+/* Scrolling to a focused control stops short of the sticky bars. */
+html { scroll-padding-block: calc(var(--control-height) + var(--space-6) + var(--safe-top)) calc(var(--control-height) + var(--space-6) + var(--safe-bottom)); }
+
+/* Phones: brand and settings on top, destinations at the bottom within thumb reach. */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "brand settings" "main main" "nav nav";
+  min-height: 100dvh;
+}
+
+.app__brand,
+.app__settings {
+  background: var(--color-bg);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+}
+
+.app__brand {
+  grid-area: brand;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  padding-block-start: calc(var(--space-2) + var(--safe-top));
+  padding-inline-start: calc(var(--space-4) + var(--safe-left));
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-l);
+  text-decoration: none;
+}
+
+.app__brand img { width: 2rem; height: 2rem; }
+
+/* With large text there is no room for the name beside the mark; it stays readable to assistive technology. */
+@container (max-width: 9rem) {
+  .app__brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.app__settings {
+  grid-area: settings;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  padding-block-start: calc(var(--space-2) + var(--safe-top));
+  padding-inline-end: calc(var(--space-3) + var(--safe-right));
+}
+
+.app__nav {
+  grid-area: nav;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2) calc(var(--space-3) + var(--safe-right)) calc(var(--space-2) + var(--safe-bottom)) calc(var(--space-3) + var(--safe-left));
+  background: var(--color-surface);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.app__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1);
+  border-radius: var(--radius-m);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-align: center;
+  text-decoration: none;
+}
+
+.app__link[aria-current="page"] {
+  background: var(--color-action-surface);
+  color: var(--color-text);
+}
+
+.app__main {
+  grid-area: main;
+  width: 100%;
+  max-width: var(--content-width);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--space-4) calc(var(--space-4) + var(--safe-right)) var(--space-6) calc(var(--space-4) + var(--safe-left));
+}
+
+@media (min-width: 45rem), (orientation: landscape) and (max-height: 30rem) {
+  .app {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "brand nav settings" "main main main";
+  }
+
+  .app__nav {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    justify-content: start;
+    grid-auto-columns: auto;
+    align-items: center;
+    padding: var(--space-2);
+    padding-block-start: calc(var(--space-2) + var(--safe-top));
+    background: var(--color-bg);
+    border: 0;
+  }
+}

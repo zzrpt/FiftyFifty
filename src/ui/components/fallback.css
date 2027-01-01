@@ -1,0 +1,27 @@
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--reading-width);
+  min-width: 0;
+}
+
+.fallback__mascot { align-self: center; }
+
+.fallback ul { padding-inline-start: var(--space-5); }
+
+.mascot { display: block; width: min(100%, 10rem); height: auto; }
+
+.empty-state {
+  align-items: center;
+  margin-inline: auto;
+  max-width: var(--reading-width);
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+@media (max-height: 30rem) {
+  .empty-state { gap: var(--space-2); padding-block: 0; }
+  .empty-state .mascot { width: 6rem; }
+}

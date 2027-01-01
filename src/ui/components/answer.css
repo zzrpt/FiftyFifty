@@ -1,0 +1,61 @@
+/* Every state keeps the same border width and reserves the mark, so nothing shifts. */
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--icon-size);
+  grid-template-areas: "text mark" "note mark";
+  align-content: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.answer__text { grid-area: text; font-size: var(--text-l); line-height: var(--leading-tight); hyphens: auto; }
+.answer__note { grid-area: note; min-height: 1lh; font-size: var(--text-s); color: var(--color-text-muted); }
+.answer__mark { grid-area: mark; align-self: center; width: var(--icon-size); height: var(--icon-size); }
+
+@media (hover: hover) {
+  .answer:not(:disabled):hover { background: var(--color-surface-sunken); }
+}
+
+.answer:active:not(:disabled),
+.answer[data-state="pressed"] { transform: scale(0.98); background: var(--color-surface-sunken); }
+
+.answer[data-state="highlighted"] {
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 var(--border-width-strong) var(--color-action);
+}
+
+.answer[data-state="selected"],
+.answer[data-state="locked"] {
+  border-color: var(--color-action);
+  background: var(--color-action-surface);
+}
+
+.answer[data-state="correct"] {
+  border-color: var(--color-correct);
+  background: var(--color-correct-surface);
+}
+
+.answer[data-state="incorrect"] {
+  border-color: var(--color-incorrect);
+  border-style: dashed;
+  background: var(--color-incorrect-surface);
+}
+
+.answer[data-state="correct"] .answer__mark { color: var(--color-correct); }
+.answer[data-state="incorrect"] .answer__mark { color: var(--color-incorrect); }
+
+.answer:disabled { cursor: default; }
+
+.answer[data-state="disabled"] {
+  border-style: dashed;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
