@@ -7,7 +7,7 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 | Release | Name | You can try | Status |
 |---|---|---|---|
 | 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Published; to try on devices |
-| 0.2 | Arena prototype | All duel layouts with sample questions | |
+| 0.2 | Arena prototype | All duel layouts with sample questions | Built; waiting for device tests and approval of the look |
 | 0.3 | First duel | A complete match with built-in quizzes | |
 | 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | |
 | 0.5 | Feel | Motion, sound, mascot | |
@@ -221,3 +221,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-01 | Before 0.1 | Project instructions, skills, `ux-auditor` agent; requirements 2.0 (D-001–D-024); git repository; this plan (D-025–D-027); temporary mascot art and UX-018 (D-028) | Product owner signed off requirements 2.0 | `input/` deleted after sign-off |
 | 2027-01-01 | 0.1 | Skeleton, tokens and themes, components, EN/HU/pseudo, navigation, Settings, fallback and capability registry, UI lab, publish workflow | Core and contrast tests; UI tests in Chrome (AC-54–56, subpath, `file://`, 320 px, 200% text); one `ux-auditor` run, its three defects fixed | Not yet published or tried on real devices, Safari or Firefox; O-007 and the Service Worker part of O-009 stay open until then |
 | 2027-01-01 | 0.1 | Published to GitHub Pages. Fixed `src/input/` being ignored by the `input/` rule, so it was never committed; added a test for ignored files | CI green; clean-clone run; live lab loads in Chrome without errors | Real devices, Safari and Firefox still untried |
+| 2027-01-01 | 0.2 | Duel tokens, tactile components, arena prototype in three layouts with every match screen, minimum sizes, navigation map; skills and agent updated (D-029–D-031). Fixed the brand name missing on wide screens (0.1) | 13 core and 34 UI tests in Chrome, including every screen at its minimum size in three languages; one `ux-auditor` run, its six defects fixed and tested | Started before the 0.1 device tests, with the product owner's go-ahead. The clickable arena replaces static wireframes |

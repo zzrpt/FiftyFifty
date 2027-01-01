@@ -1,9 +1,10 @@
 /**
- * Touch and pen answering: a tap counts on release inside the same target, and sliding off cancels (INP-001–003).
+ * Touch and pen taps in a match. Browsers send no click while another finger is down, so panels cannot rely on it.
+ * A tap counts on release inside the same target, and sliding off cancels (INP-001–003).
  * Every pointer is tracked separately, so one player never affects the other.
  * @param {HTMLElement} root
  * @param {string} selector targets inside `root`
- * @param {{onTap: (target: Element, at: number) => void, onMouse?: () => void}} handlers
+ * @param {{onTap: (target: Element, at: number) => void, onMouse?: (target: Element) => void}} handlers
  * @returns {() => void} detach
  */
 export function attachTaps(root, selector, { onTap, onMouse }) {
@@ -25,7 +26,7 @@ export function attachTaps(root, selector, { onTap, onMouse }) {
     const target = event.target.closest(selector);
     if (!target || target.disabled) return;
     if (event.pointerType === 'mouse') {
-      onMouse?.();
+      onMouse?.(target);
       return;
     }
     active.set(event.pointerId, { target, inside: true });

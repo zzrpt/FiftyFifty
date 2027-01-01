@@ -32,6 +32,7 @@ const pairs = [
   ['bg', 'warning', 4.5],
   ['on-action', 'action', 4.5],
   ['on-action', 'action-hover', 4.5],
+  ['on-action', 'action-progress', 4.5],
   ['correct', 'correct-surface', 3],
   ['incorrect', 'incorrect-surface', 3],
   // Non-text: control boundaries and player shapes.

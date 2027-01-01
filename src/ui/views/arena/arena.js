@@ -14,7 +14,7 @@ const DURATION = { countdown: 3000, question: 15000, sudden: 15000, result: 1000
 const STOPPED_AT = { countdown: 3000, question: 11000, sudden: 11000, result: 6000 };
 
 // Type steps down first, then answers rearrange (LAY-006). Last resorts, in this order:
-// the explanation scrolls, the point breakdown is left out, and words break anywhere.
+// the explanation scrolls, the point breakdown or key picture is left out, and words break anywhere.
 const ARRANGEMENTS = [2, 1].flatMap((columns) => [6, 5, 4, 3, 2, 1, 0].map((step) => ({ step, columns })));
 const CANDIDATES = [
   ...ARRANGEMENTS,
@@ -58,6 +58,7 @@ export function arenaView(context) {
 
   function buildScene(state) {
     const keyboard = state.setup === 'sideKeyboard';
+    const paused = ['pause', 'interrupted'].includes(state.screen);
     const shownAt = performance.now();
     const dispatch = (action) => {
       if (scene !== self) return;
@@ -90,24 +91,29 @@ export function arenaView(context) {
           if (highlight !== null) dispatch({ type: 'commit', player, answerId: screen.highlighted(highlight) });
           else if (choice === null) screen.hint(t('arena.hint.direction'));
         }
-      }, () => !controlsOpen()));
+      }, () => !controlsOpen() && !(paused && document.activeElement?.matches('.strip .button:focus-visible'))));
     }
 
     for (const player of [1, 2]) {
       const { element, screen } = panels[player];
-      if (!screen.highlighted) continue;
       const commit = (tile) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer });
-      const mouse = () => { if (arena.get().players[player].choice === null) screen.hint(t(keyboard ? 'arena.hint.keys' : 'arena.hint.mouse')); };
+      const explainMouse = (target) => {
+        if (!screen.highlighted || !target.closest('.answer') || arena.get().players[player].choice !== null) return;
+        screen.hint(t(keyboard ? 'arena.hint.keys' : 'arena.hint.mouse'));
+      };
       if (keyboard) {
-        element.addEventListener('pointerup', (event) => { if (event.target.closest('.answer')) mouse(); });
-      } else {
-        detach.push(attachTaps(element, '.answer', { onTap: commit, onMouse: mouse }));
-        // A click without a pointer comes from a focused tile or assistive technology.
-        element.addEventListener('click', (event) => {
-          const tile = event.target.closest('.answer');
-          if (tile && event.detail === 0 && event.pointerType !== 'touch') commit(tile);
-        });
+        element.addEventListener('pointerup', (event) => explainMouse(event.target));
+        continue;
       }
+      detach.push(attachTaps(element, '.answer, .button:not(.hold)', {
+        onTap: (target) => (target.matches('.answer') ? commit(target) : target.click()),
+        onMouse: explainMouse,
+      }));
+      // A click without a pointer comes from a focused tile or assistive technology.
+      element.addEventListener('click', (event) => {
+        const tile = event.target.closest('.answer');
+        if (tile && event.detail === 0) commit(tile);
+      });
     }
 
     const self = {
@@ -122,8 +128,8 @@ export function arenaView(context) {
         const total = DURATION[state.screen];
         if (!total) return;
         const running = state.timers === 'running';
-        const left = running ? total : STOPPED_AT[state.screen];
-        const deadline = performance.now() + left;
+        const deadline = running ? arena.deadline(total) : 0;
+        const left = running ? Math.max(0, deadline - performance.now()) : STOPPED_AT[state.screen];
         both.forEach((panel) => {
           panel.run(left, running);
           panel.tick(left);
@@ -156,6 +162,7 @@ export function arenaView(context) {
 
   function mount() {
     const state = arena.get();
+    const wasPlaying = scene && !scene.fallback && scene.stage === state.stage;
     scene?.destroy();
     surface.dataset.setup = state.setup;
     const { ok, missing } = needsOf(state.setup);
@@ -165,6 +172,7 @@ export function arenaView(context) {
       scene.destroy();
       scene = buildFallback([{ kind: 'content', fix: 'content' }]);
     }
+    if (scene.fallback && wasPlaying) arena.dispatch({ type: 'interrupt' });
     scene.startClock?.();
   }
 

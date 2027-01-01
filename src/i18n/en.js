@@ -32,7 +32,7 @@ export default {
   'fallback.width': 'It needs an area at least {need} px wide.',
   'fallback.height': 'It needs an area at least {need} px tall.',
   'fallback.api': 'This browser does not offer {feature} here.',
-  'fallback.content': 'This question does not fit here at a readable size.',
+  'fallback.content': 'This does not fit here at a readable size.',
   'fallback.fix.rotate': 'Rotate your device.',
   'fallback.fix.enlarge': 'Enlarge the window or reduce the zoom.',
   'fallback.fix.device': 'Use a device with a larger screen.',

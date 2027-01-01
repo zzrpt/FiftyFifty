@@ -5,11 +5,12 @@ import { attachHold } from '../../input/hold.js';
 /**
  * A control that acts after being held, with visible progress. Releasing early does nothing.
  * @param {{label: string, duration: number, onDone: () => void, iconName?: string, iconOnly?: boolean,
- *   variant?: 'primary'|'secondary'|'quiet', focusKey?: string, keys?: boolean}} config
- * @returns {{element: HTMLElement, start: () => void, cancel: () => void, setDone: (label: string) => void, destroy: () => void}}
+ *   variant?: 'primary'|'secondary'|'quiet', focusKey?: string, keys?: boolean, onBlocked?: () => void}} config
+ * @returns {{element: HTMLElement, start: () => void, cancel: () => void, setDone: (label: string) => void,
+ *   setBlocked: (blocked: boolean) => void, destroy: () => void}}
  *   `start` and `cancel` let a mapped key drive the same hold
  */
-export function holdButton({ label, duration, onDone, iconName, iconOnly = false, variant = 'secondary', focusKey, keys }) {
+export function holdButton({ label, duration, onDone, iconName, iconOnly = false, variant = 'secondary', focusKey, keys, onBlocked }) {
   const text = h('span', { class: iconOnly ? 'visually-hidden' : 'hold__label' }, label);
   const fill = h('span', { class: 'hold__fill', 'aria-hidden': 'true' });
   const element = h('button', {
@@ -19,6 +20,7 @@ export function holdButton({ label, duration, onDone, iconName, iconOnly = false
   }, fill, iconName && icon(iconName), text);
   let progress = null;
   let done = false;
+  let blocked = false;
 
   const cancel = () => {
     progress?.cancel();
@@ -26,7 +28,11 @@ export function holdButton({ label, duration, onDone, iconName, iconOnly = false
     element.removeAttribute('data-pressed');
   };
   const start = () => {
-    if (progress || done || element.disabled) return;
+    if (progress || done) return;
+    if (blocked) {
+      onBlocked?.();
+      return;
+    }
     element.setAttribute('data-pressed', '');
     progress = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration });
     progress.onfinish = () => {
@@ -40,6 +46,13 @@ export function holdButton({ label, duration, onDone, iconName, iconOnly = false
     element,
     start,
     cancel,
+    /** Unavailable, but still able to say why when it is tried. */
+    setBlocked(next) {
+      blocked = next;
+      element.toggleAttribute('data-blocked', next);
+      if (next) element.setAttribute('aria-disabled', 'true');
+      else element.removeAttribute('aria-disabled');
+    },
     setDone(doneLabel) {
       if (done) return;
       done = true;

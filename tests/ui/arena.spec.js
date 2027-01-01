@@ -155,3 +155,53 @@ test('lab controls change the state, keep their own arrow keys, and close with B
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'UI lab' })).toBeVisible();
 });
+
+test('touch: overlapping Continue taps from both players count (INP-002, GAME-054)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open(page, { setup: 'facing', screen: 'result' });
+  const buttons = [1, 2].map((player) => panel(page, player).getByRole('button', { name: 'Continue' }));
+  await page.waitForTimeout(650);
+  await pointer(buttons[0], 'pointerdown', 1);
+  await pointer(buttons[1], 'pointerdown', 2);
+  await pointer(buttons[0], 'pointerup', 1);
+  await expect(panel(page, 1).getByText('Waiting for the other player')).toBeVisible();
+  await pointer(buttons[1], 'pointerup', 2);
+  await expect(page.getByText('Round 4 of 6').last()).toBeVisible();
+});
+
+test('redrawing keeps the clock, and losing the minimum size voids the round (GAME-029, 070)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open(page, { setup: 'facing', screen: 'question', timers: 'running' });
+  const seconds = async () => Number(await panel(page, 1).locator('.timer__seconds').textContent());
+  await expect.poll(seconds).toBeLessThan(14);
+  await page.evaluate(() => window.dispatchEvent(new Event('languagechange')));
+  expect(await seconds()).toBeLessThan(14);
+
+  await page.setViewportSize({ width: 664, height: 390 });
+  await expect(page.getByText('Rotate your device.').or(page.getByText('Enlarge the window'))).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
+});
+
+test('200% text: a desktop can still get ready (LAY-006)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./#/lab');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=ready'; });
+  await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
+});
+
+test('pauses: the match says when none are left, and Leave works by keyboard (GAME-061)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await open(page, { setup: 'sideKeyboard', screen: 'pause', timers: 'running' });
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('Enter');
+  await expect(page.getByRole('heading', { name: 'Which planet' })).toHaveCount(2, { timeout: 6000 });
+  await page.keyboard.press('KeyP');
+  await expect(page.locator('.strip__label--1')).toHaveText('No pauses left');
+
+  await open(page, { setup: 'sideKeyboard', screen: 'pause' });
+  while (!(await page.getByRole('button', { name: 'Leave match' }).evaluate((element) => element === document.activeElement))) await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'UI lab' })).toBeVisible();
+});

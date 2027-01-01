@@ -17,3 +17,5 @@
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
+
+.button--primary .hold__fill { background: var(--color-action-progress); opacity: 1; }

@@ -2,7 +2,7 @@
 
 A duel quiz for two players on one device. Vanilla HTML, CSS and JavaScript; no build step, no runtime dependencies, nothing sent anywhere.
 
-Release 0.1 is the foundation and a UI lab (`#/lab`). The game itself arrives in later releases: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+So far there is a UI lab (`#/lab`) and a clickable prototype of the duel (`#/arena`). The game itself arrives in later releases: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 ## Run
 

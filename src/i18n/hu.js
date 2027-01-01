@@ -32,7 +32,7 @@ export default {
   'fallback.width': 'Legalább {need} px széles terület kell hozzá.',
   'fallback.height': 'Legalább {need} px magas terület kell hozzá.',
   'fallback.api': 'Ez a böngésző itt nem kínálja ezt: {feature}.',
-  'fallback.content': 'Ez a kérdés olvasható méretben nem fér el itt.',
+  'fallback.content': 'Ez olvasható méretben nem fér el itt.',
   'fallback.fix.rotate': 'Fordítsd el az eszközt.',
   'fallback.fix.enlarge': 'Növeld az ablak méretét, vagy csökkentsd a nagyítást.',
   'fallback.fix.device': 'Használj nagyobb képernyőjű eszközt.',

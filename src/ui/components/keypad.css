@@ -1,6 +1,6 @@
 .keypad__keys {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 4rem));
+  grid-template-columns: repeat(3, minmax(0, var(--key-width)));
   justify-content: center;
   width: 100%;
   grid-template-areas: ". up ." "left down right" "commit commit commit";

@@ -43,10 +43,11 @@ function afterResult(state) {
   return nextRound(state);
 }
 
+const nextSample = (state) => SAMPLE_NAMES[(SAMPLE_NAMES.indexOf(state.sample) + 1) % SAMPLE_NAMES.length];
+
 function nextRound(state) {
   if (state.round >= state.rounds) return enter(state, state.scores[1] === state.scores[2] ? 'tie' : 'final');
-  const sample = SAMPLE_NAMES[(SAMPLE_NAMES.indexOf(state.sample) + 1) % SAMPLE_NAMES.length];
-  return enter(state, 'question', { round: state.round + 1, sample });
+  return enter(state, 'question', { round: state.round + 1, sample: nextSample(state) });
 }
 
 /** Jumps to a screen with plausible values. */
@@ -108,6 +109,10 @@ export function reduceDemo(state, action) {
       if (state.screen === 'result' && state.pausesLeft > 0) return afterResult({ ...state, pausePending: true });
       if (state.screen !== 'question' || (state.pausesLeft === 0 && !state.pausePending)) return state;
       return { ...state, pausePending: !state.pausePending };
+    // Losing the minimum size voids an unresolved round and replaces its question (GAME-070).
+    case 'interrupt':
+      if (!isQuestion(state) && state.screen !== 'countdown') return state;
+      return enter(state, 'interrupted', { sample: nextSample(state), pausePending: false });
     case 'elapsed':
       if (action.stage !== state.stage) return state;
       if (state.screen === 'countdown') return enter(state, 'question');
@@ -121,6 +126,7 @@ export function reduceDemo(state, action) {
 export function createDemo(setup) {
   let state = defaults(setup);
   const listeners = new Set();
+  let clock = { stage: null, deadline: 0 };
   return {
     get: () => state,
     dispatch(action) {
@@ -128,6 +134,11 @@ export function createDemo(setup) {
       if (next === state) return;
       state = next;
       listeners.forEach((listener) => listener(state));
+    },
+    /** One deadline per stage, so redrawing it, for example in another language, gives no extra time. */
+    deadline(total) {
+      if (clock.stage !== state.stage) clock = { stage: state.stage, deadline: performance.now() + total };
+      return clock.deadline;
     },
     subscribe(listener) {
       listeners.add(listener);

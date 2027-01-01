@@ -15,7 +15,7 @@ src/
   app/        bootstrap, router, service wiring
   core/       pure logic: game, scoring, timing, math, content (parse/validate)
   platform/   storage, sync, audio, fullscreen, files
-  input/      keyboard, pointer-hold, touch adapters emitting intents
+  input/      keyboard, taps, hold and pointer adapters emitting intents
   i18n/       runtime and locale dictionaries
   ui/
     components/
@@ -31,6 +31,7 @@ assets/  quizzes/  tests/  docs/
 ## Rules
 
 - One explicit game state machine. Views render state and dispatch intents; they hold no rules.
+- Until release 0.3, `views/arena/demo.js` stands in for that machine. Replace it; do not grow rules in it.
 - One player-panel component, instantiated twice. Layout modes change composition, not components.
 - A future computer opponent or second window is just another source of player intents. Do not assume a player is human or local to this window.
 - Native ES modules, named exports, no global state, no circular imports.

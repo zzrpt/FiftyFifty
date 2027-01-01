@@ -22,6 +22,7 @@
 }
 
 @media (max-height: 30rem) {
+  .fallback .mascot { width: var(--mascot-width-s); }
   .empty-state { gap: var(--space-2); padding-block: 0; }
   .empty-state .mascot { width: var(--mascot-width-s); }
 }

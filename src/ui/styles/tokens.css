@@ -53,6 +53,7 @@
   --color-action-hover: light-dark(var(--indigo-800), var(--indigo-200));
   --color-action-surface: light-dark(var(--indigo-50), var(--indigo-950));
   --color-on-action: light-dark(var(--white), var(--slate-900));
+  --color-action-progress: light-dark(var(--indigo-950), var(--indigo-50));
   --color-action-edge: light-dark(var(--indigo-800), var(--indigo-700));
   --color-correct: light-dark(var(--green-700), var(--green-300));
   --color-correct-surface: light-dark(var(--green-50), var(--green-950));
@@ -112,6 +113,7 @@
   --tile-height: clamp(3rem, 13cqh, 7rem);
   --answer-image-height: clamp(3rem, 16cqh, 9rem);
   --question-image-height: 4rem;
+  --key-width: 4rem;
   --timer-height: 0.5rem;
   --brand-mark: 2rem;
   --mascot-width: 10rem;

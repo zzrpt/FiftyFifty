@@ -169,7 +169,7 @@
 .panel__points { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-variant-numeric: tabular-nums; }
 .panel__points .muted,
 .panel__caption { font-size: var(--text-s); }
-.panel__body[data-brief] .panel__points .muted { display: none; }
+.panel__body[data-brief] :is(.panel__points .muted, .keypad__keys, .mascot) { display: none; }
 .panel__points strong { font-size: var(--type-answer); }
 .panel__reveals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
 .panel__reveal { display: grid; grid-template-rows: auto 1fr; gap: var(--space-1); min-width: 0; }
