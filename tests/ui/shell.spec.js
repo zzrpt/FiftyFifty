@@ -79,6 +79,16 @@ test('following the lab link from the panel leaves no panel in history', async (
   await expect(panel(page)).toBeHidden();
 });
 
+test('a touch browser without fullscreen is told how to add the app to the Home Screen (PLT-024, UX-023)', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined; });
+  await page.goto('./#/play');
+  await expect(page.getByText('Add to Home Screen')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await context.close();
+});
+
 test('key test reports simultaneous keys from both players and stops with Escape', async ({ page }) => {
   await page.goto('./#/lab');
   await page.getByRole('button', { name: 'Start key test' }).press('Enter');

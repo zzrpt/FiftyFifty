@@ -7,7 +7,7 @@
 | PLT-001 | M | Vanilla HTML, CSS and JavaScript ES modules, no build step, no runtime packages, no external fonts, scripts, images or services. |
 | PLT-002 | M | Runs on a GitHub Pages project subpath over HTTPS and on localhost. `file://` is not supported and shows a static explanation. |
 | PLT-003 | M | Logic for scoring, timing, math, parsing and validation is independent of the DOM, receives clock and randomness as inputs, and is covered by tests. |
-| PLT-004 | M | Automated tests cover the acceptance scenarios where practical, including the 200 ms boundary, conversion math, duplicate answers, accented text, ZIP round trip, and missing or unused translation keys. |
+| PLT-004 | M | Automated tests cover the acceptance scenarios where practical, including the First and sudden-death timing boundaries, conversion math, duplicate answers, accented text, ZIP round trip, and missing or unused translation keys. |
 | PLT-005 | M | All paths are relative, routing uses the URL hash, and the published root contains `.nojekyll`. |
 
 ## Supported browsers

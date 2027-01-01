@@ -17,6 +17,7 @@ export default {
   'play.quiz': 'Quiz',
   'play.setup': 'Play setup',
   'play.start': 'Start duel',
+  'play.addToHomeScreen': 'This browser cannot go full screen. To play without browser bars, tap Share, then Add to Home Screen, and open FiftyFifty from there.',
   'play.loadFailed': 'The built-in quizzes could not be loaded.',
   'play.setupUnavailable': 'Unavailable on this screen',
   'play.sizeWarning': 'This screen is too small for a two-player match. Enlarge the window or rotate the device.',

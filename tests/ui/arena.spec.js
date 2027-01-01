@@ -205,11 +205,11 @@ What is correct?
     await expect(page.locator('.panel__body[data-screen="question"]')).toHaveCount(2, { timeout: 5000 });
     await expect(page.locator('.arena[data-live]')).toBeVisible({ timeout: 5000 });
   };
-  const finish = async () => {
+  const finish = async (screen) => {
     await page.waitForTimeout(650);
     await page.keyboard.press('ShiftLeft');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.panel__body[data-screen="tie"]')).toHaveCount(2);
+    await expect(page.locator(`.panel__body[data-screen="${screen}"]`)).toHaveCount(2);
   };
   const highlight = async (player, text) => {
     const index = await panel(page, player).locator('.answer').evaluateAll(
@@ -229,9 +229,10 @@ What is correct?
   await page.keyboard.press('ShiftLeft');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Correct!' })).toHaveCount(2);
-  await expect(page.locator('.panel__points strong')).toHaveText(['+1 point', '+1 point']);
-  await expect(page.locator('.panel__earned')).toHaveText(['Correct', 'Correct']);
-  await finish();
+  // Panel 2 comes first in the page. Player 1 locked first.
+  await expect(page.locator('.panel__points strong')).toHaveText(['+1 point', '+2 points']);
+  await expect(page.locator('.panel__earned')).toHaveText(['Correct', 'Correct · First']);
+  await finish('final');
 
   await panel(page, 1).getByRole('button', { name: 'Rematch' }).click();
   await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
@@ -243,7 +244,7 @@ What is correct?
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
   await expect(page.locator('.panel__score')).toHaveText(['0', '0']);
-  await finish();
+  await finish('tie');
   await panel(page, 1).getByRole('button', { name: 'Choose another quiz' }).click();
   await expect(page).toHaveURL(/#\/play$/);
   await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });

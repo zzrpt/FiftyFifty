@@ -99,21 +99,21 @@ Which number is 2?
   assert.equal(bad.findings.some((finding) => finding.reason === 'Exactly one answer must be marked'), true);
 });
 
-test('scoring: 200 ms ties and fast and deadline boundaries (GAME-040–043)', () => {
+test('scoring: any lead wins First; equal times, fast and deadline boundaries (GAME-040–043)', () => {
   const question = { correctAnswerId: 'yes' };
-  const resultAt200 = scoreRound(question, {
+  const equal = scoreRound(question, {
     1: { answerId: 'yes', responseMs: 1000 },
-    2: { answerId: 'yes', responseMs: 1200 },
+    2: { answerId: 'yes', responseMs: 1000 },
   }, 3000);
-  assert.equal(resultAt200[1].first, false);
-  assert.equal(resultAt200[2].first, false);
+  assert.equal(equal[1].first, false);
+  assert.equal(equal[2].first, false);
 
-  const firstAt250 = scoreRound(question, {
-    1: { answerId: 'yes', responseMs: 1000 },
-    2: { answerId: 'yes', responseMs: 1250 },
+  const closest = scoreRound(question, {
+    1: { answerId: 'yes', responseMs: 1001 },
+    2: { answerId: 'yes', responseMs: 1000 },
   }, 3000);
-  assert.equal(firstAt250[1].first, true);
-  assert.equal(firstAt250[2].points, 2);
+  assert.equal(closest[1].first, false);
+  assert.equal(closest[2].first, true);
 
   const fastAtDeadline = scoreRound(question, {
     1: { answerId: 'yes', responseMs: 3000 },
@@ -261,7 +261,7 @@ test('answer selection and player orders remain fixed through a round (GAME-012�
   match.dispatch({ type: 'commit', player: 1, answerId: 'correct', shownAt: 0, at: 1000 });
   match.dispatch({ type: 'commit', player: 2, answerId: 'correct', shownAt: 0, at: 1100 });
   assert.deepEqual(match.get().answerOrder, answerOrder);
-  assert.equal(match.get().players[1].points, 2);
+  assert.equal(match.get().players[1].points, 3);
   assert.equal(match.get().players[2].points, 2);
 });
 
@@ -313,10 +313,10 @@ test('round results retain the actual scoring breakdown for slow correct answers
   match.dispatch({ type: 'commit', player: 2, answerId: 'right', shownAt: 0, at: 4100 });
   for (const player of [1, 2]) {
     const result = match.get().players[player];
-    assert.equal(result.points, 1);
+    assert.equal(result.points, player === 1 ? 2 : 1);
     assert.equal(result.correct, true);
     assert.equal(result.fast, false);
-    assert.equal(result.first, false);
+    assert.equal(result.first, player === 1);
   }
 });
 

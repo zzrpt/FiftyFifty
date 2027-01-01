@@ -64,13 +64,13 @@ Response time runs from the reveal to the commit, measured from the input event'
 |---|---|
 | Correct | The committed answer is the correct one |
 | Fast | Correct, and response time ≤ the fast-answer limit |
-| First | Correct, and the opponent was not correct, or the opponent committed a correct answer more than 200 ms later |
+| First | Correct, and the opponent was not correct, or the opponent committed a correct answer later, by any margin (D-046) |
 
 | ID | P | Requirement |
 |---|---|---|
 | GAME-040 | M | Round points are the sum of the three, 0–3. A wrong or missing answer scores 0. There are no penalties. |
-| GAME-041 | M | Two correct answers 200 ms apart or less earn no First point for either player. |
-| GAME-042 | M | Scoring is a pure function, tested at 200 ms, at the fast limit and at the deadline. |
+| GAME-041 | M | Two correct answers with the same response time earn no First point for either player. |
+| GAME-042 | M | Scoring is a pure function, tested at equal times, at the fast limit and at the deadline. |
 | GAME-043 | M | Countdown, question time and hold durations are derived from monotonic timestamps, never by counting timer ticks. |
 
 ## Round result

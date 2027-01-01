@@ -41,6 +41,6 @@ assets/  quizzes/  tests/  docs/
 
 ## Testing
 
-- `core`: `node --test`, no dependencies. Cover boundaries (0.2 s tie, fast threshold, rounding, parser errors).
+- `core`: `node --test`, no dependencies. Cover boundaries (equal response times, fast threshold, rounding, parser errors).
 - UI: Playwright (dev-only) for key flows across viewports and input types.
 - Fix the cause; do not special-case tests.

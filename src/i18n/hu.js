@@ -17,6 +17,7 @@ export default {
   'play.quiz': 'Kvíz',
   'play.setup': 'Játékelrendezés',
   'play.start': 'Párbaj indítása',
+  'play.addToHomeScreen': 'Ez a böngésző nem tud teljes képernyőre váltani. Ha böngészősávok nélkül játszanál, koppints a Megosztás, majd a Főképernyőhöz adás lehetőségre, és onnan nyisd meg a FiftyFiftyt.',
   'play.loadFailed': 'A beépített kvízeket nem sikerült betölteni.',
   'play.setupUnavailable': 'Ezen a képernyőn nem elérhető',
   'play.sizeWarning': 'Ez a képernyő túl kicsi két játékoshoz. Növeld az ablakot vagy fordítsd el az eszközt.',

@@ -65,12 +65,15 @@ export function playView(context) {
     });
 
     const selectedSize = evaluate(FEATURES[selectedSetup], environment());
+    const { coarse, standalone, apis } = environment();
+    const offerInstall = coarse && !standalone && !apis.fullscreen;
 
     root.replaceChildren(
       h('header', { class: 'stack' }, h('h1', {}, t('play.launch')), h('p', { class: 'muted' }, t('play.choose'))),
       h('section', { class: 'play__section', 'aria-label': t('play.quiz') }, h('h2', {}, t('play.quiz')), h('div', { class: 'play__quizzes' }, cards)),
       h('section', { class: 'play__section', 'aria-label': t('play.setup') }, h('h2', {}, t('play.setup')), h('div', { class: 'play__options' }, setupOptions)),
       !selectedSize.ok && h('p', { class: 'play__warning', role: 'status' }, t('play.sizeWarning')),
+      offerInstall && h('p', { class: 'muted' }, t('play.addToHomeScreen')),
       button({ label: t('play.start'), variant: 'primary', onClick: start, disabled: !selected || !selectedSize.ok }),
     );
   }

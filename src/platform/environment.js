@@ -12,6 +12,8 @@ export function readEnvironment() {
     hover,
     portrait,
     languages: [...navigator.languages],
+    // Opened from the Home Screen, without browser bars. The second check is for iOS.
+    standalone: matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true,
     apis: {
       serviceWorker: 'serviceWorker' in navigator && window.isSecureContext,
       fullscreen: typeof root.requestFullscreen === 'function',

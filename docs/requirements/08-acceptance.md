@@ -3,8 +3,8 @@
 | ID | Scenario | Expected | Covers |
 |---|---|---|---|
 | AC-01 | Both commit the same correct answer | Both accepted and judged by answer identity | GAME-014 |
-| AC-02 | Correct answers 150 ms or exactly 200 ms apart | Neither gets First | GAME-041 |
-| AC-03 | Correct answers 250 ms apart | Only the earlier gets First | GAME-040 |
+| AC-02 | Correct answers with the same response time | Neither gets First | GAME-041 |
+| AC-03 | Correct answers 1 ms apart | Only the earlier gets First | GAME-040 |
 | AC-04 | Only one player is correct, late in the round | Gets Correct and First, not Fast | GAME-040 |
 | AC-05 | Commit at exactly 3.0 s | Gets Fast | GAME-040 |
 | AC-06 | A key or finger is held since before the reveal | Ignored until a fresh press | GAME-026 |
