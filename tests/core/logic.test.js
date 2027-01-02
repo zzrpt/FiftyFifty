@@ -10,9 +10,34 @@ import { evaluate } from '../../src/core/requirements.js';
 import { parseQuiz } from '../../src/core/content/quiz.js';
 import { scoreRound } from '../../src/core/scoring.js';
 import { createMatch } from '../../src/core/game/engine.js';
-import { createQuestionHistoryStore } from '../../src/platform/storage.js';
+import { createQuestionHistoryStore, createRecentQuizStore } from '../../src/platform/storage.js';
+import { filterQuizzes } from '../../src/core/content/catalog.js';
 
 const available = ['en', 'hu'];
+
+test('catalog search ignores case and accents and combines category/content-language filters (SCR-013, SCR-014)', () => {
+  const quizzes = [
+    { title: 'Vármegyék', description: 'Magyarország székhelyei', categoryId: 'geography', language: 'hu' },
+    { title: 'Science', description: 'Everyday facts', categoryId: 'science', language: 'en' },
+  ];
+  assert.deepEqual(filterQuizzes(quizzes, { query: '  VARMEGYE\u0301K ' }), [quizzes[0]]);
+  assert.deepEqual(filterQuizzes(quizzes, { query: 'szekhelyei' }), [quizzes[0]]);
+  assert.deepEqual(filterQuizzes(quizzes, { query: 'facts', category: 'science', language: 'en' }), [quizzes[1]]);
+  assert.deepEqual(filterQuizzes(quizzes, { category: 'geography', language: 'en' }), []);
+  assert.deepEqual(filterQuizzes(quizzes), quizzes);
+});
+
+test('recent quiz identities survive a new store, are bounded and report unavailable storage (SCR-017)', () => {
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const store = createRecentQuizStore(storage);
+  const ids = Array.from({ length: 10 }, (_, index) => `quiz-${index}`);
+  assert.equal(store.save(ids), true);
+  assert.deepEqual(createRecentQuizStore(storage).load(), ids.slice(0, 8));
+  const blocked = createRecentQuizStore({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } });
+  assert.deepEqual(blocked.load(), []);
+  assert.equal(blocked.save(ids), false);
+});
 
 test('language: explicit choice, then first translated preference, then English', () => {
   assert.equal(selectLocale(null, ['hu-HU', 'en'], available), 'hu');

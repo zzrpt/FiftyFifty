@@ -167,8 +167,12 @@ Acceptance: AC-10, 12–17, 19–21, 51, 57, 58, 61.
 
 ### 0.5 Catalog
 
-- Cards, search, category and language filters, recent quizzes, returning to the same place.
-- All four built-in quizzes, at least 30 questions each, fact-checked by the product owner.
+- Cards, search, searchable category and language filters, recent quizzes, returning to the same place. **Implemented locally.**
+- All four built-in quizzes, at least 30 questions each and ten per difficulty. **Implemented and structurally validated; product owner fact/difficulty review still required.**
+
+Started with the owner's go-ahead (D-053), without declaring the earlier hosted/device/tag gates complete. Math is explicitly marked as coming in 0.6; Import/Create leads to the Studio placeholder for 0.8. No generator/import/editor work is included here.
+
+Verification: 37 core tests and 74 configured UI runs; one bounded UX audit, with enlarged-phone text and card-accessibility findings fixed. No added browser matrix, packages or build step. Before release sign-off: owner content/UI approval, sync and a checked successful publishing run.
 
 Requirements: CNT-030, 050–052; GAME-005; SCR-003, 010–017.
 Acceptance: AC-53. Settles: O-008.
@@ -259,3 +263,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-02 | CI setup | Replace Linux package installation with prebuilt browser system libraries; cache lockfile-matched Chromium/WebKit downloads; bound install/test/job time and cancel stale test runs | Official base image manifest exists; workflow YAML parses; 29 core tests and diff check pass; all existing UI tests retained | Hosted container execution and elapsed time await the next push; no speed claim until measured |
 | 2027-01-02 | Handover | Consolidated published implementation, owner-reported testing, remaining 0.4 work and next-step order; corrected GAME-011 being prematurely checked | GitHub run 13 passed and published `77e1d94`; run 14 for `6094734` failed in under a minute with container Git `dubious ownership`; owner reports completing tests | Documentation only; CI ownership remains the first fix. Browser setup timing, full device matrix and release tags remain open |
 | 2027-01-02 | 0.4 closure | Exact-workspace Git trust; complete image/explanation/player/scoring review; per-quiz recent-question persistence; stable interruption selection; last-round pause and delayed leave; sudden-death equality, deadline, reuse, pause and attempt fixes; fullscreen recovery; parser structures, duplicate answers, warnings and exact limits | 34 core tests; all 72 UI runs in about 25 seconds; workflow YAML and whitespace checks. One bounded UX audit; fullscreen/score overlap fixed and regression added | No gameplay margin introduced: browser-co-timed commits settle in one frame. Hosted CI/cache/publishing and review/tag gate remain unverified; no expanded browser/hardware matrix or final mascot art |
+| 2027-01-02 | 0.5 Catalog | Responsive quiz cards, accent-insensitive search, searchable category/content-language filters, empty clearing, preserved filters/scroll and persistent recent quizzes; four built-ins with 30 questions and ten per difficulty; explicit Math/Studio availability | 37 core tests and 74 configured UI runs, including real match return/recent reload, Hungarian enlarged phone text and existing EN/HU/pseudo layout and WebKit launch checks; one bounded UX audit, both findings fixed | Owner fact/difficulty review, hosted publishing and release/tag approval remain open. No Math, Studio, offline, new dependencies or expanded browser matrix |

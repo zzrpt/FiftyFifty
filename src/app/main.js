@@ -5,7 +5,7 @@ import { pseudoDictionary } from '../i18n/pseudo.js';
 import { selectLocale } from '../core/locale.js';
 import { resetSettings, sanitizeSettings } from '../core/settings.js';
 import { parseParams, parseRoute } from '../core/routes.js';
-import { createPrefsStore, createQuestionHistoryStore } from '../platform/storage.js';
+import { createPrefsStore, createQuestionHistoryStore, createRecentQuizStore } from '../platform/storage.js';
 import { readEnvironment, watchEnvironment } from '../platform/environment.js';
 import { createSheet } from '../ui/components/sheet.js';
 import { fallbackNotice } from '../ui/components/fallback.js';
@@ -42,6 +42,8 @@ const FULL_SCREEN_ROUTES = ['arena'];
 function start() {
   const store = createPrefsStore();
   const questionHistory = createQuestionHistoryStore();
+  const recentQuizStore = createRecentQuizStore();
+  let recentQuizIds = recentQuizStore.load();
   let settings = sanitizeSettings(store.load(), LANGUAGES);
   let persisted = true;
   let shell = null;
@@ -62,6 +64,12 @@ function start() {
 
   const catalog = {
     get: () => quizzes,
+    state: { query: '', category: '', language: '', categoryQuery: '', categoryOpen: false, scroll: 0 },
+    recent: () => recentQuizIds,
+    recordPlayed(id) {
+      recentQuizIds = [id, ...recentQuizIds.filter((value) => value !== id)].slice(0, 8);
+      if (!recentQuizStore.save(recentQuizIds)) console.warn(i18n.t('play.recentNotSaved'));
+    },
     load() {
       loadingQuizzes ??= loadBuiltInQuizzes().then((loaded) => {
         const parsed = loaded.map(({ entry, markdown }) => {
@@ -329,9 +337,14 @@ function start() {
           recentQuestionIds: recentIds,
         });
         let lastSeenStage = null;
+        let recordedQuiz = false;
         match.subscribe((state) => {
           if (!['question', 'sudden'].includes(state.screen) || state.stage === lastSeenStage) return;
           lastSeenStage = state.stage;
+          if (!recordedQuiz) {
+            recordedQuiz = true;
+            catalog.recordPlayed(parsed.quiz.id);
+          }
           recentIds = [...recentIds.filter((id) => id !== state.question.id), state.question.id];
           if (!questionHistory.save(parsed.quiz.id, recentIds)) console.warn(i18n.t('arena.historyNotSaved'));
         });

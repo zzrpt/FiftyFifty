@@ -53,3 +53,27 @@ export function createQuestionHistoryStore(storage = defaultStorage()) {
     },
   };
 }
+
+/** Only quiz identities are retained; catalog filters stay in the current page session. */
+export function createRecentQuizStore(storage = defaultStorage()) {
+  const key = 'fiftyfifty:recent-quizzes';
+  return {
+    load() {
+      try {
+        const value = JSON.parse(storage.getItem(key));
+        return value?.version === VERSION && Array.isArray(value.ids)
+          ? [...new Set(value.ids.filter((id) => typeof id === 'string'))].slice(0, 8) : [];
+      } catch {
+        return [];
+      }
+    },
+    save(ids) {
+      try {
+        storage.setItem(key, JSON.stringify({ version: VERSION, ids: ids.slice(0, 8) }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

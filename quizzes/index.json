@@ -12,5 +12,19 @@
     "language": "en",
     "categoryId": "science",
     "path": "everyday-science/quiz.md"
+  },
+  {
+    "id": "hungarian-counties",
+    "title": "Magyar vármegyék és vármegyeszékhelyek",
+    "language": "hu",
+    "categoryId": "geography",
+    "path": "hungarian-counties/quiz.md"
+  },
+  {
+    "id": "hungarian-kings",
+    "title": "Magyar királyok",
+    "language": "hu",
+    "categoryId": "history",
+    "path": "hungarian-kings/quiz.md"
   }
 ]

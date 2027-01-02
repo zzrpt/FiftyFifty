@@ -56,6 +56,7 @@ Entries refine the [requirements](requirements/README.md); references to `input/
 | D-050 | 2027-01-01 | Pause stays as D-041 in 0.4: a hold that drops the unresolved round. GAME-060, INP-027, AC-12 and AC-51 follow it. | The older requirement text described pausing after the round. |
 | D-051 | 2027-01-01 | Answers are timed with `performance.now()` when the input is handled, not with `event.timeStamp`. The point rules stay: one each for Correct, Fast and First. | Safari's event timestamps can fall behind after the computer sleeps. Both players then got Fast and neither First. |
 | D-052 | 2027-01-01 | Feel (motion, sound, mascot) is built after Studio: exchange, and releases are renumbered: 0.5 Catalog, 0.6 Math Duel, 0.7 Offline and install, 0.8 Studio: create, 0.9 Studio: exchange, 0.10 Feel. Entries before this one use the old numbers. | Product owner's change to the implementation plan. |
+| D-053 | 2027-01-02 | Start 0.5 Catalog now, without silently closing the earlier hosted-publishing, device or tag gates. Math and Studio entries identify their planned availability; their functionality stays in 0.6 and 0.8. | Product owner: "Proceed with 0.5." Keep the implementation bounded and honest about remaining sign-offs. |
 
 ## Implementation clarification
 

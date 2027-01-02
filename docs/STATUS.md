@@ -8,19 +8,36 @@ As of 2027-01-02. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.2 (Arena prototype) is published: <https://zzrpt.github.io/FiftyFifty/#/arena>. Not yet tried on real devices, not tagged.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell and launch surfaces now share its visual language (D-043, D-044).
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
-- **Release 0.4 code gaps are closed locally**, with publishing and the review/tag gate still open (D-049). Complete review content, per-quiz recent-question history, parser validation and the demonstrated interruption/pause/leave/sudden-death gaps are implemented. Do not treat this as full hardware/browser certification.
-- **Published application:** commit `77e1d94`, including the sudden-death Ready label fix and navigation fixes. [Run 13](https://github.com/zzrpt/FiftyFifty/actions/runs/53277230318) passed and published on January 2. The preceding Safari answer-timing and launch-panel fixes are included.
-- **Verification:** 34 core tests and all 72 configured UI runs pass locally (Chrome plus tagged WebKit cases); the UI suite takes about 25 seconds. One bounded UX audit found fullscreen recovery covering a score; moved the control to the opposite reserved edge and added a geometry regression. The product owner reported completing tests on January 2; individual scenarios, browsers and devices were not specified.
-- **CI fix ready locally:** [run 14](https://github.com/zzrpt/FiftyFifty/actions/runs/53278712409) failed on container Git ownership. The test job now explicitly trusts only `GITHUB_WORKSPACE`. YAML and local repository tests pass, but the hosted container, browser cache/setup and publishing still need one successful run after sync. The published application remains at `77e1d94`.
+- **Release 0.4 code gaps are closed** in `93e99de`, with hosted publishing and the review/tag gate still unverified here (D-049).
+- **Release 0.5 Catalog is implemented locally** with the owner's go-ahead (D-053): responsive cards, search and category/language filters, return-state restoration, persistent recent quizzes and all four 30-question built-ins. Owner fact/difficulty review and publishing remain open.
+- **Last verified published application:** `77e1d94`, from [run 13](https://github.com/zzrpt/FiftyFifty/actions/runs/53277230318). The worktree started this step synced at `93e99de`; no newer hosted run was checked during Catalog work.
+- **Verification:** 37 core tests and 74 configured UI runs (Chrome plus tagged WebKit navigation/launch cases). One bounded Catalog UX audit; enlarged-phone text and accessible card descriptions/language findings fixed. Full device/browser certification and actual screen-reader announcements remain unverified.
+- **CI ownership fix:** the test job trusts only `GITHUB_WORKSPACE`. Local repository tests pass; hosted container/cache/setup timing and publishing need a checked successful run. No new test tools or browser matrix were added.
 
 ## Next steps
 
-1. **Sync the local commits and verify one hosted run through publishing.** Measure elapsed time; do not expand the CI matrix or promise speed before this run.
-2. Briefly confirm the changed review and tied-match flows on the published application; no need to repeat the owner's entire test session.
-3. Complete the 0.4 review/tag gate, then start **0.5 Catalog**, not Math Duel or Studio.
-4. Keep full Safari/Firefox/physical-device certification and keyboard hardware checks explicit. Adding another browser matrix now is disproportionate; final certification is planned for 1.0. Earlier tags and O-003/O-007/O-009 remain outstanding.
+1. **Sync the Catalog commit and verify one hosted run through publishing.** Do not expand the CI matrix or promise setup speed before measuring it.
+2. Product owner reviews the four quiz files: correct answers, distractors, explanations and difficulty labels (CNT-052). Automated validation checks structure, not truth; the 120 questions are not human-certified.
+3. Briefly approve the Catalog UI, finish the outstanding release/tag gates, then proceed to **0.6 Math Duel**.
+4. Keep full Safari/Firefox/physical-device and keyboard hardware checks explicit. Final certification is planned for 1.0; final mascot work stays in 0.10.
 
-## Latest bounded implementation
+## Latest: 0.5 Catalog
+
+- Search ignores case, accents and Unicode decomposition in titles/descriptions. Filters use content language, independently of the interface; all six built-in category names ship in EN/HU.
+- Search and filters remain mounted while results update. Returning restores filters, category search/open state and scroll. Recently played IDs are stored separately, capped at eight, and recorded only when a question appears; storage failure is logged and play remains available.
+- Cards use a uniform grid, category icons, three-line titles, two-line descriptions and aligned metadata. Enlarged phone text wraps the icon above the copy rather than starving its width. Full title/description remain available in the launch sheet and accessible card content.
+- Math Duel is marked as coming in 0.6; Import/Create leads to the existing Studio placeholder (0.8). No future feature is presented as working.
+
+| Built-in file | Language | Questions | Per difficulty |
+|---|---|---|---|
+| [European Capitals](../quizzes/european-capitals/quiz.md) | en | 30 | 10 |
+| [Everyday Science](../quizzes/everyday-science/quiz.md) | en | 30 | 10 |
+| [Hungarian counties and county seats](../quizzes/hungarian-counties/quiz.md) | hu | 30 | 10 |
+| [Hungarian kings](../quizzes/hungarian-kings/quiz.md) | hu | 30 | 10 |
+
+Human review is still required. Starting references include the [KSH Regional Atlas](https://www.ksh.hu/regionalatlas_counties) and [Britannica: Louis I](https://www.britannica.com/biography/Louis-I-king-of-Hungary); these are not a certification of every question. The existing Hungarian flag remains self-made; new cards use our icon set, with no new external image assets.
+
+## Previous: 0.4 bounded implementation
 
 - Review renders decoded question/correct/chosen images, full enabled explanations, separate player answers, response times and Correct/Fast/First breakdowns (GAME-083).
 - Recent question IDs are stored independently per quiz, capped at 1000; new matches and rematches prefer unseen, then older questions. Storage failure logs a warning and does not block play (GAME-011).

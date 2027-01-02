@@ -33,7 +33,7 @@ test.describe('untranslated browser language', () => {
 
 test('Back closes the panel before leaving the screen, and focus returns (SCR-002)', async ({ page }) => {
   await page.goto('./#/play');
-  await page.getByRole('link', { name: 'Studio' }).click();
+  await page.getByRole('link', { name: 'Studio', exact: true }).click();
   await settingsButton(page).click();
   await expect(panel(page)).toBeVisible();
   await page.goBack();
@@ -176,12 +176,13 @@ test('a too narrow screen explains itself and recovers without reload', async ({
 test('Play opens the launch panel; its settings are remembered and shape the match (SCR-020–022, GAME-002–004)', { tag: '@webkit' }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('./#/play');
-  await expect(page.getByRole('button', { name: 'European Capitals Geography 12 questions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'European Capitals Geography 30 questions' })).toBeVisible();
   await page.getByRole('button', { name: 'Everyday Science Science' }).click();
   await expect(panel(page).getByRole('heading', { name: 'Everyday Science' })).toBeVisible();
 
   await panel(page).getByRole('radio', { name: 'Hard' }).check();
-  await expect(panel(page).getByText('Only 4 questions match, so the match has 4 rounds.')).toBeVisible();
+  await expect(panel(page).getByRole('combobox', { name: 'Rounds', exact: true })).toHaveValue('10');
+  await expect(panel(page).getByText(/Only \d+ questions match/)).toHaveCount(0);
   await panel(page).getByText('Rules', { exact: true }).click();
   await panel(page).getByRole('combobox', { name: 'Time per question' }).selectOption('30');
   await expect(panel(page).locator('[data-summary="rules"]')).toHaveText('30 seconds per question');

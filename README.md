@@ -2,7 +2,9 @@
 
 A duel quiz for two players on one device. Vanilla HTML, CSS and JavaScript; no build step, no runtime dependencies, nothing sent anywhere.
 
-Play launches built-in quizzes; the UI lab (`#/lab`) also has a clickable duel prototype. Release 0.3 is in progress: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Play has searchable quiz cards, category and content-language filters, and recently played quizzes. Filters and scroll position are kept when returning from a match or another screen; recent quizzes also survive reload. The UI lab (`#/lab`) has a clickable duel prototype. Release 0.5 Catalog is implemented, pending owner content review and publishing: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+Four built-in quizzes each contain 30 questions, ten per difficulty: European Capitals and Everyday Science in English, Hungarian counties and county seats and Hungarian kings in Hungarian. Structure is checked automatically; facts and difficulty labels still need the product owner's review. Math Duel arrives in 0.6; importing and creating quizzes arrives with Studio in 0.8.
 
 Quiz images can use PNG, JPEG, WebP, AVIF or SVG, subject to browser support. SVG currently supports static shapes, text, gradients, masks and local references; stylesheets and inline styles are not yet supported. Image paths are package-relative and may use Unicode or percent-encoded spaces.
 
