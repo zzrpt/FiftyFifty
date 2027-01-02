@@ -4,7 +4,7 @@ import { CORRECT_ID, SAMPLES, answersFor } from './samples.js';
 // A scripted stand-in for the match engine: enough to walk through every screen. Release 0.3 replaces it.
 
 export const SETUPS = Object.freeze(['facing', 'sideTouch', 'sideKeyboard']);
-export const SCREENS = Object.freeze(['ready', 'countdown', 'question', 'sudden', 'result', 'pause', 'interrupted', 'final', 'tie']);
+export const SCREENS = Object.freeze(['ready', 'countdown', 'question', 'sudden', 'suddenReady', 'result', 'pause', 'interrupted', 'final', 'tie']);
 export const SAMPLE_NAMES = Object.freeze(Object.keys(SAMPLES));
 export const TIMERS = Object.freeze(['running', 'stopped']);
 
@@ -22,6 +22,11 @@ const defaults = (setup) => ({
   scores: { 1: 0, 2: 0 },
   pausesLeft: 3,
   pausePending: false,
+  history: [],
+  stats: {
+    1: { correct: 0, answered: 0, averageMs: null, fastestMs: null },
+    2: { correct: 0, answered: 0, averageMs: null, fastestMs: null },
+  },
   players: freshPlayers,
   // Changes with every screen that must be built anew.
   stage: 0,
@@ -58,8 +63,19 @@ function show(state, screen) {
     return resolve({ ...base, players: { 1: { ...freshPlayer, choice: CORRECT_ID }, 2: { ...freshPlayer, choice: '1' } } });
   }
   if (screen === 'pause') return enter(base, screen, { pausesLeft: 0 });
-  if (screen === 'final') return enter(base, screen, { round: ROUNDS, scores: { 1: 14, 2: 11 } });
-  if (screen === 'tie' || screen === 'sudden') return enter(base, screen, { round: ROUNDS, scores: { 1: 12, 2: 12 } });
+  if (screen === 'final') {
+    const sample = SAMPLES[state.sample];
+    const question = { prompt: { text: sample.prompt.text }, correctAnswerId: CORRECT_ID, answers: answersFor(state.sample, 1) };
+    const history = [{ round: ROUNDS, question, choices: { 1: CORRECT_ID, 2: '1' }, responseMs: { 1: 1800, 2: 2400 }, points: { 1: 3, 2: 1 } }];
+    return enter(base, screen, { round: ROUNDS, scores: { 1: 14, 2: 11 }, history, stats: { 1: { correct: ROUNDS - 1, answered: ROUNDS, averageMs: 2100, fastestMs: 1200 }, 2: { correct: ROUNDS - 2, answered: ROUNDS, averageMs: 2600, fastestMs: 1500 } } });
+  }
+  if (screen === 'tie') {
+    const sample = SAMPLES[state.sample];
+    const question = { prompt: { text: sample.prompt.text }, correctAnswerId: CORRECT_ID, answers: answersFor(state.sample, 1) };
+    const history = [{ round: ROUNDS, question, choices: { 1: CORRECT_ID, 2: '1' }, responseMs: { 1: 1800, 2: 2400 }, points: { 1: 3, 2: 1 } }];
+    return enter(base, screen, { round: ROUNDS, scores: { 1: 12, 2: 12 }, history, stats: { 1: { correct: ROUNDS - 1, answered: ROUNDS, averageMs: 2100, fastestMs: 1200 }, 2: { correct: ROUNDS - 1, answered: ROUNDS, averageMs: 2200, fastestMs: 1300 } } });
+  }
+  if (screen === 'sudden' || screen === 'suddenReady') return enter(base, screen, { round: ROUNDS, scores: { 1: 12, 2: 12 } });
   return enter(base, screen);
 }
 

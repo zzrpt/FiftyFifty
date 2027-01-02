@@ -52,6 +52,7 @@ function start() {
   const setupFor = (params) => SETUPS.includes(params.setup) ? params.setup : defaultSetup();
   let arena = createDemo(defaultSetup());
   let arenaMessage = null;
+  let confirmedLeave = false;
   let releaseMatchImages = () => {};
   let navigation = 0;
   let quizzes = null;
@@ -131,9 +132,49 @@ function start() {
         h('div', { class: 'panel__actions' },
           button({ label: i18n.t('arena.keepPlaying'), variant: 'secondary', onClick: () => panels.close(), focusKey: 'keep-playing' }),
           button({ label: i18n.t('arena.confirmLeave'), variant: 'primary', onClick: () => {
+            confirmedLeave = true;
             location.hash = '#/lab';
           }, focusKey: 'confirm-leave' }))),
     }),
+    review: () => {
+      const state = arena.get();
+      const name = (player) => state.names?.[player]?.trim() || i18n.t('player.name', { number: player });
+      const rows = (state.history ?? []).map((row) => {
+        const correct = row.question.answers.find((answer) => answer.id === row.question.correctAnswerId)?.text ?? '';
+        const details = [1, 2].map((player) => i18n.t('arena.reviewLine', {
+          player: name(player),
+          answer: row.question.answers.find((answer) => answer.id === row.choices[player])?.text ?? i18n.t('arena.verdict.none'),
+          time: row.responseMs[player] === null ? i18n.t('arena.verdict.none') : i18n.number(row.responseMs[player]),
+          points: row.points[player],
+        })).join(' · ');
+        return h('article', { class: 'stack' },
+          h('h3', {}, i18n.t('arena.round', { round: row.round, rounds: state.rounds })),
+          h('p', {}, row.question.prompt?.text ?? ''),
+          h('p', {}, i18n.t('arena.correctAnswer'), h('strong', {}, correct)),
+          h('p', {}, details));
+      });
+      return {
+        title: i18n.t('arena.review'),
+        closeLabel: i18n.t('common.close'),
+        content: h('div', { class: 'stack' }, rows),
+      };
+    },
+    statistics: () => {
+      const state = arena.get();
+      const name = (player) => state.names?.[player]?.trim() || i18n.t('player.name', { number: player });
+      const rows = [1, 2].map((player) => h('section', { class: 'stack' },
+        h('h3', {}, name(player)),
+        h('p', {}, i18n.t('arena.correctCount', { count: state.stats?.[player]?.correct ?? 0 })),
+        h('p', {}, i18n.t('arena.averageTime', { time: state.stats?.[player]?.averageMs == null
+          ? i18n.t('arena.notAvailable') : i18n.number(Math.round(state.stats[player].averageMs)) })),
+        h('p', {}, i18n.t('arena.fastestTime', { time: state.stats?.[player]?.fastestMs == null
+          ? i18n.t('arena.notAvailable') : i18n.number(state.stats[player].fastestMs) }))));
+      return {
+        title: i18n.t('arena.statistics'),
+        closeLabel: i18n.t('common.close'),
+        content: h('div', { class: 'stack' }, rows),
+      };
+    },
   }, createSheet);
 
   function commit(next, { quiet = false } = {}) {
@@ -291,12 +332,24 @@ function start() {
   let lastHash = location.hash;
   window.addEventListener('hashchange', () => {
     if (location.hash === lastHash) return;
+    if (parseRoute(lastHash) === 'arena' && parseRoute(location.hash) !== 'arena' && !confirmedLeave) {
+      panels.open('leave');
+      history.replaceState(history.state, '', lastHash);
+      return;
+    }
+    confirmedLeave = false;
     lastHash = location.hash;
     navigate({ navigated: true });
   });
   window.addEventListener('languagechange', () => {
     i18n.setLocale(chosenLocale());
     render();
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (parseRoute(location.hash) === 'arena') {
+      event.preventDefault();
+      event.returnValue = '';
+    }
   });
 
   let fits = readEnvironment().width >= FEATURES.app.minWidth;

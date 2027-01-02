@@ -51,6 +51,7 @@ export function arenaView(context) {
   const { t, arena, features, environment, watchEnvironment, number, openPanel } = context;
   const live = h('p', { class: 'visually-hidden', role: 'status' });
   const surface = h('div', { class: 'arena' });
+  let wakeLock = null;
   const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
   const leave = () => {
     openPanel('leave');
@@ -73,6 +74,14 @@ export function arenaView(context) {
     const shownAt = performance.now();
     const dispatch = (action) => {
       if (scene !== self) return;
+      if (action.type === 'review') {
+        openPanel('review');
+        return;
+      }
+      if (action.type === 'statistics') {
+        openPanel('statistics');
+        return;
+      }
       // Input made before the reveal has finished is ignored (GAME-026).
       if (['move', 'commit'].includes(action.type) && !inputOpen) return;
       if (action.type === 'continue' && performance.now() - shownAt < CONTINUE_GUARD_MS) return;
@@ -124,6 +133,17 @@ export function arenaView(context) {
     }
 
     detach.push(attachTaps(bar.element, '.button', { onTap: (target) => target.click() }));
+    const interrupt = () => {
+      if (dialogOpen()) return;
+      if (document.hidden) arena.dispatch({ type: 'interrupt' });
+    };
+    document.addEventListener('visibilitychange', interrupt);
+    detach.push(() => document.removeEventListener('visibilitychange', interrupt));
+    if (keyboard) {
+      const blur = () => { if (!dialogOpen()) arena.dispatch({ type: 'interrupt' }); };
+      window.addEventListener('blur', blur);
+      detach.push(() => window.removeEventListener('blur', blur));
+    }
     for (const player of [1, 2]) {
       const { element, screen } = panels[player];
       const commit = (tile, at = performance.now()) => dispatch({ type: 'commit', player, answerId: tile.dataset.answer, shownAt: arena.shownAt() + REVEAL_MS, at });
@@ -251,6 +271,14 @@ export function arenaView(context) {
     /** Fitting needs real sizes, so the first scene waits until the view is in the page. */
     mounted() {
       mount();
+      if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((lock) => {
+        if (!surface.isConnected) lock.release();
+        else wakeLock = lock;
+      }).catch(() => {});
+      try {
+        const orientation = screen.orientation;
+        if (orientation?.lock) orientation.lock(arena.get().setup === 'facing' ? 'portrait' : 'landscape').catch(() => {});
+      } catch (_) {}
       // The game fonts may arrive after the first measurement.
       Promise.all(FONTS.map((font) => document.fonts.load(font, 'Aő1'))).then(() => {
         if (scene && !scene.fallback && !scene.fit()) mount();
@@ -260,6 +288,8 @@ export function arenaView(context) {
       unwatch();
       unsubscribe();
       scene?.destroy();
+      wakeLock?.release().catch(() => {});
+      wakeLock = null;
       scene = null;
     },
   };

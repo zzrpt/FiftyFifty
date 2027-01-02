@@ -10,11 +10,12 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
 - **Release 0.4 is in progress** (the open 0.3 gaps are part of it, D-049). Step 1, the launch panel with all match settings, is published and **awaits the product owner's review**. The capitals quiz includes a flag; answers are selected and shuffled per player; quiz images are checked and decoded before the match.
 - Two bugs the product owner found on desktop Safari are fixed and published (commit `36cf638`, publish run passed): quicker answers lost the **First** point (D-051), and the launch panel reopened over the match and blocked the keys. **Awaiting the product owner's confirmation.**
+- Local 0.4 review fix: tied scores now show **Sudden death**, not **Paused**, with an explanation and both Ready controls. A real-match regression covers entering sudden death and winning; navigation/Shift/Enter do not pause even with the pause control focused. 13 targeted Chrome UI tests and 29 core tests pass; one bounded UX check found no new defects. Not committed or published.
 
 ## Next steps
 
 1. Get the product owner's confirmation of both Safari fixes and review of the launch panel.
-2. Release 0.4, in this order: interruptions and leaving (with the fullscreen way back, wake lock and orientation lock), sudden death (D-048), round review and statistics. Then the remaining acceptance scenarios and parser validation.
+2. Finish the remaining 0.4 acceptance scenarios and parser/browser coverage. Interruptions and leaving, sudden death (D-048), round review and statistics are implemented.
 3. Collect the product owner's device feedback and fix only real problems.
 4. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
 5. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).

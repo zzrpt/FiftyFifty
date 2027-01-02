@@ -250,7 +250,7 @@
 .panel__body[data-brief] :is(.panel__earned, .keypad__keys, .logo) { display: none; }
 
 /* Ready, countdown, pause and final */
-.panel__body:is([data-screen="ready"], [data-screen="result"], [data-screen="countdown"], [data-screen="pause"], [data-screen="interrupted"], [data-screen="final"], [data-screen="tie"]) {
+.panel__body:is([data-screen="ready"], [data-screen="suddenReady"], [data-screen="result"], [data-screen="countdown"], [data-screen="pause"], [data-screen="interrupted"], [data-screen="final"], [data-screen="tie"]) {
   grid-template-rows: auto minmax(min-content, 1fr) max-content;
 }
 .panel__center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; }
@@ -278,7 +278,8 @@
 .panel .button:is([data-pressed], :active):not(:disabled, [aria-disabled="true"]) { transform: translateY(var(--edge-duel)) scale(1.02, 0.94); box-shadow: none; }
 .panel .button:is(:disabled, [aria-disabled="true"]) { box-shadow: none; background: var(--tile); color: var(--color-duel-text); }
 .panel__hold { min-height: calc(var(--control-height) + var(--space-3)); width: 100%; max-width: var(--dialog-width); margin-inline: auto; }
-.panel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.panel__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: center; gap: var(--space-3); }
+.panel__actions .button { min-width: 0; height: auto; min-height: var(--control-height); padding-block: var(--space-2); white-space: normal; overflow-wrap: anywhere; }
 .panel .keycap { border: 0; background: var(--tile); box-shadow: 0 var(--edge) 0 var(--tile-edge); }
 .panel .keycap[data-active] { background: var(--color-duel-solid); color: var(--color-on-duel-solid); box-shadow: none; transform: translateY(var(--edge)); }
 
@@ -303,6 +304,8 @@
   [data-screen="result"] .panel__center { gap: var(--space-1); }
   .panel__card { gap: var(--space-1); padding: var(--space-3) var(--space-4); }
   .panel__explanation { line-height: 1.35; }
+  [data-screen="final"] .panel__center > p:not(.panel__total),
+  [data-screen="tie"] .panel__center > p:not(.panel__total) { display: none; }
 }
 @container panel (max-height: 22rem) {
   /* Verdict and points share a row only when nothing else fits. */
@@ -319,6 +322,10 @@
   .panel__center > .panel__total { font-size: var(--duel-5); }
   .panel__total ~ p { flex-basis: 100%; max-width: none; }
   .panel__card { gap: var(--space-1); margin-block-start: 0; padding: var(--space-2) var(--space-3); }
+  [data-screen="final"] .panel__actions,
+  [data-screen="tie"] .panel__actions { gap: var(--space-1); }
+  [data-screen="final"] .panel__actions .button,
+  [data-screen="tie"] .panel__actions .button { min-height: var(--touch-target); padding-inline: var(--space-2); font-size: var(--text-s); }
 }
 @container panel (min-width: 30rem) { .panel__hud :is(.panel__score, .timer__seconds) { font-size: var(--duel-5); } .panel__status { font-size: var(--text-s); } }
 /* Short and wide: the image moves beside its question. */

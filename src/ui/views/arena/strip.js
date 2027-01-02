@@ -10,7 +10,7 @@ const NOTICE_MS = 2000;
  * @param {{onStatus: (text: string) => void}} config `onStatus` shows a short line to both players
  */
 export function strip({ t, state, dispatch, leave, onStatus }) {
-  const resting = ['ready', 'pause', 'interrupted'].includes(state.screen);
+  const resting = ['ready', 'pause', 'interrupted', 'suddenReady'].includes(state.screen);
   const offered = ['countdown', 'question', 'sudden', 'result'].includes(state.screen);
   let latest = state;
   let noticeTimer = 0;

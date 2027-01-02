@@ -168,6 +168,21 @@ test('a match runs from Ready to the first result, and a requested pause follows
   await expect(page.getByRole('heading', { name: 'Paused' })).toHaveCount(2);
 });
 
+test('navigation and commit keys do not pause, even with the pause control focused', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await open(page, { setup: 'sideKeyboard', screen: 'question' });
+  await page.locator('.strip .button').focus();
+  for (const key of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) {
+    await page.keyboard.press(key, { delay: 50 });
+  }
+  await page.keyboard.press('ShiftLeft', { delay: 600 });
+  await expect(panel(page, 1).getByText('Answer locked')).toBeVisible();
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'question');
+  await page.keyboard.press('Enter', { delay: 600 });
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'result');
+  await expect(page.getByRole('heading', { name: 'Paused', exact: true })).toHaveCount(0);
+});
+
 test('real match: slow answers, final, rematch and choosing another quiz (GAME-040, GAME-081)', async ({ page }) => {
   await page.route('**/quizzes/index.json', (route) => route.fulfill({
     json: [{ id: 'fixture', path: 'fixture/quiz.md' }],
@@ -246,9 +261,27 @@ What is correct?
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Not quite' })).toHaveCount(2);
   await expect(page.locator('.panel__score')).toHaveText(['0', '0']);
-  await finish('tie');
-  await panel(page, 1).getByRole('button', { name: 'Choose another quiz' }).click();
-  await expect(page).toHaveURL(/#\/play$/);
+  await finish('suddenReady');
+  await expect(page.getByRole('heading', { name: 'Sudden death', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Paused', exact: true })).toHaveCount(0);
+  await expect(page.getByText('3 pauses left', { exact: true })).toHaveCount(0);
+  await page.keyboard.press('KeyW');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ShiftLeft', { delay: 600 });
+  await expect(panel(page, 1).getByText('Ready. Waiting for the other player')).toBeVisible();
+  await page.keyboard.press('Enter', { delay: 600 });
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'sudden', { timeout: 5000 });
+  await expect(page.locator('.arena[data-live]')).toBeVisible();
+  await highlight(1, 'Wrong one');
+  await page.keyboard.press('ShiftLeft');
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'sudden');
+  await highlight(2, 'Right');
+  await page.keyboard.press('Enter');
+  await expect(panel(page, 2).getByRole('heading', { name: 'You win!' })).toBeVisible();
+  await expect(panel(page, 1).getByRole('heading', { name: 'So close!' })).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/lab'; });
+  await page.getByRole('button', { name: 'Leave match' }).last().click();
+  await expect(page).toHaveURL(/#\/lab$/);
   await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
   await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(2);
 });

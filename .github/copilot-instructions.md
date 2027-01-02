@@ -18,6 +18,14 @@ Local, two-player duel quiz for the web, hosted on GitHub Pages.
 - Every screen works with touch, keyboard and mouse, and with long translated text.
 - Challenge requirements that are unrealistic or add little value. Say so before building them.
 
+## Time and ROI
+
+- Prefer the smallest complete implementation that addresses the request.
+- Stop and report at a time/complexity boundary instead of continuing an open-ended pass.
+- Do not add speculative refactors, audits, test coverage or browser matrices unless the task or signed-off release plan requires them.
+- Use the smallest test that can prove the change; run broader suites only when the focused check and repository state justify it.
+- Check remaining value periodically; if the next step has low confidence or low return, stop with a clear handover instead of pursuing completeness.
+
 ## Skills
 
 Load only what the task needs:

@@ -132,7 +132,8 @@ function resultScreen({ t, number, state, player, keyboard, dispatch }) {
 
 function readyScreen({ t, state, player, keyboard, dispatch }) {
   const key = keyLabel(player, 'commit');
-  const paused = state.screen !== 'ready';
+  const sudden = state.screen === 'suddenReady';
+  const paused = ['pause', 'interrupted'].includes(state.screen);
   const pad = keyboard && !paused ? keypad(player) : null;
   const hold = holdButton({
     label: keyboard ? t('arena.holdKey', { key }) : t('arena.hold'),
@@ -143,7 +144,12 @@ function readyScreen({ t, state, player, keyboard, dispatch }) {
   });
   hold.element.classList.add('panel__hold');
 
-  const body = paused
+  const body = sudden
+    ? [
+      h('h2', { class: 'panel__title' }, t('arena.sudden')),
+      h('p', {}, t('arena.suddenGuide')),
+    ]
+    : paused
     ? [
       h('h2', { class: 'panel__title' }, t('arena.paused')),
       state.screen === 'interrupted' && h('p', {}, t('arena.interrupted')),
@@ -189,7 +195,9 @@ function countdownScreen({ t, number: format }) {
 
 function finalScreen({ t, number, state, player, dispatch, chooseQuiz }) {
   const [mine, theirs] = player === 1 ? [state.scores[1], state.scores[2]] : [state.scores[2], state.scores[1]];
-  const outcome = mine === theirs ? 'tie' : mine > theirs ? 'win' : 'lose';
+  const outcome = state.suddenWinner
+    ? (state.suddenWinner === player ? 'win' : 'lose')
+    : mine === theirs ? 'tie' : mine > theirs ? 'win' : 'lose';
   return {
     message: t(`arena.${outcome}`),
     mood: outcome === 'lose' ? 'calm' : 'cheer',
@@ -201,7 +209,9 @@ function finalScreen({ t, number, state, player, dispatch, chooseQuiz }) {
         h('p', {}, t(`arena.${outcome}Body`))),
       h('div', { class: 'panel__actions' },
         button({ label: t('arena.rematch'), variant: 'primary', onClick: () => dispatch({ type: 'rematch' }) }),
-        button({ label: t('arena.another'), variant: 'quiet', onClick: chooseQuiz })),
+        button({ label: t('arena.another'), variant: 'quiet', onClick: chooseQuiz }),
+        button({ label: t('arena.review'), variant: 'quiet', onClick: () => dispatch({ type: 'review' }) }),
+        button({ label: t('arena.statistics'), variant: 'quiet', onClick: () => dispatch({ type: 'statistics' }) })),
     ],
     update() {},
   };
@@ -209,6 +219,7 @@ function finalScreen({ t, number, state, player, dispatch, chooseQuiz }) {
 
 const SCREENS = {
   ready: readyScreen,
+  suddenReady: readyScreen,
   pause: readyScreen,
   interrupted: readyScreen,
   countdown: countdownScreen,

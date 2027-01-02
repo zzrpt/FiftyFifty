@@ -348,3 +348,57 @@ test('difficulty limits the questions, and automatic result time follows the exp
   assert.equal(resultDuration('auto', 'x'.repeat(500)), 10000);
   assert.equal(resultDuration(5, 'x'.repeat(500)), 5000);
 });
+
+test('sudden death: first correct answer wins and equal correct times repeat (GAME-090–096)', () => {
+  const quiz = {
+    questions: [
+      { id: 'Q1', answers: [{ id: 'right' }, { id: 'wrong' }], correctAnswerId: 'right' },
+      { id: 'Q2', answers: [{ id: 'right2' }, { id: 'wrong2' }], correctAnswerId: 'right2' },
+    ],
+  };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 1, random: () => 0 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'commit', player: 1, answerId: 'wrong', shownAt: 0, at: 100 });
+  match.dispatch({ type: 'commit', player: 2, answerId: 'wrong', shownAt: 0, at: 100 });
+  match.dispatch({ type: 'continue', player: 1 });
+  match.dispatch({ type: 'continue', player: 2 });
+  assert.equal(match.get().screen, 'suddenReady');
+  assert.equal(match.get().inSuddenDeath, true);
+
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'commit', player: 1, answerId: match.get().question.correctAnswerId, shownAt: 0, at: 100 });
+  assert.equal(match.get().screen, 'final');
+  assert.equal(match.get().suddenWinner, 1);
+});
+
+test('interruptions void unresolved rounds and keep resolved rounds (GAME-070–072)', () => {
+  const quiz = {
+    questions: [
+      { id: 'Q1', answers: [{ id: 'a' }, { id: 'b' }], correctAnswerId: 'a' },
+      { id: 'Q2', answers: [{ id: 'c' }, { id: 'd' }], correctAnswerId: 'c' },
+    ],
+  };
+  const match = createMatch({ quiz, setup: 'sideKeyboard', rounds: 2, random: () => 0 });
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  const interruptedQuestion = match.get().question.id;
+  match.dispatch({ type: 'interrupt' });
+  assert.equal(match.get().screen, 'interrupted');
+  assert.equal(match.get().interrupted, true);
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'question');
+  assert.notEqual(match.get().question.id, interruptedQuestion);
+
+  match.dispatch({ type: 'commit', player: 1, answerId: match.get().question.correctAnswerId, shownAt: 0, at: 100 });
+  match.dispatch({ type: 'commit', player: 2, answerId: match.get().question.correctAnswerId, shownAt: 0, at: 100 });
+  assert.equal(match.get().screen, 'result');
+  match.dispatch({ type: 'interrupt' });
+  assert.equal(match.get().screen, 'result');
+});
