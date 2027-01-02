@@ -1,3 +1,5 @@
+import { DEFAULT_MATH, sanitizeMathSettings } from './math/math.js';
+
 export const THEMES = Object.freeze(['system', 'light', 'dark']);
 export const DIFFICULTIES = Object.freeze(['mixed', 1, 2, 3]);
 export const ANSWER_COUNTS = Object.freeze([4, 5, 6, 'all']);
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   fullscreen: true,
   name1: '',
   name2: '',
+  math: DEFAULT_MATH,
 });
 
 /** Stored data is untrusted: keep only known, valid values. */
@@ -49,6 +52,7 @@ export function sanitizeSettings(raw, languages) {
     fullscreen: boolean('fullscreen'),
     name1: name('name1'),
     name2: name('name2'),
+    math: sanitizeMathSettings(raw?.math),
   };
 }
 

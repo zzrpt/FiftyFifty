@@ -3,6 +3,7 @@ import { button } from '../../components/button.js';
 import { segmented } from '../../components/segmented.js';
 import { selectField, textField, toggleField } from '../../components/field.js';
 import { eligibleQuestions } from '../../../core/game/rules.js';
+import { mathSettings } from './math-settings.js';
 import { evaluate } from '../../../core/requirements.js';
 import {
   ANSWER_COUNTS, DEFAULT_SETTINGS, DIFFICULTIES, MAX_NAME, MAX_PAUSES, MAX_ROUNDS,
@@ -22,10 +23,11 @@ function effectiveSetup({ settings, features, environment, defaultSetup }) {
 /** The sheet that holds every match setting and starts the duel (SCR-020–022). */
 export function launchPanel(context, quiz) {
   const { t, i18n, number, settings, features, environment, sections } = context;
-  const values = settings.get();
+  const currentValues = settings.get();
+  const values = quiz.isMath ? { ...currentValues, difficulty: currentValues.math.difficulty } : currentValues;
   const { apis } = environment();
   const setup = effectiveSetup(context);
-  const eligible = eligibleQuestions(quiz.questions, values.difficulty).length;
+  const eligible = quiz.isMath ? quiz.questions.length : eligibleQuestions(quiz.questions, values.difficulty).length;
   const maxRounds = Math.min(eligible, MAX_ROUNDS);
   const rounds = Math.min(values.rounds, maxRounds);
   const fits = evaluate(features[setup], environment()).ok;
@@ -87,6 +89,11 @@ export function launchPanel(context, quiz) {
   });
 
   const start = () => {
+    if (quiz.isMath) {
+      const invalid = document.querySelector('.sheet input:invalid');
+      if (invalid) { invalid.reportValidity(); return; }
+      if (context.mathQuiz().problem || !context.mathQuiz().questions.length) return;
+    }
     const root = document.documentElement;
     if (settings.get().fullscreen && apis.fullscreen && !document.fullscreenElement) {
       root.requestFullscreen().catch(() => {});
@@ -101,7 +108,7 @@ export function launchPanel(context, quiz) {
     quiz.description && h('p', { lang: quiz.language }, quiz.description),
     h('p', { class: 'muted' }, [
       t(`play.category.${quiz.categoryId}`),
-      t('play.questions', { count: quiz.questions.length }),
+      quiz.isMath ? t('play.dynamic') : t('play.questions', { count: quiz.questions.length }),
       displayName.of(quiz.language),
     ].join(' · ')));
 
@@ -111,7 +118,10 @@ export function launchPanel(context, quiz) {
       name: 'difficulty',
       value: String(values.difficulty),
       options: DIFFICULTIES.map((value) => ({ value: String(value), label: t(`launch.difficulty.${value}`) })),
-      onChange: (value) => settings.update({ difficulty: value === 'mixed' ? value : Number(value) }),
+      onChange: (value) => {
+        const difficulty = value === 'mixed' ? value : Number(value);
+        settings.update(quiz.isMath ? { math: { ...currentValues.math, difficulty } } : { difficulty });
+      },
     }),
     h('div', { class: 'stack' },
       selectField({
@@ -125,6 +135,23 @@ export function launchPanel(context, quiz) {
       eligible > 0 && values.rounds > eligible
         && h('p', { class: 'launch__note', role: 'status' }, t('launch.fewerQuestions', { count: eligible }))),
     about,
+    ...(quiz.isMath ? [mathSettings(context, () => {
+      const next = context.mathQuiz();
+      const invalid = Boolean(document.querySelector('.sheet input:invalid'));
+      const issue = invalid ? t('math.invalidRange') : next.problem ? t(next.problem) : !next.questions.length ? t('launch.noQuestions')
+        : !fits ? t(anyFits ? 'play.sizeWarning' : 'play.noSetupFits')
+          : next.questions.length < settings.get().rounds ? t('launch.fewerQuestions', { count: next.questions.length }) : versus();
+      const footer = document.querySelector('.sheet__footer');
+      footer.querySelector('p').textContent = issue;
+      footer.querySelector('p').setAttribute('role', 'status');
+      footer.querySelector('p').className = invalid || next.problem || !next.questions.length || !fits
+        || next.questions.length < settings.get().rounds ? 'launch__warning' : 'muted launch__players';
+      footer.querySelector('[data-focus-key="start"]').disabled = Boolean(invalid || next.problem || !next.questions.length || !fits);
+      const roundSelect = document.querySelector('select[name="rounds"]');
+      const count = Math.min(next.questions.length, MAX_ROUNDS);
+      roundSelect.replaceChildren(...range(1, count).map((value) => h('option', { value }, number(value))));
+      roundSelect.value = String(Math.min(settings.get().rounds, count));
+    })] : []),
     h('div', { class: 'launch__sections' },
       section('rules', [
         selectField({
@@ -202,7 +229,7 @@ export function launchPanel(context, quiz) {
   ];
 
   const anyFits = SETUPS.some((name) => evaluate(features[name], environment()).ok);
-  const problem = !maxRounds ? t('launch.noQuestions')
+  const problem = quiz.problem ? t(quiz.problem) : !maxRounds ? t('launch.noQuestions')
     : fits ? null : t(anyFits ? 'play.sizeWarning' : 'play.noSetupFits');
   const footer = [
     problem

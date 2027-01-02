@@ -1,0 +1,22 @@
+.math-settings fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sheet:has(.math-settings) { overflow: hidden; }
+
+.sheet:has(.math-settings) .sheet__body { min-block-size: 0; }
+
+.sheet:has(.math-settings) .sheet__footer {
+  max-block-size: calc((100dvh - var(--safe-top) - var(--space-6)) / 2);
+  min-block-size: 0;
+}
+
+.sheet:has(.math-settings) .sheet__footer > p {
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.sheet:has(.math-settings) .sheet__footer > .button { flex: none; }

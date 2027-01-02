@@ -21,6 +21,7 @@ import { eligibleQuestions, resultDuration } from '../core/game/rules.js';
 import { loadBuiltInQuizzes } from '../core/content/catalog.js';
 import { parseQuiz } from '../core/content/quiz.js';
 import { createMatch } from '../core/game/engine.js';
+import { createMathQuiz, mathProblem } from '../core/math/math.js';
 import { loadQuizImages, QuizImageError } from '../platform/quiz-images.js';
 import { FEATURES } from './features.js';
 import { evaluate } from '../core/requirements.js';
@@ -61,6 +62,21 @@ function start() {
   let navigation = 0;
   let quizzes = null;
   let loadingQuizzes = null;
+  let mathPreview = null;
+  let mathPreviewKey = '';
+
+  function mathQuiz() {
+    const key = JSON.stringify([settings.math, settings.answers, i18n.lang]);
+    if (key !== mathPreviewKey) {
+      const problem = mathProblem(settings.math);
+      mathPreview = problem ? { id: 'math-duel', isMath: true, title: i18n.t('play.math'),
+        description: i18n.t('play.mathDescription'), language: i18n.lang, categoryId: 'mathematics', questions: [], problem }
+        : createMathQuiz({ settings: settings.math, rounds: 100, answers: settings.answers === 'all' ? 6 : settings.answers,
+          locale: i18n.lang, t: i18n.t });
+      mathPreviewKey = key;
+    }
+    return { ...mathPreview, entry: { id: 'math-duel' } };
+  }
 
   const catalog = {
     get: () => quizzes,
@@ -94,6 +110,7 @@ function start() {
     number: i18n.number,
     get arena() { return arena; },
     catalog,
+    mathQuiz,
     defaultSetup,
     // Sections of the launch panel that are open, kept while it redraws.
     sections: new Set(),
@@ -128,6 +145,7 @@ function start() {
 
   /** Quizzes may still be loading, for example after a reload with the panel open. */
   function launch({ quiz: id }) {
+    if (id === 'math-duel') return launchPanel(context, mathQuiz());
     const frame = (title, message) => ({ title, closeLabel: i18n.t('common.close'), content: h('p', { role: 'status' }, message) });
     if (!quizzes) {
       catalog.load().then(() => panels.refresh(), () => {});
@@ -311,10 +329,11 @@ function start() {
     const params = parseParams(location.hash);
     if (params.quiz) {
       try {
-        const loaded = await loadBuiltInQuizzes();
-        const entry = loaded.find(({ entry }) => entry.id === params.quiz);
+        const isMath = params.quiz === 'math-duel';
+        const loaded = isMath ? [] : await loadBuiltInQuizzes();
+        const entry = isMath ? { entry: { path: 'math-duel/quiz.md' } } : loaded.find(({ entry }) => entry.id === params.quiz);
         if (!entry) throw new Error('Unknown quiz');
-        const parsed = parseQuiz(entry.markdown);
+        const parsed = isMath ? { quiz: mathQuiz(), findings: [] } : parseQuiz(entry.markdown);
         if (parsed.findings.some((finding) => finding.severity === 'error')) throw new Error('Invalid quiz');
         const setup = setupFor(params);
         const loadedImages = await loadQuizImages(parsed.quiz, entry.entry.path);
@@ -327,14 +346,14 @@ function start() {
         const questionTimeMs = questionTime * 1000;
         let recentIds = questionHistory.load(parsed.quiz.id);
         const match = createMatch({
-          quiz: { ...loadedImages.quiz, questions: eligibleQuestions(loadedImages.quiz.questions, difficulty) },
+          quiz: { ...loadedImages.quiz, questions: isMath ? loadedImages.quiz.questions : eligibleQuestions(loadedImages.quiz.questions, difficulty) },
           setup,
           rounds,
           questionTimeMs,
           fastLimitMs: fastLimit * 1000,
           answersShown: answers === 'all' ? Infinity : answers,
           pauses,
-          recentQuestionIds: recentIds,
+          recentQuestionIds: isMath ? [] : recentIds,
         });
         let lastSeenStage = null;
         let recordedQuiz = false;
@@ -345,8 +364,10 @@ function start() {
             recordedQuiz = true;
             catalog.recordPlayed(parsed.quiz.id);
           }
-          recentIds = [...recentIds.filter((id) => id !== state.question.id), state.question.id];
-          if (!questionHistory.save(parsed.quiz.id, recentIds)) console.warn(i18n.t('arena.historyNotSaved'));
+          if (!isMath) {
+            recentIds = [...recentIds.filter((id) => id !== state.question.id), state.question.id];
+            if (!questionHistory.save(parsed.quiz.id, recentIds)) console.warn(i18n.t('arena.historyNotSaved'));
+          }
         });
         arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running', {
           names: { 1: name1, 2: name2 }, explanations, questionTimeMs, resultTime,

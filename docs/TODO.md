@@ -57,6 +57,14 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
   - [ ] Product owner reviews all 120 facts, distractors, explanations and difficulty labels (CNT-052); O-008 stays open until then
   - [x] Sync Catalog implementation `c2689d9`
   - [ ] Verify hosted publishing and tag 0.5 after the remaining checks
+- [ ] Release 0.6 Math Duel (implementation complete; review/publishing gate remains)
+  - [x] Exact arithmetic, precedence/chains, conversion factors, temperature guards and localized expressions (MATH-010–013, 020–025, 032, 034; AC-45–47)
+  - [x] Distinct rounded mistake-based answers and worked explanations (MATH-030, 031, 033)
+  - [x] Remembered basic/Advanced settings, individual directions, overrides, reset, disabled Start and finite-capacity notice (MATH-001–006; SCR-023)
+  - [x] Working Catalog/recent entry and shared launch/match/result/rematch flow
+  - [x] Focused core/UI tests and one bounded UX audit; enlarged-phone footer finding fixed
+  - [ ] Product owner review, including small-pool reuse under the existing interruption/sudden-death rules
+  - [ ] Verify hosted publishing and tag after approval
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.10
 
 ## Open points

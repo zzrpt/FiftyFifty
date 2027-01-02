@@ -179,7 +179,15 @@ Acceptance: AC-53. Settles: O-008.
 
 ### 0.6 Math Duel
 
-- Generators, distractors, localized numbers, settings.
+**Implemented; owner review and publishing remain open.**
+
+- Exact rational arithmetic, whole/nonnegative defaults, level-three chains/precedence and canonical expression deduplication.
+- Five conversion categories with exact factors, absolute-zero validation, independently enabled directions and meaningful source values.
+- Distinct rounded mistake-based answers, localized EN/HU expressions/units and worked explanations.
+- Basic and collapsed Advanced settings, persistence/reset, category overrides and disabled/finite-capacity feedback.
+- Working first Catalog entry and recent shortcut; existing match engine, result, review, rematch and exhaustion rules retained.
+
+Verification: 41 core tests and 76 configured UI runs. One bounded Math UX audit; enlarged-phone footer clipping fixed with a focused geometry regression. No dependencies, second state machine or expanded browser matrix. Preview generation is cached so capacity shown before Start remains stable.
 
 Requirements: MATH-001–006, 010–013, 020–025, 030–034; SCR-023.
 Acceptance: AC-45–47.
@@ -265,3 +273,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-02 | 0.4 closure | Exact-workspace Git trust; complete image/explanation/player/scoring review; per-quiz recent-question persistence; stable interruption selection; last-round pause and delayed leave; sudden-death equality, deadline, reuse, pause and attempt fixes; fullscreen recovery; parser structures, duplicate answers, warnings and exact limits | 34 core tests; all 72 UI runs in about 25 seconds; workflow YAML and whitespace checks. One bounded UX audit; fullscreen/score overlap fixed and regression added | No gameplay margin introduced: browser-co-timed commits settle in one frame. Hosted CI/cache/publishing and review/tag gate remain unverified; no expanded browser/hardware matrix or final mascot art |
 | 2027-01-02 | 0.5 Catalog | Responsive quiz cards, accent-insensitive search, searchable category/content-language filters, empty clearing, preserved filters/scroll and persistent recent quizzes; four built-ins with 30 questions and ten per difficulty; explicit Math/Studio availability | 37 core tests and 74 configured UI runs, including real match return/recent reload, Hungarian enlarged phone text and existing EN/HU/pseudo layout and WebKit launch checks; one bounded UX audit, both findings fixed | Owner fact/difficulty review, hosted publishing and release/tag approval remain open. No Math, Studio, offline, new dependencies or expanded browser matrix |
 | 2027-01-02 | 0.5 approval | Product owner approved the current Catalog state; next planned implementation is 0.6 Math Duel | Explicit owner approval; local branch synced at `c2689d9` | Detailed quiz fact-review, hosted publishing verification and tags are not inferred from state approval; no implementation or tests repeated |
+| 2027-01-02 | 0.6 Math Duel | Exact arithmetic/conversions, localized distinct answers and worked explanations; remembered basic/Advanced settings; working Catalog/recent entry and shared match flow | 41 core tests and 76 UI runs; one bounded UX audit, enlarged-phone footer finding fixed and regression added | Owner review and hosted publishing/tagging remain open. Finite pool exhaustion and sudden-death repeats retain existing quiz rules; no new dependencies or browser matrix |

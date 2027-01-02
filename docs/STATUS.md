@@ -10,23 +10,32 @@ As of 2027-01-02. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
 - **Release 0.4 code gaps are closed** in `93e99de`, with hosted publishing and the review/tag gate still unverified here (D-049).
 - **Release 0.5 Catalog is implemented and its current state approved by the product owner** on January 2: responsive cards, search and category/language filters, return-state restoration, persistent recent quizzes and all four 30-question built-ins (`c2689d9`). Detailed fact/difficulty review and verified publishing remain separate open checks.
+- **Release 0.6 Math Duel is implemented:** exact arithmetic and five conversion categories, distinct answers, EN/HU formatting, remembered basic/Advanced settings and the shared launch, match, result and rematch screens. Owner review and publishing remain open.
 - **Last verified published application:** `77e1d94`, from [run 13](https://github.com/zzrpt/FiftyFifty/actions/runs/53277230318). The worktree started this step synced at `93e99de`; no newer hosted run was checked during Catalog work.
-- **Verification:** 37 core tests and 74 configured UI runs (Chrome plus tagged WebKit navigation/launch cases). One bounded Catalog UX audit; enlarged-phone text and accessible card descriptions/language findings fixed. Full device/browser certification and actual screen-reader announcements remain unverified.
+- **Verification:** 41 core tests and 76 configured UI runs (Chrome plus existing tagged WebKit cases). One bounded Math UX audit found enlarged-phone footer clipping; Math now reserves space for Start and scrolls oversized warnings, with a geometry regression. Full device/browser certification and actual screen-reader announcements remain unverified.
 - **CI ownership fix:** the test job trusts only `GITHUB_WORKSPACE`. Local repository tests pass; hosted container/cache/setup timing and publishing need a checked successful run. No new test tools or browser matrix were added.
 
 ## Next steps
 
-1. **Next implementation: 0.6 Math Duel.** Pure arithmetic/conversion generators, realistic distractors, localized numbers and launch settings; reuse the existing match engine and screens.
+1. **Review 0.6 Math Duel**, including Advanced directions and narrow ranges. After approval, next implementation is **0.7 Offline and install**.
 2. **Verify one hosted run through publishing.** The Catalog commit is synced; no hosted run was checked here. Do not expand the CI matrix or promise setup speed before measuring it.
 3. Product owner reviews the four quiz files: correct answers, distractors, explanations and difficulty labels (CNT-052). Approval of the current state is recorded; a detailed fact-review was not separately reported. Finish outstanding release/tag gates without repeating the approved UI review.
 4. Keep full Safari/Firefox/physical-device and keyboard hardware checks explicit. Final certification is planned for 1.0; final mascot work stays in 0.10.
 
-## Latest: 0.5 Catalog
+## Latest: 0.6 Math Duel
+
+- MATH-001–006, 010–013, 020–025 and 030–034: pure injected-randomness generation, exact factors and rational arithmetic, whole/nonnegative defaults, level-three chains/precedence, rounded distinct answers and worked explanations.
+- Arithmetic/conversion sources and enabled categories are sampled uniformly before bounded retries. Finite source exhaustion is reported before Start; the preview pool is retained for the match so displayed capacity cannot change randomly on launch.
+- Advanced ranges, negatives/decimals, precision, category overrides and independently enabled directions use native controls. Each category lists its enabled directions and can clear them before selecting a single pair. Math settings reset independently of common match preferences.
+- Existing scoring, interruptions, sudden-death question repeats and oldest-question reuse after pool exhaustion remain unchanged. Generated pool expressions are unique, including commutative equivalents; exceptionally small pools still follow the shared exhaustion rules. Math IDs are not written to authored-quiz question history.
+- Two focused UI flows cover disabled/persisted settings and narrow capacity, Hungarian C→K through result/rematch/recent entry, and enlarged-phone footer geometry. No new dependencies, state machine or browser matrix.
+
+## Previous: 0.5 Catalog
 
 - Search ignores case, accents and Unicode decomposition in titles/descriptions. Filters use content language, independently of the interface; all six built-in category names ship in EN/HU.
 - Search and filters remain mounted while results update. Returning restores filters, category search/open state and scroll. Recently played IDs are stored separately, capped at eight, and recorded only when a question appears; storage failure is logged and play remains available.
 - Cards use a uniform grid, category icons, three-line titles, two-line descriptions and aligned metadata. Enlarged phone text wraps the icon above the copy rather than starving its width. Full title/description remain available in the launch sheet and accessible card content.
-- Math Duel is marked as coming in 0.6; Import/Create leads to the existing Studio placeholder (0.8). No future feature is presented as working.
+- Math Duel now opens its working launch sheet; Import/Create still leads to the Studio placeholder (0.8).
 
 | Built-in file | Language | Questions | Per difficulty |
 |---|---|---|---|

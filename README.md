@@ -2,9 +2,11 @@
 
 A duel quiz for two players on one device. Vanilla HTML, CSS and JavaScript; no build step, no runtime dependencies, nothing sent anywhere.
 
-Play has searchable quiz cards, category and content-language filters, and recently played quizzes. Filters and scroll position are kept when returning from a match or another screen; recent quizzes also survive reload. The UI lab (`#/lab`) has a clickable duel prototype. Release 0.5 Catalog is implemented, pending owner content review and publishing: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Play has searchable quiz cards, category and content-language filters, and recently played quizzes. Filters and scroll position are kept when returning from a match or another screen; recent quizzes also survive reload. Math Duel generates arithmetic and conversions using the same match screens and rules. Release 0.6 is implemented, pending owner review and publishing: see the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
-Four built-in quizzes each contain 30 questions, ten per difficulty: European Capitals and Everyday Science in English, Hungarian counties and county seats and Hungarian kings in Hungarian. Structure is checked automatically; facts and difficulty labels still need the product owner's review. Math Duel arrives in 0.6; importing and creating quizzes arrives with Studio in 0.8.
+Four built-in quizzes each contain 30 questions, ten per difficulty: European Capitals and Everyday Science in English, Hungarian counties and county seats and Hungarian kings in Hungarian. Structure is checked automatically; facts and difficulty labels still need the product owner's review. Importing and creating quizzes arrives with Studio in 0.8.
+
+Math starts at level 2 with all four operations enabled. Conversion categories work with default pairs; Advanced offers ranges, negative/decimal arithmetic, precision, per-category difficulty and independent From/To directions. Clear a category's directions before enabling just one pair. Settings are remembered; invalid or empty configurations explain why Start is disabled. Very narrow ranges can reduce the available rounds. Calculations use exact rational arithmetic and round half away from zero; English and Hungarian numbers/operators follow the interface language.
 
 Quiz images can use PNG, JPEG, WebP, AVIF or SVG, subject to browser support. SVG currently supports static shapes, text, gradients, masks and local references; stylesheets and inline styles are not yet supported. Image paths are package-relative and may use Unicode or percent-encoded spaces.
 

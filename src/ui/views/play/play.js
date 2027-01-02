@@ -83,7 +83,8 @@ export function playView(context) {
           h('p', { class: 'muted' }, t('play.noResultsHelp')),
           button({ label: t('play.clearFilters'), onClick: clearFilters })));
       const filtered = Boolean(state.query.trim() || state.category || state.language);
-      const recentQuizzes = catalog.recent().map((id) => quizzes.find((quiz) => quiz.entry.id === id)).filter(Boolean);
+      const recentQuizzes = catalog.recent().map((id) => id === 'math-duel'
+        ? { entry: { id }, title: t('play.math'), language: i18n.lang } : quizzes.find((quiz) => quiz.entry.id === id)).filter(Boolean);
       recent.hidden = filtered || !recentQuizzes.length;
       recent.replaceChildren(h('h2', {}, t('play.recent')), h('div', { class: 'row' }, recentQuizzes.map((quiz) => {
         const entry = button({ label: quiz.title, onClick: () => context.openLaunch(quiz.entry.id), focusKey: `recent-${quiz.entry.id}` });
@@ -108,7 +109,8 @@ export function playView(context) {
     const { coarse, standalone, apis } = environment();
     root.replaceChildren(
       h('header', { class: 'stack' }, h('h1', {}, t('play.launch')), h('p', { class: 'muted' }, t('play.choose'))),
-      h('div', { class: 'play__math muted' }, icon('equal'), h('strong', {}, t('play.math')), h('span', {}, t('play.mathSoon'))),
+      h('button', { type: 'button', class: 'play__math play__quiz', 'data-focus-key': 'math-duel', onclick: () => context.openLaunch('math-duel') },
+        icon('equal'), h('strong', {}, t('play.math')), h('span', {}, t('play.mathDescription')), h('span', { class: 'muted' }, t('play.dynamic'))),
       h('div', { class: 'play__filters' },
         h('label', { class: 'field play__search' }, h('span', { class: 'field__label' }, t('play.search')), search),
         picker, languageSelect),

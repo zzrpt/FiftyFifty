@@ -61,3 +61,5 @@ Entries refine the [requirements](requirements/README.md); references to `input/
 ## Implementation clarification
 
 D-048 still has no tolerance margin: browser-co-timed sudden-death commits are settled together at the next animation frame so equal reported response times can repeat; any nonzero lead wins. This does not wait for the opponent's full deadline or compensate for hardware/input latency. Timing remains D-051. No gameplay rule was changed in the pre-0.5 closure.
+
+Math 0.6 reuses the same engine and exhaustion rules: generated expressions are deduplicated in the pool, including commutative equivalents, but a tiny exhausted pool can be reused after interruptions or for sudden death. The launch sheet reports finite capacity before Start and retains that preview pool for play. Strict uniqueness despite arbitrary interruptions is impossible for a one-expression configuration; this edge remains explicit for owner review rather than silently changing shared rules.
