@@ -9,7 +9,7 @@ How [requirements 2.0](requirements/README.md) get built, as releases that can e
 | 0.1 | Foundation and UI lab | Published site, themes, languages, components, input tester | Published; to try on devices |
 | 0.2 | Arena prototype | All duel layouts with sample questions | Look approved; device tests pending |
 | 0.3 | First duel | A complete match with built-in quizzes | Published; open gaps moved into 0.4 (D-049) |
-| 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | In progress: launch panel done, awaits review |
+| 0.4 | Full match rules | Pause, leave, sudden death, review, all settings | Baseline published; owner tested; acceptance gaps and container CI blocker remain |
 | 0.5 | Catalog | Finding and launching quizzes, full content | |
 | 0.6 | Math Duel | Generated arithmetic and conversions | |
 | 0.7 | Offline and install | Play without network, updates, installed app | |
@@ -150,12 +150,14 @@ Acceptance: AC-01–09, 11, 18, 22–31, 33–37, 52, 59, 60, 62.
 
 Order (D-049), including the gaps left from 0.3:
 
-1. Launch panel with all match settings and player names. **Done, awaits review.**
-2. Interruptions and leaving, with the fullscreen way back, wake lock and orientation lock.
-3. Sudden death (D-048).
-4. Round review and statistics; prefer unseen questions.
+1. Launch panel with all match settings and player names. **Built and published.**
+2. Interruptions and leaving, with the fullscreen way back, wake lock and orientation lock. **Baseline built; acceptance closure remains.**
+3. Sudden death (D-048). **Baseline published, including the Ready label fix; remaining edge scenarios need checking.**
+4. Round review and statistics. **Baseline built; complete review content and unseen-question preference remain.**
 
 Then the remaining 0.3 and 0.4 acceptance scenarios and parser validation.
+
+January 2 handover: the owner reports completing tests, without specifying a full device/browser matrix. Application commit `77e1d94` was published successfully. The newer CI setup commit `6094734` fails on container Git ownership before browser tests. Restore that CI run first, then close 0.4 gaps in small batches before starting 0.5. Do not mark GAME-011 complete: seen-question tracking currently resets per match.
 
 - Shared pause, leave, interruptions, sudden death, round review and statistics.
 - All match settings with summaries, player names, persistence of settings.
@@ -255,3 +257,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-02 | 0.4 review fix | Sudden-death Ready has its own title and guidance instead of Paused; shared Ready layout and Leave control retained (GAME-021, GAME-090–093) | 29 core tests and 13 targeted Chrome UI tests pass, including tied match through sudden death to winner, navigation/Shift/Enter with pause control focused, and all minimum layouts in EN/HU/pseudo; one bounded UX check, no new defects | No separate navigation-key pause reproduced; the screenshot was the mislabelled sudden-death Ready screen. Not committed or published |
 | 2027-01-02 | 0.4 publishing fix | Scope leave/unload guard to unfinished real matches; loading, initial Ready, final and demo navigation remain free. Confirmed Leave clears the panel and honours the requested destination (SCR-002, GAME-063, GAME-073) | Four failed CI cases pass locally; active-match cancellation keeps the same match; all 71 UI runs (Chrome and tagged WebKit), 29 core tests and diff whitespace check pass | Local fix commit `f0873d4`; no workflow changes; not yet pushed |
 | 2027-01-02 | CI setup | Replace Linux package installation with prebuilt browser system libraries; cache lockfile-matched Chromium/WebKit downloads; bound install/test/job time and cancel stale test runs | Official base image manifest exists; workflow YAML parses; 29 core tests and diff check pass; all existing UI tests retained | Hosted container execution and elapsed time await the next push; no speed claim until measured |
+| 2027-01-02 | Handover | Consolidated published implementation, owner-reported testing, remaining 0.4 work and next-step order; corrected GAME-011 being prematurely checked | GitHub run 13 passed and published `77e1d94`; run 14 for `6094734` failed in under a minute with container Git `dubious ownership`; owner reports completing tests | Documentation only; CI ownership remains the first fix. Browser setup timing, full device matrix and release tags remain open |

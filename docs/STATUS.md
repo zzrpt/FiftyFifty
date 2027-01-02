@@ -1,6 +1,6 @@
 # Status and handover
 
-As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DECISIONS.md](DECISIONS.md) and the current release in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+As of 2027-01-02. Read this first in a new session, then [TODO.md](TODO.md), [DECISIONS.md](DECISIONS.md) and the current release in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Where we are
 
@@ -8,20 +8,18 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - Release 0.2 (Arena prototype) is published: <https://zzrpt.github.io/FiftyFifty/#/arena>. Not yet tried on real devices, not tagged.
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell and launch surfaces now share its visual language (D-043, D-044).
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
-- **Release 0.4 is in progress** (the open 0.3 gaps are part of it, D-049). Step 1, the launch panel with all match settings, is published and **awaits the product owner's review**. The capitals quiz includes a flag; answers are selected and shuffled per player; quiz images are checked and decoded before the match.
-- Two bugs the product owner found on desktop Safari are fixed and published (commit `36cf638`, publish run passed): quicker answers lost the **First** point (D-051), and the launch panel reopened over the match and blocked the keys. **Awaiting the product owner's confirmation.**
-- Local 0.4 review fix: tied scores now show **Sudden death**, not **Paused**, with an explanation and both Ready controls. A real-match regression covers entering sudden death and winning; navigation/Shift/Enter do not pause even with the pause control focused. 13 targeted Chrome UI tests and 29 core tests pass; one bounded UX check found no new defects. Not committed or published.
-- Publishing fix after `118ba64` (local commit `f0873d4`): the leave guard applies only to unfinished real matches, not loading, initial Ready, finished matches or the lab demo. Confirmed Leave clears the panel and uses the requested destination. All four failed CI cases now pass locally; full suite: 71 UI runs (Chrome and tagged WebKit), 29 core tests. Not yet pushed.
-- CI setup fix: remove `--with-deps` (Linux package installation), supply system libraries through a verified prebuilt Playwright image, and cache browsers matching the lockfile. New pushes cancel stale test runs; browser installation and UI tests are limited to 3 minutes each. YAML and 29 core tests pass locally; hosted runtime and timing must be verified after sync.
+- **Release 0.4 is in progress**, not release-complete (D-049). The launch/settings panel, real match engine, pause/interruption handling, sudden-death baseline, round review and statistics surfaces are built. Remaining acceptance and parser checks are still open; across-match unseen-question preference is not implemented.
+- **Published application:** commit `77e1d94`, including the sudden-death Ready label fix and navigation fixes. [Run 13](https://github.com/zzrpt/FiftyFifty/actions/runs/53277230318) passed and published on January 2. The preceding Safari answer-timing and launch-panel fixes are included.
+- **Verification:** 29 core tests and all 71 configured UI runs pass locally (Chrome plus tagged WebKit cases). The product owner reported completing tests on January 2; individual scenarios, browsers and devices were not specified. This does not close the full hardware/browser matrix or tag the release.
+- **Current CI blocker:** commit `6094734` is pushed, but [run 14](https://github.com/zzrpt/FiftyFifty/actions/runs/53278712409) failed in under a minute during core tests: Git reports `detected dubious ownership` in the container workspace. The new image/cache/timeouts are configured, but browser installation and UI testing in that setup have not yet been verified. The published application remains at `77e1d94`.
 
 ## Next steps
 
-1. Get the product owner's confirmation of both Safari fixes and review of the launch panel.
-2. Finish the remaining 0.4 acceptance scenarios and parser/browser coverage. Interruptions and leaving, sudden death (D-048), round review and statistics are implemented.
-3. Collect the product owner's device feedback and fix only real problems.
-4. Get the device results, for both releases at once. Lab: multi-touch, two people on one keyboard, rotation, the Service Worker trial (0.1.0 to 0.2.0 is a real update) and **Copy report**. Arena: reach, readability, Ready hold, minimum sizes. Safari and Firefox matter most.
-5. Record O-003, O-007 and O-009 in [TODO.md](TODO.md) and [DECISIONS.md](DECISIONS.md).
-6. Tag `v0.1.0` (commit `069924a`) and `v0.2.0`, and update the plan.
+1. **Restore CI first:** trust only `GITHUB_WORKSPACE` for Git inside the test container (not a wildcard), then sync with permission and verify one hosted run through tests and publishing. Measure the elapsed time; do not expand the test matrix.
+2. **Close 0.4 in small batches:** check uncovered sudden-death and interruption/leave scenarios first (AC-12–21, GAME-070–073, GAME-090–097); fix only demonstrated gaps. Existing green tests are not proof of all acceptance requirements.
+3. Complete review content (GAME-083), across-match unseen-question preference (GAME-011), then the remaining parser/image validation. Keep each batch bounded; do not repeat the full suite for documentation-only work.
+4. Record specific device/browser results when available. O-003, O-007 and O-009 remain open; do not ask the product owner to repeat unspecified completed testing.
+5. Once 0.4 acceptance and publishing are verified, complete its review/tag gate. **Then start 0.5 Catalog**, not Math Duel or Studio. Earlier 0.1/0.2 tags and device gates remain outstanding.
 
 ## What has been done
 
@@ -56,7 +54,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 | Area | Where |
 |---|---|
 | Arena view: panel, pause button, lab controls (shown by the lab) | [`src/ui/views/arena/`](../src/ui/views/arena/) |
-| Scripted state, **to be replaced by the match engine in 0.3** | [`demo.js`](../src/ui/views/arena/demo.js), [`samples.js`](../src/ui/views/arena/samples.js) |
+| Scripted state, retained only for the lab prototype; real quizzes use the match engine | [`demo.js`](../src/ui/views/arena/demo.js), [`samples.js`](../src/ui/views/arena/samples.js) |
 | The creature with the clock ring, the logo | [`creature.js`](../src/ui/components/creature.js), [`logo.js`](../src/ui/components/logo.js) |
 | Text and layout fitting | [`fit.js`](../src/ui/fit.js) |
 | Keyboard highlight and interaction timings | [`highlight.js`](../src/core/highlight.js), [`timing.js`](../src/core/timing.js) |
@@ -87,7 +85,7 @@ Commands are in the [README](../README.md).
 
 ## Not verified
 
-- Safari, Firefox and real devices. Only the `@webkit` tests pass reliably in WebKit. In a run of the whole suite before they were added, other tests failed too: some press a key while the match is still redrawing after a direct load, one expects focus on a clicked button, which Safari does not give, and the WebP and AVIF decoding tests failed for a reason not yet checked.
+- A complete Safari/Firefox/physical-device matrix. The product owner has tested the current implementation, but did not specify the matrix. Only tagged navigation tests are configured for WebKit; broader WebKit image decoding and match flows remain unverified.
 - A Service Worker update on the published site.
 - Keyboard limits with simultaneous keys (O-007).
 
