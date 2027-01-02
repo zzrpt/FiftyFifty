@@ -5,7 +5,7 @@ import { pseudoDictionary } from '../i18n/pseudo.js';
 import { selectLocale } from '../core/locale.js';
 import { resetSettings, sanitizeSettings } from '../core/settings.js';
 import { parseParams, parseRoute } from '../core/routes.js';
-import { createPrefsStore } from '../platform/storage.js';
+import { createPrefsStore, createQuestionHistoryStore } from '../platform/storage.js';
 import { readEnvironment, watchEnvironment } from '../platform/environment.js';
 import { createSheet } from '../ui/components/sheet.js';
 import { fallbackNotice } from '../ui/components/fallback.js';
@@ -41,6 +41,7 @@ const FULL_SCREEN_ROUTES = ['arena'];
 
 function start() {
   const store = createPrefsStore();
+  const questionHistory = createQuestionHistoryStore();
   let settings = sanitizeSettings(store.load(), LANGUAGES);
   let persisted = true;
   let shell = null;
@@ -53,6 +54,7 @@ function start() {
   let arena = createDemo(defaultSetup());
   let arenaMessage = null;
   let confirmedLeave = false;
+  let leaveDestination = null;
   let releaseMatchImages = () => {};
   let navigation = 0;
   let quizzes = null;
@@ -90,7 +92,7 @@ function start() {
     features: FEATURES,
     environment: readEnvironment,
     watchEnvironment,
-    openPanel: (name) => panels.open(name),
+    openPanel: (name) => name === 'leave' ? requestLeave() : panels.open(name),
     openLaunch(quiz) {
       context.sections.clear();
       panels.open('launch', { quiz });
@@ -108,6 +110,13 @@ function start() {
       reset: () => commit(resetSettings(settings)),
     },
   };
+
+  function requestLeave(destination) {
+    leaveDestination = destination ?? (parseParams(location.hash).quiz ? '#/play' : '#/lab');
+    if (parseParams(location.hash).quiz && ['question', 'sudden', 'countdown'].includes(arena.get().screen)) {
+      arena.dispatch({ type: 'requestLeave' });
+    } else panels.open('leave', { destination: leaveDestination });
+  }
 
   /** Quizzes may still be loading, for example after a reload with the panel open. */
   function launch({ quiz: id }) {
@@ -140,19 +149,31 @@ function start() {
     review: () => {
       const state = arena.get();
       const name = (player) => state.names?.[player]?.trim() || i18n.t('player.name', { number: player });
+      const content = (value, lang) => {
+        const item = value?.content ?? value;
+        return h('div', { lang },
+          item?.text && h('p', {}, item.text),
+          item?.image && h('img', { class: 'review__image', src: item.image.src ?? item.image, alt: item.image.alt ?? item.alt ?? '' }));
+      };
       const rows = (state.history ?? []).map((row) => {
-        const correct = row.question.answers.find((answer) => answer.id === row.question.correctAnswerId)?.text ?? '';
-        const details = [1, 2].map((player) => i18n.t('arena.reviewLine', {
-          player: name(player),
-          answer: row.question.answers.find((answer) => answer.id === row.choices[player])?.text ?? i18n.t('arena.verdict.none'),
-          time: row.responseMs[player] === null ? i18n.t('arena.verdict.none') : i18n.number(row.responseMs[player]),
-          points: row.points[player],
-        })).join(' · ');
+        const correct = row.question.answers.find((answer) => answer.id === row.question.correctAnswerId);
+        const details = [1, 2].map((player) => {
+          const chosen = row.question.answers.find((answer) => answer.id === row.choices[player]);
+          return h('section', { class: 'stack' },
+            h('h4', {}, name(player)),
+            chosen ? content(chosen, row.question.language) : h('p', {}, i18n.t('arena.noResponse')),
+            row.responseMs[player] != null && h('p', {}, i18n.t('arena.reviewTime', { time: i18n.number(Math.round(row.responseMs[player])) })),
+            h('p', {}, i18n.t('arena.points', { count: row.points[player] })),
+            h('p', { class: 'muted' }, ['correct', 'fast', 'first']
+              .filter((key) => row.breakdown?.[player]?.[key]).map((key) => i18n.t(`arena.point.${key}`)).join(' · ')));
+        });
         return h('article', { class: 'stack' },
           h('h3', {}, i18n.t('arena.round', { round: row.round, rounds: state.rounds })),
-          h('p', {}, row.question.prompt?.text ?? ''),
-          h('p', {}, i18n.t('arena.correctAnswer'), h('strong', {}, correct)),
-          h('p', {}, details));
+          content(row.question.prompt, row.question.language),
+          h('h4', {}, i18n.t('arena.correctAnswer')),
+          content(correct, row.question.language),
+          state.explanations !== false && row.question.explanation && h('p', { lang: row.question.language }, row.question.explanation),
+          details);
       });
       return {
         title: i18n.t('arena.review'),
@@ -167,16 +188,21 @@ function start() {
         h('h3', {}, name(player)),
         h('p', {}, i18n.t('arena.correctCount', { count: state.stats?.[player]?.correct ?? 0 })),
         h('p', {}, i18n.t('arena.averageTime', { time: state.stats?.[player]?.averageMs == null
-          ? i18n.t('arena.notAvailable') : i18n.number(Math.round(state.stats[player].averageMs)) })),
+          ? i18n.t('arena.notAvailable') : i18n.t('arena.reviewTime', { time: i18n.number(Math.round(state.stats[player].averageMs)) }) })),
         h('p', {}, i18n.t('arena.fastestTime', { time: state.stats?.[player]?.fastestMs == null
-          ? i18n.t('arena.notAvailable') : i18n.number(state.stats[player].fastestMs) }))));
+          ? i18n.t('arena.notAvailable') : i18n.t('arena.reviewTime', { time: i18n.number(Math.round(state.stats[player].fastestMs)) }) }))));
       return {
         title: i18n.t('arena.statistics'),
         closeLabel: i18n.t('common.close'),
         content: h('div', { class: 'stack' }, rows),
       };
     },
-  }, createSheet);
+  }, createSheet, { onClose(name) {
+    if (name === 'leave') {
+      leaveDestination = null;
+      if (!confirmedLeave) arena.dispatch({ type: 'cancelLeave' });
+    }
+  } });
 
   function commit(next, { quiet = false } = {}) {
     const languageChanged = next.language !== settings.language;
@@ -256,6 +282,9 @@ function start() {
     match.subscribe((state) => {
       last = adapt(state);
       listeners.forEach((listener) => listener(last));
+      if (state.leavePending && !['question', 'sudden', 'countdown'].includes(state.screen)) {
+        panels.open('leave', { destination: leaveDestination });
+      }
     });
     return {
       get: () => last ?? adapt(match.get()),
@@ -288,6 +317,7 @@ function start() {
         releaseMatchImages = loadedImages.release;
         const { difficulty, rounds, questionTime, answers, fastLimit, pauses, resultTime, explanations, name1, name2 } = settings;
         const questionTimeMs = questionTime * 1000;
+        let recentIds = questionHistory.load(parsed.quiz.id);
         const match = createMatch({
           quiz: { ...loadedImages.quiz, questions: eligibleQuestions(loadedImages.quiz.questions, difficulty) },
           setup,
@@ -296,6 +326,14 @@ function start() {
           fastLimitMs: fastLimit * 1000,
           answersShown: answers === 'all' ? Infinity : answers,
           pauses,
+          recentQuestionIds: recentIds,
+        });
+        let lastSeenStage = null;
+        match.subscribe((state) => {
+          if (!['question', 'sudden'].includes(state.screen) || state.stage === lastSeenStage) return;
+          lastSeenStage = state.stage;
+          recentIds = [...recentIds.filter((id) => id !== state.question.id), state.question.id];
+          if (!questionHistory.save(parsed.quiz.id, recentIds)) console.warn(i18n.t('arena.historyNotSaved'));
         });
         arena = wrapMatch(match, setup, params.timers === 'stopped' ? 'stopped' : 'running', {
           names: { 1: name1, 2: name2 }, explanations, questionTimeMs, resultTime,
@@ -338,7 +376,7 @@ function start() {
     if (parseRoute(lastHash) === 'arena' && parseRoute(location.hash) !== 'arena' && matchInProgress() && !confirmedLeave) {
       const destination = location.hash;
       history.replaceState(history.state, '', lastHash);
-      panels.open('leave', { destination });
+      requestLeave(destination);
       return;
     }
     confirmedLeave = false;

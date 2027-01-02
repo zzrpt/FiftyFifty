@@ -21,6 +21,8 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: /root/.cache/fiftyfifty-playwright
     steps:
       - uses: actions/checkout@v7
+      - name: Trust this container workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v7
         with:
           node-version: 24

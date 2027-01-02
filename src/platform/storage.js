@@ -29,3 +29,27 @@ export function createPrefsStore(storage = defaultStorage()) {
     },
   };
 }
+
+/** Recent question IDs only, never a saved match. */
+export function createQuestionHistoryStore(storage = defaultStorage()) {
+  const key = (quizId) => `fiftyfifty:questions:${quizId}`;
+  return {
+    load(quizId) {
+      try {
+        const value = JSON.parse(storage.getItem(key(quizId)));
+        return value?.version === VERSION && Array.isArray(value.ids)
+          ? value.ids.filter((id) => typeof id === 'string').slice(-1000) : [];
+      } catch {
+        return [];
+      }
+    },
+    save(quizId, ids) {
+      try {
+        storage.setItem(key(quizId), JSON.stringify({ version: VERSION, ids: ids.slice(-1000) }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

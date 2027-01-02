@@ -94,7 +94,8 @@
 }
 
 /* One round button on the border. */
-.strip { position: absolute; z-index: var(--z-cover); inset-inline-start: calc(var(--space-2) + var(--inset-inline)); display: flex; align-items: center; }
+.strip { position: absolute; z-index: var(--z-cover); inset-inline: calc(var(--space-2) + var(--inset-inline)); display: flex; align-items: center; gap: var(--space-2); }
+.strip .button:last-child { margin-inline-start: auto; }
 .strip .button { width: var(--touch-target); min-width: 0; height: var(--touch-target); min-height: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-duel-solid); color: var(--color-on-duel-solid); box-shadow: none; }
 .strip .button .icon { stroke-width: 3.5; }
 .strip .button:active { transform: scale(0.9); }

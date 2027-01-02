@@ -151,13 +151,13 @@ Acceptance: AC-01–09, 11, 18, 22–31, 33–37, 52, 59, 60, 62.
 Order (D-049), including the gaps left from 0.3:
 
 1. Launch panel with all match settings and player names. **Built and published.**
-2. Interruptions and leaving, with the fullscreen way back, wake lock and orientation lock. **Baseline built; acceptance closure remains.**
-3. Sudden death (D-048). **Baseline published, including the Ready label fix; remaining edge scenarios need checking.**
-4. Round review and statistics. **Baseline built; complete review content and unseen-question preference remain.**
+2. Interruptions and leaving, with the fullscreen way back, wake lock and orientation lock. **Demonstrated interruption, pause and delayed-leave gaps fixed locally.**
+3. Sudden death (D-048). **Equal-time input, any lead, oldest-question reuse, interruption, deferred pause and third undecided attempt covered locally.**
+4. Round review and statistics. **Full content and persistent unseen-question preference complete locally.**
 
 Then the remaining 0.3 and 0.4 acceptance scenarios and parser validation.
 
-January 2 handover: the owner reports completing tests, without specifying a full device/browser matrix. Application commit `77e1d94` was published successfully. The newer CI setup commit `6094734` fails on container Git ownership before browser tests. Restore that CI run first, then close 0.4 gaps in small batches before starting 0.5. Do not mark GAME-011 complete: seen-question tracking currently resets per match.
+January 2 closure: 34 core tests and 72 UI runs pass locally; parser validation and GAME-011 now implemented. The owner reports completing tests, without specifying a full device/browser matrix. Application commit `77e1d94` remains published. The container Git ownership fix is ready; sync and verify one hosted run, then finish the review/tag gate before 0.5. Broader browser/device certification and final mascot work are not added to this pass.
 
 - Shared pause, leave, interruptions, sudden death, round review and statistics.
 - All match settings with summaries, player names, persistence of settings.
@@ -258,3 +258,4 @@ One row per finished step: what shipped, what was verified, what moved.
 | 2027-01-02 | 0.4 publishing fix | Scope leave/unload guard to unfinished real matches; loading, initial Ready, final and demo navigation remain free. Confirmed Leave clears the panel and honours the requested destination (SCR-002, GAME-063, GAME-073) | Four failed CI cases pass locally; active-match cancellation keeps the same match; all 71 UI runs (Chrome and tagged WebKit), 29 core tests and diff whitespace check pass | Local fix commit `f0873d4`; no workflow changes; not yet pushed |
 | 2027-01-02 | CI setup | Replace Linux package installation with prebuilt browser system libraries; cache lockfile-matched Chromium/WebKit downloads; bound install/test/job time and cancel stale test runs | Official base image manifest exists; workflow YAML parses; 29 core tests and diff check pass; all existing UI tests retained | Hosted container execution and elapsed time await the next push; no speed claim until measured |
 | 2027-01-02 | Handover | Consolidated published implementation, owner-reported testing, remaining 0.4 work and next-step order; corrected GAME-011 being prematurely checked | GitHub run 13 passed and published `77e1d94`; run 14 for `6094734` failed in under a minute with container Git `dubious ownership`; owner reports completing tests | Documentation only; CI ownership remains the first fix. Browser setup timing, full device matrix and release tags remain open |
+| 2027-01-02 | 0.4 closure | Exact-workspace Git trust; complete image/explanation/player/scoring review; per-quiz recent-question persistence; stable interruption selection; last-round pause and delayed leave; sudden-death equality, deadline, reuse, pause and attempt fixes; fullscreen recovery; parser structures, duplicate answers, warnings and exact limits | 34 core tests; all 72 UI runs in about 25 seconds; workflow YAML and whitespace checks. One bounded UX audit; fullscreen/score overlap fixed and regression added | No gameplay margin introduced: browser-co-timed commits settle in one frame. Hosted CI/cache/publishing and review/tag gate remain unverified; no expanded browser/hardware matrix or final mascot art |

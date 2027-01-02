@@ -91,12 +91,14 @@ export function arenaView(context) {
     const shared = { t, number, state, dispatch, leave, chooseQuiz, current: arena.get };
     const panels = { 1: playerPanel({ ...shared, player: 1 }), 2: playerPanel({ ...shared, player: 2 }) };
     const both = Object.values(panels);
-    const bar = strip({ ...shared, onStatus: (text) => both.forEach((panel) => panel.setStatus(text)) });
+    const bar = strip({ ...shared, canFullscreen: environment().apis.fullscreen,
+      onStatus: (text) => both.forEach((panel) => panel.setStatus(text)) });
     const duo = creature(state.setup === 'facing' ? 'stacked' : 'beside');
     const isQuestion = ['question', 'sudden'].includes(state.screen);
     const detach = [];
     let tick = 0;
     let opening = 0;
+    let settling = 0;
     let inputOpen = !isQuestion;
     let urgent = false;
 
@@ -174,11 +176,19 @@ export function arenaView(context) {
         setMoods(next);
         bar.update(next);
         announce(next);
+        if (next.pendingSudden && !settling) {
+          // Coalesce commits handled in the same frame before choosing a winner.
+          settling = requestAnimationFrame(() => {
+            settling = 0;
+            dispatch({ type: 'settleSudden', stage: next.stage });
+          });
+        }
       },
       fit: () => fitAll(both.map((panel) => panel.body), candidates(panels[1].screen.columns), applyFit, readable) !== null,
       startClock() {
         const total = durationOf(state);
         if (!total) return;
+        if (state.screen === 'result' && state.leavePending) return;
         if (state.screen === 'result' && state.round >= state.rounds) return;
         const running = state.timers === 'running';
         const opensAt = arena.shownAt() + (isQuestion ? REVEAL_MS : 0);
@@ -191,6 +201,7 @@ export function arenaView(context) {
           if (isQuestion) duo.clock(left, total, running);
           both.forEach((panel) => panel.run(left, total, running));
           const count = () => {
+            if (state.screen === 'result' && arena.get().leavePending) return;
             const remaining = running ? deadline - performance.now() : left;
             if (remaining <= 0) {
               dispatch({ type: 'elapsed', stage: state.stage });
@@ -213,6 +224,7 @@ export function arenaView(context) {
       destroy() {
         clearInterval(tick);
         clearTimeout(opening);
+        cancelAnimationFrame(settling);
         detach.forEach((stop) => stop());
         both.forEach((panel) => panel.destroy());
         bar.destroy();
@@ -274,11 +286,14 @@ export function arenaView(context) {
       if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then((lock) => {
         if (!surface.isConnected) lock.release();
         else wakeLock = lock;
-      }).catch(() => {});
+      }).catch((error) => console.warn('Screen wake lock unavailable; the match remains playable.', error));
       try {
         const orientation = screen.orientation;
-        if (orientation?.lock) orientation.lock(arena.get().setup === 'facing' ? 'portrait' : 'landscape').catch(() => {});
-      } catch (_) {}
+        if (orientation?.lock) orientation.lock(arena.get().setup === 'facing' ? 'portrait' : 'landscape')
+          .catch((error) => console.warn('Orientation lock unavailable; rotate the device manually.', error));
+      } catch (error) {
+        console.warn('Orientation lock unavailable; rotate the device manually.', error);
+      }
       // The game fonts may arrive after the first measurement.
       Promise.all(FONTS.map((font) => document.fonts.load(font, 'Aő1'))).then(() => {
         if (scene && !scene.fallback && !scene.fit()) mount();
@@ -288,7 +303,7 @@ export function arenaView(context) {
       unwatch();
       unsubscribe();
       scene?.destroy();
-      wakeLock?.release().catch(() => {});
+      wakeLock?.release().catch((error) => console.warn('Screen wake lock could not be released.', error));
       wakeLock = null;
       scene = null;
     },

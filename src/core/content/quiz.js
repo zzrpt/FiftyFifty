@@ -14,20 +14,26 @@ export function parseQuiz(markdown) {
   const source = String(markdown).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const errors = [];
   const warnings = [];
-  if (source.length > 1_000_000) errors.push(finding('error', 'Markdown exceeds 1 MB'));
+  if (new TextEncoder().encode(String(markdown)).length > 1_000_000) errors.push(finding('error', 'Markdown exceeds 1 MB'));
 
   const sections = source.split(/\n---\s*\n/);
   const header = (sections.shift() ?? '').split('\n');
-  const title = header.shift()?.replace(/^#\s*/, '');
-  if (!title || !header.length) errors.push(finding('error', 'Missing quiz title'));
+  while (header.length && !header[0].trim()) header.shift();
+  const title = header.shift()?.match(/^#\s+(.+)$/)?.[1];
+  if (!title?.trim()) errors.push(finding('error', 'Missing quiz title'));
 
   const metadata = {};
   for (const line of header) {
-    if (!line.includes(':')) continue;
+    if (!line.trim()) continue;
+    if (!line.includes(':')) {
+      errors.push(finding('error', 'Unsupported header structure'));
+      continue;
+    }
     const colon = line.indexOf(':');
     const key = line.slice(0, colon).trim();
     const value = line.slice(colon + 1).trim();
     if (!key) continue;
+    if (!['format', 'id', 'language', 'category', 'description'].includes(key)) warnings.push(finding('warning', `Unknown metadata: ${key}`));
     if (Object.hasOwn(metadata, key)) warnings.push(finding('warning', `Duplicate metadata: ${key}`));
     metadata[key] = value;
   }
@@ -38,6 +44,7 @@ export function parseQuiz(markdown) {
   if (!SLUG.test(metadata.category ?? '')) errors.push(finding('error', 'category must be a lowercase slug'));
 
   const questions = [];
+  if (sections.length > 1000) errors.push(finding('error', 'Quiz exceeds 1000 questions'));
   for (const section of sections) {
     const lines = section.trim().split('\n');
     const heading = lines.shift() ?? '';
@@ -57,32 +64,44 @@ export function parseQuiz(markdown) {
     let mode = 'prompt';
     let answerItems = 0;
     let marked = 0;
+    const answerContents = new Set();
 
     for (const line of lines) {
       const difficultyMatch = line.match(/^difficulty:\s*([123])$/);
       if (difficultyMatch) {
+        if (mode !== 'prompt' || promptLines.length || difficulty !== null) errors.push(finding('error', 'Unexpected difficulty metadata', id));
         difficulty = Number(difficultyMatch[1]);
         continue;
       }
       if (/^-\s+\[[ xX]\]\s+/.test(line)) {
+        if (mode === 'explanation') errors.push(finding('error', 'Answer after explanation', id));
         mode = 'answers';
         const item = line.match(/^-\s+\[([ xX])\]\s+(.+)$/);
         answerItems++;
         const markedAnswer = item[1].toLowerCase() === 'x';
         if (markedAnswer) marked++;
+        const content = parseAnswer(item[2]);
+        const normalized = JSON.stringify([content.text?.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase() ?? '', content.image ?? '']);
+        if (answerContents.has(normalized)) errors.push(finding('error', 'Duplicate answer', id));
+        answerContents.add(normalized);
+        if ((content.text?.length ?? 0) > 50) warnings.push(finding('warning', 'Answer is over 50 characters', id));
         answers.push({
           id: `${id}-${answerItems}`,
-          content: parseAnswer(item[2]),
+          content,
           correct: markedAnswer,
         });
         continue;
       }
       if (/^>\s*/.test(line)) {
+        if (mode === 'prompt') errors.push(finding('error', 'Explanation before answers', id));
         mode = 'explanation';
         explanation.push(line.replace(/^>\s*/, '').trim());
         continue;
       }
-      if (mode === 'prompt' && line.trim()) promptLines.push(line.trim());
+      if (mode === 'prompt' && line.trim()) {
+        if (/^(?:#|-\s|\s*```|[a-z]+:)/.test(line)) errors.push(finding('error', 'Unsupported question structure', id));
+        promptLines.push(line.trim());
+      } else if (line.trim()) errors.push(finding('error', 'Unsupported question structure', id));
     }
 
     if (difficulty === null) errors.push(finding('error', 'Missing difficulty', id));
@@ -107,6 +126,7 @@ export function parseQuiz(markdown) {
     }
 
     const correct = answers.find((answer) => answer.correct);
+    if (explanation.join('\n').length > 300) warnings.push(finding('warning', 'Explanation is over 300 characters', id));
     questions.push({
       id,
       difficulty,

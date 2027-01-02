@@ -73,7 +73,7 @@ test('pause: holding the control immediately drops the ongoing round', async ({ 
   await page.setViewportSize({ width: 1280, height: 680 });
   await open(page, { setup: 'sideKeyboard', screen: 'question', timers: 'running' });
 
-  const control = page.locator('.strip .button');
+  const control = page.locator('.strip .button').first();
   await pointer(control, 'pointerdown', 1);
   await page.waitForTimeout(550);
   await pointer(control, 'pointerup', 1);
@@ -171,7 +171,7 @@ test('a match runs from Ready to the first result, and a requested pause follows
 test('navigation and commit keys do not pause, even with the pause control focused', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 680 });
   await open(page, { setup: 'sideKeyboard', screen: 'question' });
-  await page.locator('.strip .button').focus();
+  await page.locator('.strip .button:not([hidden])').focus();
   for (const key of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) {
     await page.keyboard.press(key, { delay: 50 });
   }
@@ -240,6 +240,11 @@ What is correct?
   };
 
   await ready();
+  const runningHash = new URL(page.url()).hash;
+  await page.evaluate(() => { location.hash = '#/play'; });
+  await expect(page).toHaveURL((url) => url.hash === runningHash);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'question');
   await page.waitForTimeout(3200);
   await highlight(1, 'Right');
   await highlight(2, 'Right');
@@ -249,7 +254,17 @@ What is correct?
   // Panel 2 comes first in the page. Player 1 locked first.
   await expect(page.locator('.panel__points strong')).toHaveText(['+1 point', '+2 points']);
   await expect(page.locator('.panel__earned')).toHaveText(['Correct', 'Correct · First']);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep playing', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await finish('final');
+  await panel(page, 1).getByRole('button', { name: 'Round review' }).click();
+  const review = page.getByRole('dialog');
+  await expect(review.getByText('The first answer is correct.', { exact: true })).toBeVisible();
+  await expect(review.getByRole('heading', { name: 'Player 1', exact: true })).toBeVisible();
+  await expect(review.getByRole('heading', { name: 'Player 2', exact: true })).toBeVisible();
+  await expect(review.getByText('Correct · First', { exact: true })).toBeVisible();
+  await review.getByRole('button', { name: 'Close', exact: true }).click();
 
   await panel(page, 1).getByRole('button', { name: 'Rematch' }).click();
   await expect(page.getByRole('heading', { name: 'Player 1' })).toBeVisible();
@@ -291,6 +306,41 @@ What is correct?
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
   await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(2);
+});
+
+test('fullscreen recovery is keyboard accessible and never covers a live question (UX-022)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    let active = null;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => active });
+    Element.prototype.requestFullscreen = async function () {
+      active = this;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+  });
+  await page.goto('./#/arena?setup=sideKeyboard&screen=ready&timers=stopped');
+  const restore = page.getByRole('button', { name: 'Return to full screen', exact: true });
+  await expect(restore).toBeVisible();
+  await restore.focus();
+  await page.keyboard.press('Enter');
+  await expect(restore).toBeHidden();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+    document.dispatchEvent(new Event('fullscreenchange'));
+  });
+  await expect(restore).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=result&timers=stopped'; });
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'result');
+  expect(await restore.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    return [...document.querySelectorAll('.panel__score, .panel__status')].every((element) => {
+      const other = element.getBoundingClientRect();
+      return box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom;
+    });
+  })).toBe(true);
+  await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'question');
+  await expect(restore).toBeHidden();
 });
 
 const imageQuiz = `# Shapes
@@ -403,6 +453,27 @@ test('a quiz loads a Unicode image filename and a safe SVG with local definition
   await page.goto('./#/arena?quiz=fixture&setup=sideKeyboard');
   await expect(page.getByRole('button', { name: 'Hold Shift to get ready' })).toBeVisible();
   expect(new URL(requested).pathname).toContain('z%C3%A1szl%C3%B3%20k%C3%A9k.svg');
+  await page.keyboard.press('ShiftLeft', { delay: 600 });
+  await page.keyboard.press('Enter', { delay: 600 });
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'question', { timeout: 5000 });
+  await expect(page.locator('.arena[data-live]')).toBeVisible({ timeout: 5000 });
+  for (const [player, answer] of [[1, 'Square'], [2, 'Circle']]) {
+    const index = await panel(page, player).locator('.answer').evaluateAll(
+      (buttons, value) => buttons.findIndex((button) => button.querySelector('.answer__text')?.textContent === value), answer);
+    await page.keyboard.press((player === 1 ? ['KeyW', 'KeyA', 'KeyD', 'KeyS'] : ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'])[index]);
+    await page.keyboard.press(player === 1 ? 'ShiftLeft' : 'Enter');
+  }
+  await page.waitForTimeout(650);
+  await page.keyboard.press('ShiftLeft');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'final');
+  await panel(page, 1).getByRole('button', { name: 'Round review' }).click();
+  const review = page.getByRole('dialog');
+  await expect(review.getByRole('img', { name: 'A blue shape', exact: true })).toBeVisible();
+  await expect(review.getByRole('img', { name: 'A blue square', exact: true })).toHaveCount(2);
+  expect(await review.locator('img').evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  expect(await review.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
 });
 
 test('the image loader rejects a traversal path before requesting it (CNT-022)', async ({ page }) => {

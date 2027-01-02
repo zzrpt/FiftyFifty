@@ -11,6 +11,7 @@ const PATHS = {
   lock: ['M6 11h12v9H6Z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
   minus: ['M6 12h12'],
   pause: ['M8 5.5v13M16 5.5v13'],
+  fullscreen: ['M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'],
   trophy: ['M8 4h8v6a4 4 0 0 1-8 0Z', 'M8 6H4.5c0 3 1.2 4.5 3.6 5M16 6h3.5c0 3-1.2 4.5-3.6 5', 'M12 14v5M8.5 20h7'],
   equal: ['M6 9h12M6 15h12'],
   spinner: ['M12 3a9 9 0 1 1-9 9'],

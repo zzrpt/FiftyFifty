@@ -2,8 +2,9 @@
  * Panels live in history state, so Back closes the panel before changing screen (SCR-002).
  * @param {Record<string, (data: any) => {title: string, closeLabel: string, content: unknown, footer?: unknown}>} definitions
  * @param {(options: {onRequestClose: () => void}) => {open: Function, render: Function, close: Function}} createSheet
+ * @param {{onClose?: (name: string) => void}} options
  */
-export function createPanels(definitions, createSheet) {
+export function createPanels(definitions, createSheet, { onClose = () => {} } = {}) {
   let current = null;
 
   const close = () => {
@@ -15,8 +16,10 @@ export function createPanels(definitions, createSheet) {
   const sync = () => {
     const name = history.state?.panel;
     if (current && current.name !== name) {
+      const closed = current.name;
       current.sheet.close();
       current = null;
+      onClose(closed);
     }
     if (!current && Object.hasOwn(definitions, name ?? '')) {
       const sheet = createSheet({ onRequestClose: close });

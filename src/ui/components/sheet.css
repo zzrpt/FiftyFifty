@@ -47,6 +47,13 @@
   font-family: var(--font-game);
 }
 
+.review__image {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: var(--mascot-width);
+  object-fit: contain;
+}
+
 /* With a footer the body keeps a usable height; if all three cannot fit, the whole sheet scrolls. */
 .sheet:has(.sheet__footer) { overflow-y: auto; }
 

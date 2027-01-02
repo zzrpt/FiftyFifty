@@ -33,16 +33,18 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
   - [x] Sudden death (GAME-090–097, D-048)
     - [x] Fix sudden-death Ready being labelled Paused; verify navigation/Shift/Enter cannot trigger pause — published
   - [x] Round review and statistics baseline (GAME-082, 083)
-  - [ ] Complete review content and its acceptance check (GAME-083, AC-61)
-  - [ ] Prefer questions not seen recently across matches (GAME-011); current seen-question tracking is match-local
-  - [ ] Parser validation and browser coverage (CNT-014, 015, 020–022, 024), including WebP and AVIF in Safari
+  - [x] Complete review content and its acceptance check: images, explanations, separate choices/times and scoring breakdown (GAME-083, AC-61)
+  - [x] Prefer questions not seen recently across matches, with per-quiz device history (GAME-011)
+  - [x] Parser validation: required title, unsupported structure, duplicate answers, metadata/length warnings and UTF-8/question limits (CNT-040–045)
+  - [ ] Browser/device image coverage, including WebP and AVIF in Safari (CNT-020, 024); no expanded automated matrix in this pass
   - [x] Test PNG, JPEG, WebP, AVIF and safe static SVG decoding in Chrome (CNT-020, CNT-024)
   - [x] Decode question and answer images before the match and ship a built-in quiz with an image (GAME-024)
   - [x] Select a shared answer set and independently shuffle each player's order (GAME-012–014)
-  - [ ] Complete the remaining match and launch acceptance scenarios
+  - [x] Close demonstrated match-rule gaps: interruption exhaustion, resume flags, last-round pause, delayed leave and sudden-death edge cases (AC-12–21, GAME-060–063, 070–072, 090–097)
     - [x] Fix four publishing-run navigation failures; retain confirmation for an unfinished real match (SCR-002, GAME-063)
   - [x] Product owner reports completing tests on January 2 — exact browser/device/scenario scope unspecified
-  - [ ] Fix container Git ownership blocking CI (`6094734`); verify browser cache/setup and publishing in one hosted run
+  - [x] Fix container Git ownership by trusting only the exact workspace; workflow syntax and local repository tests verified
+  - [ ] Verify browser cache/setup and publishing in one hosted run after sync; finish the 0.4 review/tag gate
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.10
 
 ## Open points

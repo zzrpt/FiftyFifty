@@ -10,6 +10,7 @@ import { evaluate } from '../../src/core/requirements.js';
 import { parseQuiz } from '../../src/core/content/quiz.js';
 import { scoreRound } from '../../src/core/scoring.js';
 import { createMatch } from '../../src/core/game/engine.js';
+import { createQuestionHistoryStore } from '../../src/platform/storage.js';
 
 const available = ['en', 'hu'];
 
@@ -349,7 +350,7 @@ test('difficulty limits the questions, and automatic result time follows the exp
   assert.equal(resultDuration(5, 'x'.repeat(500)), 5000);
 });
 
-test('sudden death: first correct answer wins and equal correct times repeat (GAME-090–096)', () => {
+test('sudden death: first correct answer wins after co-timed input settles (GAME-090–096)', () => {
   const quiz = {
     questions: [
       { id: 'Q1', answers: [{ id: 'right' }, { id: 'wrong' }], correctAnswerId: 'right' },
@@ -371,6 +372,7 @@ test('sudden death: first correct answer wins and equal correct times repeat (GA
   match.dispatch({ type: 'ready', player: 2 });
   match.dispatch({ type: 'elapsed', stage: match.get().stage });
   match.dispatch({ type: 'commit', player: 1, answerId: match.get().question.correctAnswerId, shownAt: 0, at: 100 });
+  match.dispatch({ type: 'settleSudden', stage: match.get().stage });
   assert.equal(match.get().screen, 'final');
   assert.equal(match.get().suddenWinner, 1);
 });
@@ -401,4 +403,178 @@ test('interruptions void unresolved rounds and keep resolved rounds (GAME-070–
   assert.equal(match.get().screen, 'result');
   match.dispatch({ type: 'interrupt' });
   assert.equal(match.get().screen, 'result');
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'question');
+  assert.equal(match.get().round, 2);
+  assert.equal(match.get().question.id, interruptedQuestion);
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'result');
+  assert.equal(match.get().history.length, 2);
+});
+
+const edgeQuiz = { questions: ['Q1', 'Q2', 'Q3'].map((id) => ({
+  id, answers: [{ id: 'right' }, { id: 'wrong' }], correctAnswerId: 'right',
+})) };
+
+function readyMatch(match) {
+  match.dispatch({ type: 'ready', player: 1 });
+  match.dispatch({ type: 'ready', player: 2 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+}
+
+function suddenMatch() {
+  const match = createMatch({ quiz: edgeQuiz, setup: 'sideKeyboard', rounds: 1, random: () => 0.9 });
+  readyMatch(match);
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  readyMatch(match);
+  return match;
+}
+
+test('sudden death: equal timestamps repeat, any lead wins, and stale settlement is ignored (AC-20)', () => {
+  for (const delay of [0, 1]) {
+    const match = suddenMatch();
+    const stage = match.get().stage;
+    const questionId = match.get().question.id;
+    match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 100 });
+    match.dispatch({ type: 'commit', player: 2, answerId: 'right', shownAt: 0, at: 100 + delay });
+    assert.equal(match.get().screen, delay ? 'final' : 'suddenReady');
+    if (delay) assert.equal(match.get().suddenWinner, 1);
+    else {
+      assert.equal(match.get().question.id, questionId);
+      assert.equal(match.get().suddenAttempts, 1);
+    }
+    const state = match.get();
+    match.dispatch({ type: 'settleSudden', stage });
+    assert.equal(match.get(), state);
+  }
+  for (const at of [15000, 15001]) {
+    const match = suddenMatch();
+    match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at });
+    match.dispatch({ type: 'settleSudden', stage: match.get().stage });
+    assert.equal(match.get().screen, at === 15000 ? 'final' : 'suddenReady');
+  }
+});
+
+test('sudden death: pause waits for the attempt, voids cost no attempt, reuse is oldest first, third undecided ties (GAME-091–097)', () => {
+  const match = suddenMatch();
+  const first = match.get().question.id;
+  match.dispatch({ type: 'pause' });
+  assert.equal(match.get().screen, 'sudden');
+  assert.equal(match.get().pausesLeft, 3);
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'pause');
+  assert.equal(match.get().pausesLeft, 2);
+  assert.equal(match.get().suddenAttempts, 1);
+  readyMatch(match);
+  const second = match.get().question.id;
+  assert.notEqual(first, second);
+  match.dispatch({ type: 'interrupt' });
+  assert.equal(match.get().suddenAttempts, 1);
+  readyMatch(match);
+  assert.equal(match.get().question.id, 'Q1');
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().question.id, first);
+  readyMatch(match);
+  match.dispatch({ type: 'pause' });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'tie');
+  assert.equal(match.get().suddenAttempts, 3);
+  assert.equal(match.get().pausePending, false);
+  assert.equal(match.get().pausesLeft, 2);
+  const winner = suddenMatch();
+  winner.dispatch({ type: 'pause' });
+  winner.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 100 });
+  winner.dispatch({ type: 'settleSudden', stage: winner.get().stage });
+  assert.equal(winner.get().screen, 'final');
+  assert.equal(winner.get().pausePending, false);
+  assert.equal(winner.get().pausesLeft, 3);
+});
+
+test('last-round pause is unavailable; leaving waits for resolution and cancellation preserves scoring (GAME-060, AC-16)', () => {
+  const match = createMatch({ quiz: edgeQuiz, setup: 'sideKeyboard', rounds: 1 });
+  readyMatch(match);
+  match.dispatch({ type: 'pause' });
+  assert.equal(match.get().screen, 'question');
+  assert.equal(match.get().pausesLeft, 3);
+  match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 100 });
+  match.dispatch({ type: 'requestLeave' });
+  assert.equal(match.get().screen, 'question');
+  match.dispatch({ type: 'commit', player: 2, answerId: 'wrong', shownAt: 0, at: 200 });
+  assert.equal(match.get().screen, 'result');
+  const scores = match.get().scores;
+  const stage = match.get().stage;
+  match.dispatch({ type: 'elapsed', stage });
+  assert.equal(match.get().stage, stage);
+  match.dispatch({ type: 'cancelLeave' });
+  assert.deepEqual(match.get().scores, scores);
+  assert.equal(match.get().history.length, 1);
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  assert.equal(match.get().screen, 'final');
+});
+
+test('recent questions persist independently by quiz and prefer unseen questions in new matches and rematches (GAME-011)', () => {
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const store = createQuestionHistoryStore(storage);
+  assert.equal(store.save('fixture', ['Q1', 'Q2']), true);
+  const recentQuestionIds = createQuestionHistoryStore(storage).load('fixture');
+  assert.deepEqual(recentQuestionIds, ['Q1', 'Q2']);
+  assert.deepEqual(store.load('other'), []);
+  const match = createMatch({ quiz: edgeQuiz, setup: 'sideKeyboard', rounds: 1, recentQuestionIds, random: () => 0.9 });
+  readyMatch(match);
+  assert.equal(match.get().question.id, 'Q3');
+  match.dispatch({ type: 'commit', player: 1, answerId: 'right', shownAt: 0, at: 100 });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'elapsed', stage: match.get().stage });
+  match.dispatch({ type: 'rematch' });
+  readyMatch(match);
+  assert.equal(match.get().question.id, 'Q1');
+  assert.equal(createQuestionHistoryStore({ setItem() { throw new Error('blocked'); } }).save('fixture', []), false);
+});
+
+test('parser rejects discarded structure and normalized duplicates, and reports content limits (CNT-040–045)', () => {
+  const source = `# Fixture
+format: fiftyfifty/1
+id: fixture
+language: en
+category: science
+
+---
+
+## Q1
+difficulty: 1
+
+Question?
+
+- [x] Right
+- [ ] Wrong one
+- [ ] Wrong two
+- [ ] Wrong three
+
+> Explanation`;
+  assert.equal(parseQuiz(`\n\n${source}`).findings.some(({ severity }) => severity === 'error'), false);
+  for (const invalid of [
+    source.replace('# Fixture', 'Fixture'),
+    `${source}\nDiscarded prose`,
+    `${source}\n- [ ] Another`,
+    source.replace('Wrong one', ' RIGHT '),
+    source.replace('Right', 'café').replace('Wrong one', 'cafe\u0301'),
+  ]) assert.equal(parseQuiz(invalid).findings.some(({ severity }) => severity === 'error'), true);
+  const verbose = source.replace('language: en', 'language: en\nextra: value')
+    .replace('Wrong one', 'a'.repeat(51)).replace('Explanation', 'b'.repeat(301));
+  const reasons = parseQuiz(verbose).findings.map(({ reason }) => reason);
+  assert.ok(reasons.includes('Unknown metadata: extra'));
+  assert.ok(reasons.includes('Answer is over 50 characters'));
+  assert.ok(reasons.includes('Explanation is over 300 characters'));
+  const limitPrefix = source.replace('Explanation', '');
+  const atLimit = limitPrefix + 'a'.repeat(1_000_000 - new TextEncoder().encode(limitPrefix).length);
+  assert.equal(parseQuiz(atLimit).findings.some(({ severity }) => severity === 'error'), false);
+  assert.ok(parseQuiz(`${atLimit}a`).findings.some(({ reason }) => reason === 'Markdown exceeds 1 MB'));
+  assert.ok(parseQuiz(source.replace('Explanation', 'é'.repeat(500_000))).findings.some(({ reason }) => reason === 'Markdown exceeds 1 MB'));
+  const [header, question] = source.split('\n---\n');
+  assert.equal(parseQuiz(header + Array.from({ length: 1000 }, (_, index) => `\n---\n${question.replace('Q1', `Q${index}`)}`).join(''))
+    .findings.some(({ severity }) => severity === 'error'), false);
+  assert.ok(parseQuiz(header + Array.from({ length: 1001 }, (_, index) => `\n---\n${question.replace('Q1', `Q${index}`)}`).join(''))
+    .findings.some(({ reason }) => reason === 'Quiz exceeds 1000 questions'));
 });

@@ -4,7 +4,7 @@ import { scoreRound } from '../scoring.js';
 const freshPlayer = () => ({ highlight: null, choice: null, responseMs: null, ready: false, continued: false });
 
 /** Create a match from a validated quiz, using the supplied random source for selection. */
-export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, answersShown = 4, pauses = 3, random = Math.random }) {
+export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, fastLimitMs = 3000, answersShown = 4, pauses = 3, recentQuestionIds = [], random = Math.random }) {
   if (!quiz?.questions?.length) throw new Error('Cannot start a match without a quiz');
   const roundCount = Math.min(rounds, quiz.questions.length, 100);
   function shuffle(items) {
@@ -17,6 +17,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
   }
   function prepareQuestion(question) {
     seenIds.add(question.id);
+    askedOrder.splice(0, askedOrder.length, ...askedOrder.filter((id) => id !== question.id), question.id);
     const correct = question.answers.find((answer) => answer.id === question.correctAnswerId);
     if (!correct) throw new Error(`Missing correct answer in question ${question.id}`);
     const wrong = question.answers.filter((answer) => answer.id !== question.correctAnswerId);
@@ -26,8 +27,11 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
       answerOrder: { 1: shuffle(selected).map((answer) => answer.id), 2: shuffle(selected).map((answer) => answer.id) },
     };
   }
-  let pool = shuffle(quiz.questions);
+  const recent = [...recentQuestionIds];
+  const preferredPool = () => shuffle(quiz.questions).sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
+  let pool = preferredPool();
   const seenIds = new Set();
+  const askedOrder = [];
   const history = [];
   const initialState = () => ({
     setup,
@@ -38,6 +42,8 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     scores: { 1: 0, 2: 0 },
     pausesLeft: pauses,
     pausePending: false,
+    leavePending: false,
+    pendingSudden: false,
     resumeAfterPause: false,
     skippedRound: false,
     interrupted: false,
@@ -52,13 +58,14 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     players: { 1: freshPlayer(), 2: freshPlayer() },
   });
   let state = initialState();
-  const enter = (screen, patch = {}) => ({ ...state, ...patch, screen, stage: state.stage + 1, players: patch.players ?? { 1: freshPlayer(), 2: freshPlayer() } });
+  const enter = (screen, patch = {}) => ({ ...state, pendingSudden: false, ...patch, screen, stage: state.stage + 1, players: patch.players ?? { 1: freshPlayer(), 2: freshPlayer() } });
 
   function commit(state, action) {
     if (!['question', 'sudden'].includes(state.screen) || state.players[action.player].choice !== null) return state;
     const shownAt = action.shownAt ?? performance.now();
     const at = action.at ?? performance.now();
     const responseMs = Math.max(0, at - shownAt);
+    if (responseMs > questionTimeMs) return resolve(state);
     const players = {
       ...state.players,
       [action.player]: { ...state.players[action.player], choice: action.answerId, highlight: null, responseMs },
@@ -67,7 +74,8 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     if (next.screen === 'sudden') {
       const bothAnswered = next.players[1].choice !== null && next.players[2].choice !== null;
       const playerCorrect = action.answerId === next.question.correctAnswerId;
-      if (playerCorrect || bothAnswered) return resolve(next);
+      if (bothAnswered) return resolve(next);
+      if (playerCorrect) return { ...next, pendingSudden: true };
     } else if (next.players[1].choice !== null && next.players[2].choice !== null) {
       return resolve(next);
     }
@@ -129,76 +137,63 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     return null;
   }
 
-  let suddenPool = [];
-  function suddenQuestion(current, repeat = false) {
-    if (repeat) return prepareQuestion(current.question);
-    const used = new Set(seenIds);
-    const candidates = quiz.questions.filter((question) => !used.has(question.id) && question.id !== current.question?.id);
-    const available = candidates.length ? candidates : quiz.questions.filter((question) => question.id !== current.question?.id);
+  function nextQuestion(current) {
+    const candidates = pool.filter((question) => !seenIds.has(question.id));
+    const available = candidates.length ? candidates : pool.filter((question) => question.id !== current.question?.id)
+      .sort((a, b) => askedOrder.indexOf(a.id) - askedOrder.indexOf(b.id));
     if (!available.length) return prepareQuestion(current.question);
-    const selected = available[Math.floor(random() * available.length)];
-    seenIds.add(selected.id);
-    return prepareQuestion(selected);
+    return prepareQuestion(available[0]);
   }
 
   function resolveSudden(current) {
     const winner = winnerForSudden(current);
-    if (winner !== null) return enter.call(null, 'final', { suddenWinner: winner });
+    if (winner !== null) return enter.call(null, 'final', { suddenWinner: winner, pausePending: false });
     const attempts = current.suddenAttempts + 1;
-    if (attempts >= 3) return enter.call(null, 'tie', { suddenAttempts: attempts });
-    if (current.players[1].choice === current.question.correctAnswerId
-      && current.players[2].choice === current.question.correctAnswerId) {
-      const prepared = prepareQuestion(current.question);
-      return enter.call(null, 'suddenReady', {
-        inSuddenDeath: true,
-        suddenAttempts: attempts,
-        repeatSuddenQuestion: true,
-        ...prepared,
-      });
-    }
-    const prepared = suddenQuestion(current);
-    return enter.call(null, 'suddenReady', {
+    if (attempts >= 3) return enter.call(null, 'tie', { suddenAttempts: attempts, pausePending: false });
+    const repeated = current.players[1].choice === current.question.correctAnswerId
+      && current.players[2].choice === current.question.correctAnswerId;
+    const prepared = repeated ? prepareQuestion(current.question) : nextQuestion(current);
+    const patch = {
       inSuddenDeath: true,
       suddenAttempts: attempts,
-      repeatSuddenQuestion: false,
+      repeatSuddenQuestion: repeated,
       ...prepared,
-    });
+    };
+    return current.pausePending
+      ? enter('pause', { ...patch, pausePending: false, pausesLeft: current.pausesLeft - 1 })
+      : enter('suddenReady', patch);
   }
 
   function nextRound(current) {
     if (current.round >= current.rounds) {
       if (current.scores[1] === current.scores[2]) {
-        const prepared = suddenQuestion({ ...current, question: current.question });
+        const prepared = nextQuestion(current);
         seenIds.add(prepared.question.id);
         return enter.call(null, 'suddenReady', { inSuddenDeath: true, suddenAttempts: 0, repeatSuddenQuestion: false, ...prepared });
       }
       return enter.call(null, 'final');
     }
     const questionIndex = current.questionIndex + 1;
-    return enter.call(null, 'question', { round: current.round + 1, questionIndex, ...prepareQuestion(pool[questionIndex]) });
+    return enter.call(null, 'question', { round: current.round + 1, questionIndex, ...nextQuestion(current) });
   }
 
   function resumeQuestion(current) {
     if (current.inSuddenDeath) {
-      const prepared = suddenQuestion(current);
       return enter.call(null, 'sudden', {
         interrupted: false,
         resumeAfterPause: false,
         skippedRound: false,
         repeatSuddenQuestion: false,
-        ...prepared,
+        ...prepareQuestion(current.question),
       });
     }
     if (current.interrupted) {
-      pool = pool.filter((question) => question.id !== current.question?.id);
-      const replacement = pool[current.questionIndex] ?? pool[0];
-      if (!replacement) return enter.call(null, 'tie');
       return enter.call(null, 'question', {
         questionIndex: current.questionIndex,
         interrupted: false,
         resumeAfterPause: false,
         skippedRound: false,
-        ...prepareQuestion(replacement),
+        ...nextQuestion(current),
       });
     }
     if (current.round >= current.rounds) return enter.call(null, current.scores[1] === current.scores[2] ? 'tie' : 'final');
@@ -206,7 +201,7 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
     return enter.call(null, 'question', {
       round: current.round + 1,
       questionIndex,
-      ...prepareQuestion(pool[questionIndex]),
+      ...nextQuestion(current),
       resumeAfterPause: false,
       skippedRound: false,
     });
@@ -226,10 +221,11 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
       switch (action.type) {
         case 'rematch':
           if (!['final', 'tie'].includes(state.screen)) break;
-          pool = shuffle(quiz.questions);
+          recent.splice(0, recent.length, ...recent.filter((id) => !seenIds.has(id)), ...askedOrder);
+          pool = preferredPool();
           history.splice(0, history.length);
           seenIds.clear();
-          suddenPool = [];
+          askedOrder.splice(0);
           next = { ...initialState(), stage: state.stage + 1 };
           break;
         case 'ready':
@@ -245,14 +241,22 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
           } } };
           break;
         case 'commit': next = commit(state, action); break;
+        case 'settleSudden':
+          if (action.stage === state.stage && state.screen === 'sudden' && state.pendingSudden) next = resolve(state);
+          break;
         case 'continue': {
-          if (state.screen !== 'result') break;
+          if (state.screen !== 'result' || state.leavePending) break;
           next = { ...state, players: { ...state.players, [action.player]: { ...state.players[action.player], continued: true } } };
           if (next.players[1].continued && next.players[2].continued) next = nextRound(next);
           break;
         }
         case 'pause':
-          if (['countdown', 'question', 'sudden', 'result'].includes(state.screen) && state.pausesLeft > 0) {
+          if (state.inSuddenDeath && ['sudden', 'countdown'].includes(state.screen) && state.pausesLeft > 0) {
+            next = { ...state, pausePending: true };
+            break;
+          }
+          if (['countdown', 'question', 'result'].includes(state.screen) && state.pausesLeft > 0
+              && (state.inSuddenDeath || state.round < state.rounds)) {
             const skippedRound = ['countdown', 'question', 'sudden'].includes(state.screen);
             next = enter.call(null, 'pause', {
               pausesLeft: state.pausesLeft - 1,
@@ -263,6 +267,15 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
             });
           }
           break;
+        case 'requestLeave':
+          if (!state.leavePending) next = { ...state, leavePending: true };
+          break;
+        case 'cancelLeave':
+          if (!state.leavePending) break;
+          next = state.screen === 'result'
+            ? enter('result', { leavePending: false, players: state.players })
+            : { ...state, leavePending: false };
+          break;
         case 'elapsed':
           if (action.stage !== state.stage) break;
           if (state.screen === 'countdown') {
@@ -272,11 +285,15 @@ export function createMatch({ quiz, setup, rounds = 10, questionTimeMs = 15000, 
             else next = enter.call(null, 'question', prepareQuestion(state.question));
           }
           else if (['question', 'sudden'].includes(state.screen)) next = resolve(state);
-          else if (state.screen === 'result') next = nextRound(state);
+          else if (state.screen === 'result' && !state.leavePending) next = nextRound(state);
           break;
         case 'interrupt':
           if (['question', 'sudden', 'countdown'].includes(state.screen)) {
-            next = enter.call(null, 'interrupted', { interrupted: true });
+            next = enter.call(null, 'interrupted', {
+              interrupted: true,
+              pausePending: false,
+              ...(state.inSuddenDeath ? nextQuestion(state) : {}),
+            });
           }
           break;
       }
