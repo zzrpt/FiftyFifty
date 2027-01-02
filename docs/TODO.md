@@ -38,6 +38,7 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
   - [x] Decode question and answer images before the match and ship a built-in quiz with an image (GAME-024)
   - [x] Select a shared answer set and independently shuffle each player's order (GAME-012–014)
   - [ ] Complete the remaining match and launch acceptance scenarios
+    - [x] Fix four publishing-run navigation failures; retain confirmation for an unfinished real match (SCR-002, GAME-063)
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.10
 
 ## Open points

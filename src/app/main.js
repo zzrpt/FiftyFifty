@@ -124,7 +124,7 @@ function start() {
     launch,
     settings: () => ({ title: i18n.t('settings.title'), closeLabel: i18n.t('common.close'), content: settingsContent(context) }),
     demo: () => ({ title: i18n.t('lab.sheetTitle'), closeLabel: i18n.t('common.close'), content: labSheetContent(context) }),
-    leave: () => ({
+    leave: ({ destination } = {}) => ({
       title: i18n.t('arena.leave'),
       closeLabel: i18n.t('common.close'),
       content: h('div', { class: 'stack' },
@@ -133,7 +133,8 @@ function start() {
           button({ label: i18n.t('arena.keepPlaying'), variant: 'secondary', onClick: () => panels.close(), focusKey: 'keep-playing' }),
           button({ label: i18n.t('arena.confirmLeave'), variant: 'primary', onClick: () => {
             confirmedLeave = true;
-            location.hash = '#/lab';
+            panels.discard();
+            location.hash = destination ?? (parseParams(location.hash).quiz ? '#/play' : '#/lab');
           }, focusKey: 'confirm-leave' }))),
     }),
     review: () => {
@@ -330,11 +331,14 @@ function start() {
   }
 
   let lastHash = location.hash;
+  const matchInProgress = () => Boolean(parseParams(lastHash).quiz)
+    && !arenaMessage && !['ready', 'final', 'tie'].includes(arena.get().screen);
   window.addEventListener('hashchange', () => {
     if (location.hash === lastHash) return;
-    if (parseRoute(lastHash) === 'arena' && parseRoute(location.hash) !== 'arena' && !confirmedLeave) {
-      panels.open('leave');
+    if (parseRoute(lastHash) === 'arena' && parseRoute(location.hash) !== 'arena' && matchInProgress() && !confirmedLeave) {
+      const destination = location.hash;
       history.replaceState(history.state, '', lastHash);
+      panels.open('leave', { destination });
       return;
     }
     confirmedLeave = false;
@@ -346,7 +350,7 @@ function start() {
     render();
   });
   window.addEventListener('beforeunload', (event) => {
-    if (parseRoute(location.hash) === 'arena') {
+    if (parseRoute(location.hash) === 'arena' && matchInProgress()) {
       event.preventDefault();
       event.returnValue = '';
     }

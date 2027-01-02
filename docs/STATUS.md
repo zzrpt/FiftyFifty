@@ -11,6 +11,7 @@ As of 2027-01-01. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - **Release 0.4 is in progress** (the open 0.3 gaps are part of it, D-049). Step 1, the launch panel with all match settings, is published and **awaits the product owner's review**. The capitals quiz includes a flag; answers are selected and shuffled per player; quiz images are checked and decoded before the match.
 - Two bugs the product owner found on desktop Safari are fixed and published (commit `36cf638`, publish run passed): quicker answers lost the **First** point (D-051), and the launch panel reopened over the match and blocked the keys. **Awaiting the product owner's confirmation.**
 - Local 0.4 review fix: tied scores now show **Sudden death**, not **Paused**, with an explanation and both Ready controls. A real-match regression covers entering sudden death and winning; navigation/Shift/Enter do not pause even with the pause control focused. 13 targeted Chrome UI tests and 29 core tests pass; one bounded UX check found no new defects. Not committed or published.
+- Publishing fix after `118ba64`: the leave guard applies only to unfinished real matches, not loading, initial Ready, finished matches or the lab demo. Confirmed Leave clears the panel and uses the requested destination. All four failed CI cases now pass locally; full suite: 71 UI runs (Chrome and tagged WebKit), 29 core tests. Fix not yet committed or pushed.
 
 ## Next steps
 

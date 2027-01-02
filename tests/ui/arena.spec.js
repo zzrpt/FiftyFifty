@@ -265,6 +265,13 @@ What is correct?
   await expect(page.getByRole('heading', { name: 'Sudden death', exact: true })).toHaveCount(2);
   await expect(page.getByRole('heading', { name: 'Paused', exact: true })).toHaveCount(0);
   await expect(page.getByText('3 pauses left', { exact: true })).toHaveCount(0);
+  const matchHash = new URL(page.url()).hash;
+  await page.evaluate(() => { location.hash = '#/play'; });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).toHaveURL((url) => url.hash === matchHash);
+  await page.getByRole('button', { name: 'Keep playing', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('.arena')).toHaveAttribute('data-screen', 'suddenReady');
   await page.keyboard.press('KeyW');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ShiftLeft', { delay: 600 });
@@ -280,8 +287,8 @@ What is correct?
   await expect(panel(page, 2).getByRole('heading', { name: 'You win!' })).toBeVisible();
   await expect(panel(page, 1).getByRole('heading', { name: 'So close!' })).toBeVisible();
   await page.evaluate(() => { location.hash = '#/lab'; });
-  await page.getByRole('button', { name: 'Leave match' }).last().click();
   await expect(page).toHaveURL(/#\/lab$/);
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.evaluate(() => { location.hash = '#/arena?setup=sideKeyboard&screen=question&timers=stopped'; });
   await expect(page.getByRole('heading', { name: 'Which planet is closest to the Sun?' })).toHaveCount(2);
 });
