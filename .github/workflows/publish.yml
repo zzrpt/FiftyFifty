@@ -11,6 +11,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: tests-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    # Supplies Linux libraries, not the browser versions used by our tests.
+    container: mcr.microsoft.com/playwright:v1.57.0-noble
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /root/.cache/fiftyfifty-playwright
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,14 +26,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        timeout-minutes: 2
       - run: npm test
-      - run: npx playwright install --with-deps chromium webkit
+      - name: Restore test browsers
+        id: browsers
+        uses: actions/cache@v5
+        with:
+          path: /root/.cache/fiftyfifty-playwright
+          key: playwright-noble-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - name: Install matching test browsers
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install chromium webkit
+        timeout-minutes: 3
       - run: npm run test:ui
+        timeout-minutes: 3
 
   publish:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pages: write

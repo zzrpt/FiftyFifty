@@ -30,6 +30,8 @@ npm run test:ui  # key flows in the installed Chrome; some also in WebKit (npx p
 
 Pushing to `main` runs the tests and publishes the app files to GitHub Pages. This needs Settings → Pages → Source → GitHub Actions, set once.
 
+CI uses a prebuilt image for browser system libraries and caches the Chromium and WebKit versions selected by `package-lock.json`. No Linux package installation runs during testing. Browser installation and UI tests each have a 3-minute limit; the test job has an 8-minute limit. A new push cancels outdated test runs, but never interrupts an active Pages deployment.
+
 ## Documentation
 
 - [Status and handover](docs/STATUS.md)
