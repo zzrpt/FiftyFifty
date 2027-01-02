@@ -9,16 +9,16 @@ As of 2027-01-02. Read this first in a new session, then [TODO.md](TODO.md), [DE
 - The first 0.2 look was rejected as generic. The duel was redesigned as **Two Halves** (D-032 to D-036), chosen from three [live directions](design/directions/index.html). The shell and launch surfaces now share its visual language (D-043, D-044).
 - After the product owner's first review, the duel was decluttered (D-037, D-038): logo mark in player colours, thinner clock ring, one hierarchy per panel, result as one card, pause by one tap, lab controls on the lab page. **The product owner approved this state (D-040).** No audit was run on it.
 - **Release 0.4 code gaps are closed** in `93e99de`, with hosted publishing and the review/tag gate still unverified here (D-049).
-- **Release 0.5 Catalog is implemented locally** with the owner's go-ahead (D-053): responsive cards, search and category/language filters, return-state restoration, persistent recent quizzes and all four 30-question built-ins. Owner fact/difficulty review and publishing remain open.
+- **Release 0.5 Catalog is implemented and its current state approved by the product owner** on January 2: responsive cards, search and category/language filters, return-state restoration, persistent recent quizzes and all four 30-question built-ins (`c2689d9`). Detailed fact/difficulty review and verified publishing remain separate open checks.
 - **Last verified published application:** `77e1d94`, from [run 13](https://github.com/zzrpt/FiftyFifty/actions/runs/53277230318). The worktree started this step synced at `93e99de`; no newer hosted run was checked during Catalog work.
 - **Verification:** 37 core tests and 74 configured UI runs (Chrome plus tagged WebKit navigation/launch cases). One bounded Catalog UX audit; enlarged-phone text and accessible card descriptions/language findings fixed. Full device/browser certification and actual screen-reader announcements remain unverified.
 - **CI ownership fix:** the test job trusts only `GITHUB_WORKSPACE`. Local repository tests pass; hosted container/cache/setup timing and publishing need a checked successful run. No new test tools or browser matrix were added.
 
 ## Next steps
 
-1. **Sync the Catalog commit and verify one hosted run through publishing.** Do not expand the CI matrix or promise setup speed before measuring it.
-2. Product owner reviews the four quiz files: correct answers, distractors, explanations and difficulty labels (CNT-052). Automated validation checks structure, not truth; the 120 questions are not human-certified.
-3. Briefly approve the Catalog UI, finish the outstanding release/tag gates, then proceed to **0.6 Math Duel**.
+1. **Next implementation: 0.6 Math Duel.** Pure arithmetic/conversion generators, realistic distractors, localized numbers and launch settings; reuse the existing match engine and screens.
+2. **Verify one hosted run through publishing.** The Catalog commit is synced; no hosted run was checked here. Do not expand the CI matrix or promise setup speed before measuring it.
+3. Product owner reviews the four quiz files: correct answers, distractors, explanations and difficulty labels (CNT-052). Approval of the current state is recorded; a detailed fact-review was not separately reported. Finish outstanding release/tag gates without repeating the approved UI review.
 4. Keep full Safari/Firefox/physical-device and keyboard hardware checks explicit. Final certification is planned for 1.0; final mascot work stays in 0.10.
 
 ## Latest: 0.5 Catalog

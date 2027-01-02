@@ -53,8 +53,10 @@ Planned and tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
   - [x] Four built-ins with 30 questions each and ten per difficulty; all validate using the shared parser (CNT-050, 051, 053; AC-53)
   - [x] Math Duel availability note and Import/Create entry to Studio; actual features stay in 0.6/0.8 (SCR-010, D-053)
   - [x] Focused Catalog tests, existing UI regressions and one bounded UX audit; enlarged-phone layout and card accessibility findings fixed
+  - [x] Product owner approves the current Catalog state on January 2
   - [ ] Product owner reviews all 120 facts, distractors, explanations and difficulty labels (CNT-052); O-008 stays open until then
-  - [ ] Sync, verify hosted publishing, and approve/tag 0.5
+  - [x] Sync Catalog implementation `c2689d9`
+  - [ ] Verify hosted publishing and tag 0.5 after the remaining checks
 - [ ] Replace the temporary mascot art with final artwork ([preview](design/mascot/preview.html), D-028); decide on animation before release 0.10
 
 ## Open points
